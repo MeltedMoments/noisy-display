@@ -766,6 +766,37 @@ uint64_t
 ```
 
 - verbose build: $ pio run -e web_client_swift -v
+
+### eod
+- baby web server now handles 404 and 400
+- rudimentary web client working on wokwi and swift,
+    - makes 2 hard-coded requests 
+    - uses json deserialize
+    - and dabbles with WiFiClientSecure
+- So that's parts 1 and 2 of the Holiday List
+
+### next time
+- combine the web server and client together. (part 3)
+
+## 20261123
+- Tentatively poking around at the edges. Need to get NoisyDisplay back from Tana
+- Anyway, have installed postman extension so at least there's a primitive doc of the little mini-webserver's api. Plus it can generate the curl command. 
+    - Decided to combine led_on and led_off requests into led_state, and have to select the on/off state. Still a bit clumsy
+
+### next time
+- Start new experiment web_clientserver.cpp
+- And there's something a bit funky about setting/reading the led-state?
+    - ah no, the "pretty" output of the postman extension doesn't update properly, use raw
+
+## 20261125
+- ah, after restart, swift has a diff ip address, so maybe solve mDNS first
+- also note that after plugging up (no upload) that the connection is never (re)made, so therefore the state machine is necessary!
+
+### notes
+- mDNS
+    - multicast DNS
+    - https://randomnerdtutorials.com/esp32-mdns-arduino/
+
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

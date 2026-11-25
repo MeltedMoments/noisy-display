@@ -20,12 +20,17 @@ const char* board_name() {
 Adafruit_NeoPixel pixel(
     1, ONBOARD_LED, NEO_GRB + NEO_KHZ800
 );
+static uint32_t ColorBlack = pixel.Color(0, 0, 0);
+static uint32_t ColorRed = pixel.Color(255, 0, 0);
+static uint32_t ColorPurple = pixel.Color(255, 0, 255);
 
 void set_pixel(bool led_on) {
     if (led_on) {
-        pixel.setPixelColor(0, pixel.Color(255, 0, 255));
+        pixel.setPixelColor(0, ColorPurple);
+        // pixel.setPixelColor(0, pixel.Color(255, 0, 255));
     } else {
-        pixel.setPixelColor(0, pixel.Color(0, 0, 255));
+        pixel.setPixelColor(0, ColorBlack);
+        // pixel.setPixelColor(0, pixel.Color(0, 0, 0));
     }
     pixel.show();
 }
