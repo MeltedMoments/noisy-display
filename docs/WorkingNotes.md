@@ -803,6 +803,172 @@ uint64_t
 - have split off wifi-connection and mdns-connection
 - still need to figure out how to test it properly, but it's good to mess around again
 
+### tbds
+- simple web page experiments, also with javascript
+```
+## 3. Experiment A — serve static HTML
+
+First, no JavaScript whatsoever.
+
+In your C++ program, define a simple HTML page:
+
+```
+const char* index_html = R"HTML(
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Swift</title>
+</head>
+<body>
+    <h1>Swift Status</h1>
+    <p>Hello from Swift!</p>
+</body>
+</html>
+)HTML";
+```
+
+A little bonus C++ learning here: `R"HTML(...)HTML"` is a raw string literal. It allows you to include multiline text and quotation marks without escaping them. `HTML` is simply a delimiter we've chosen.
+
+Then register another route alongside your existing `/api/status` route:
+
+```
+server.on("/", HTTP_GET, []() {
+    server.send(200, "text/html", index_html);
+});
+```
+
+Navigate to `http://swift.local/` in your browser.
+
+That's experiment A done.
+
+## 4. Experiment B — a little JavaScript
+
+Before doing any networking with JavaScript, I'd experiment with manipulating the HTML page itself.
+
+Replace your HTML body with:
+
+```
+<body>
+    <h1>Swift Status</h1>
+
+    <p id="status">Waiting...</p>
+
+    <script>
+        const element = document.getElementById("status");
+        element.textContent = "Hello from JavaScript!";
+    </script>
+</body>
+```
+
+There are three concepts here:
+
+- `document` represents the HTML document loaded by the browser.
+- `getElementById()` finds a particular HTML element.
+- `textContent` allows you to change its textual content.
+
+The browser initially constructs the page from the HTML, then executes the script and changes the paragraph.
+
+This is called DOM manipulation (Document Object Model).
+
+You can even experiment with these commands directly in your browser's developer console without rebuilding Swift every time.
+
+## 5. Experiment C — fetching the API
+
+Now we get to the interesting bit.
+
+JavaScript has a built-in function called `fetch()`, which is roughly analogous to your use of `HTTPClient` on Swift.
+
+I'd initially try this in the browser's developer console while viewing your Swift page:
+
+```
+const response = await fetch("/api/status");
+```
+
+Then:
+
+```
+console.log(response.status);
+```
+
+And:
+
+```
+const data = await response.json();
+console.log(data);
+```
+
+Let's look at those operations individually.
+
+| JavaScript             | What it does                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| `fetch("/api/status")` | Makes an HTTP GET request                                                            |
+| `await`                | Waits for an asynchronous operation to complete within the current execution context |
+| `response.status`      | Returns the HTTP status code                                                         |
+| `response.json()`      | Reads and parses the JSON response                                                   |
+| `console.log()`        | Displays information in the developer console                                        |
+
+Notice that we're using a relative URL:
+
+```
+fetch("/api/status")
+```
+
+There's no IP address or `swift.local` hardcoded into the JavaScript. The browser automatically uses the same origin that served the page.
+
+Consequently, this should also work when you serve the page from Wokwi via `localhost:8180`.
+
+And because both requests are to the same origin, you don't need to worry about CORS for this experiment.
+
+## 6. Experiment D — putting it together
+
+Once you've understood the individual commands, you can put them inside your HTML script:
+
+```
+<script>
+    async function updateStatus() {
+        const response = await fetch("/api/status");
+        const data = await response.json();
+
+        document.getElementById("status").textContent =
+            JSON.stringify(data);
+    }
+
+    updateStatus();
+</script>
+```
+
+Two new things:
+
+`async` declares a function that can use `await` and returns a Promise.
+
+`JSON.stringify()` converts a JavaScript object back into a JSON string so we can display it as text.
+
+Here's an interactive mock-up of what you're aiming for, using illustrative JSON rather than your actual API response.
+
+[http://swift.local/](http://swift.local/?utm_source=chatgpt.com)
+
+Demonstration only — not connected to your ESP32.
+
+It's deliberately crude. Later you can extract individual properties from the JSON object, display them in separate HTML elements, and make the page look nicer.
+
+## 7. Where this can go next
+
+Once you've got that working, there are some natural extensions:
+
+- Add a button to refresh the status.
+- Automatically refresh the status using `setInterval()`.
+- Handle HTTP errors and failed connections using `try` and `catch`.
+- Move the HTML into a separate file, eventually exploring LittleFS.
+- Combine Swift's HTTP client and server functionality.
+
+But I'd leave all of those for later.
+
+For now, I'd particularly like you to experiment with JavaScript in the browser developer console. Given your programming background, the syntax shouldn't be particularly challenging. The unfamiliar bits will probably be the DOM, asynchronous execution and the browser's networking APIs.
+
+Start with experiment A and B. Then we can work through `fetch()`, Promises and `async`/`await` in a bit more detail. Those are worth properly understanding, rather than just copying working JavaScript.
+```
+
+
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

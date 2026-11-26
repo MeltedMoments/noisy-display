@@ -1,15 +1,12 @@
 // wifi_connection.h
 
-#include <atomic>
+// #include <atomic>
 #include <Arduino.h>
-// #include <ArduinoJson.h>
 #include <WiFi.h>
 #include <WebServer.h>
 #include <ESPmDNS.h>
 #include "wifi_config.h"
 #include "wifi_connection.h"
-
-// WebServer server(80);
 
 static const char *html_page = R"raw(
 <!DOCTYPE html>
@@ -24,24 +21,6 @@ static const char *html_page = R"raw(
 </body>
 </html>
 )raw";
-
-// bool setup_mdns(const char* board_name) {
-//     if (!MDNS.begin(board_name)) {
-//         Serial.println("Error setting up mDNS responder!");
-//         return false;
-//     }
-//     Serial.println("mDNS responder started");
-
-//     // // Start tcp (http) server
-//     // server.begin();
-//     // Serial.println("TCP server started");
-
-//     // Add service to MDNS-SD
-//     MDNS.addService("http", "tcp", 80);
-//     Serial.println("mDNS service added");
-
-//     return true;
-// }
 
 void begin_wifi() {
     Serial.println("Waiting for WiFi connection");
@@ -59,7 +38,6 @@ void wifi_got_ip(WiFiEvent_t event, WiFiEventInfo_t info){
     Serial.println(WiFi.localIP());
 
     network_ready = true;
-    // setup_mdns();
 }
 
 void wifi_disconnected(WiFiEvent_t event, WiFiEventInfo_t info){
@@ -68,16 +46,7 @@ void wifi_disconnected(WiFiEvent_t event, WiFiEventInfo_t info){
     Serial.println(info.wifi_sta_disconnected.reason);
     
     network_ready = false;
-    // Serial.println("Reconnecting...");
-    // begin_wifi();
 }
-
-// void send_json(JsonDocument doc) {
-//     String json;
-//     serializeJsonPretty(doc, json);
-
-//     server.send(200, "application/json", json);
-// }
 
 void setup_wifi() {
     // Delete old configuration
