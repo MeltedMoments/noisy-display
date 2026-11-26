@@ -25,6 +25,21 @@ static uint32_t ColorBlack = pixel.Color(0, 0, 0);
 static uint32_t ColorRed = pixel.Color(255, 0, 0);
 static uint32_t ColorPurple = pixel.Color(255, 0, 255);
 
+static const char *html_page = R"raw(
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ESP-IDF: ESP32 Web Server</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+    <h1>ESP-IDF: ESP32 Web Server</h1>
+    <p>Hello from ESP32!</p>
+</body>
+</html>
+)raw";
+
+
 void set_pixel(bool led_on) {
     if (led_on) {
         pixel.setPixelColor(0, ColorPurple);
@@ -36,13 +51,10 @@ void set_pixel(bool led_on) {
     pixel.show();
 }
 
-void setup_mdns() {
-    // set up mDNS responder (is this the correct point?)
+bool setup_mdns() {
     if (!MDNS.begin(board_name())) {
         Serial.println("Error setting up mDNS responder!");
-        while (1) {
-            delay(1000);    //!!??
-        }
+        return false;
     }
     Serial.println("mDNS responder started");
 
@@ -53,6 +65,8 @@ void setup_mdns() {
     // Add service to MDNS-SD
     MDNS.addService("http", "tcp", 80);
     Serial.println("mDNS service added");
+
+    return true;
 }
 
 void begin_wifi() {
@@ -147,7 +161,7 @@ void handle_status() {
     uint64_t bytes = ESP.getFlashChipSize();
     JsonObject heap = doc["heap"].to<JsonObject>();
     heap["free_bytes"] = bytes;
-    heap["free_mb"] = bytes / 1024.0 / 1024.0;
+    // heap["free_mb"] = bytes / 1024.0 / 1024.0;
 
     doc["led_on"] = led_state; 
 
