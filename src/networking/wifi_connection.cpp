@@ -1,26 +1,11 @@
 // wifi_connection.h
 
-// #include <atomic>
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
 #include <ESPmDNS.h>
 #include "wifi_config.h"
 #include "wifi_connection.h"
-
-static const char *html_page = R"raw(
-<!DOCTYPE html>
-<html>
-<head>
-    <title>ESP-IDF: ESP32 Web Server</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-<body>
-    <h1>ESP-IDF: ESP32 Web Server</h1>
-    <p>Hello from ESP32!</p>
-</body>
-</html>
-)raw";
 
 void begin_wifi() {
     Serial.println("Waiting for WiFi connection");

@@ -10,6 +10,7 @@
 #include "heartbeat.h"
 #include "wifi_connection.h"
 #include "mdns_connection.h"
+#include "status_page.h"
 
 constexpr unsigned long HEARTBEAT_INTERVAL_MS = 2000;
 WebServer server(80);
@@ -80,7 +81,8 @@ void handle_bad_request(String msg) {
 
 void handle_root() {
     Serial.println("GET /");
-    server.send(200, "text/plain", "Hello from ESP32");
+    server.send(200, "text/html", index_page());
+    // server.send(200, "text/plain", "Hello from ESP32");
 }
 
 void handle_uptime() {
