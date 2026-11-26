@@ -797,6 +797,12 @@ uint64_t
     - multicast DNS
     - https://randomnerdtutorials.com/esp32-mdns-arduino/
 
+## 20261126
+- finished yesterday without updating notes, and started today without ditto
+- but I've finally started messing around semi-seriously
+- have split off wifi-connection and mdns-connection
+- still need to figure out how to test it properly, but it's good to mess around again
+
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

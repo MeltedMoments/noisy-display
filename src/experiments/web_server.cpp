@@ -257,7 +257,7 @@ void loop() {
     }
     if (! services_started) {
         start_web_server();
-        // setup_mdns(board_name());
+        setup_mdns(board_name());
 
         services_started = true;
     }
