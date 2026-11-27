@@ -63,3 +63,16 @@
 | ☑️ | **current**  | **sequence** | **expected** | **behaviour**        |
 | -- | -----------  | ------------ | -------------------- |
 |    | 1            | quiet, quiet, bang! quiet | 2; 1    | single loud noise does not max out |
+
+
+## Wifi 
+
+| Test    | Action                                      | Verify                                 |
+| ------- | ------------------------------------------- | -------------------------------------- |
+| WIFI-01 | Normal startup                              | Connects and acquires IP               |
+| WIFI-02 | Start Swift with router unavailable         | Recovers when router becomes available |
+| WIFI-03 | Switch off router while connected           | Detects disconnection                  |
+| WIFI-04 | Switch router back on                       | Reconnects and acquires IP             |
+| WIFI-05 | Repeat disconnect/reconnect several times   | HTTP and mDNS remain functional        |
+| WIFI-06 | Configure incorrect password                | Observe retry behaviour                |
+| WIFI-07 | Leave Wi-Fi unavailable for several minutes | Heartbeat continues functioning        |

@@ -79,13 +79,26 @@ static const char *BODY_TEMPLATE  = R"raw(
         </tr>
     </table>    
     <script>
+        function msToTime(duration) {
+            var milliseconds = parseInt((duration%1000)/100)
+                , seconds = parseInt((duration/1000)%60)
+                , minutes = parseInt((duration/(1000*60))%60)
+                , hours = parseInt((duration/(1000*60*60))%24);
+
+            hours = (hours < 10) ? "0" + hours : hours;
+            minutes = (minutes < 10) ? "0" + minutes : minutes;
+            seconds = (seconds < 10) ? "0" + seconds : seconds;
+
+            return hours + ":" + minutes + ":" + seconds + "." + milliseconds;
+        }
+
         async function updateStatus() {
             const response = await fetch("/api/status");
             const data = await response.json();
             document.getElementById("board").textContent = 
                 data.board;
             document.getElementById("uptime").textContent = 
-                Math.floor(data.uptime_ms / 1000) + " seconds";
+                msToTime(data.uptime_ms);
             document.getElementById("wifi").textContent = 
                 data.wifi.wifi_connected ? "Connected" : "Disconnected";
             document.getElementById("ssid").textContent = 
@@ -105,14 +118,6 @@ static const char *BODY_TEMPLATE  = R"raw(
     <button class="testbtn" type="button" onclick="updateStatus()">Refresh status</button>
 </body>
 )raw";
-
-    // <p>Hello from {{board_name}}!</p>
-    // <p id="status">Waiting...</p>
-    // <p>Board: <span id="board">--</span></p>
-    // <p>Uptime: <span id="uptime">--</span></p>
-    // <p>WiFi: <span id="wifi">--</span></p>
-    // <p>SSID: <span id="ssid">--</span></p>
-    // <p>IP: <span id="ip">--</span></p>
 
 String fill_template(String data, const char* board_name) {
     data.replace("{{board_name}}", board_name);
