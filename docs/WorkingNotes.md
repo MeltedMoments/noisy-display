@@ -796,6 +796,7 @@ uint64_t
 - mDNS
     - multicast DNS
     - https://randomnerdtutorials.com/esp32-mdns-arduino/
+- in postman, rather than changing baseURL each time, use 3 diff environments (IP4, mDNS and wokwi, latter doesn't work yet)
 
 ## 20261126
 - finished yesterday without updating notes, and started today without ditto
@@ -968,6 +969,16 @@ For now, I'd particularly like you to experiment with JavaScript in the browser 
 Start with experiment A and B. Then we can work through `fetch()`, Promises and `async`/`await` in a bit more detail. Those are worth properly understanding, rather than just copying working JavaScript.
 ```
 
+### eod
+- started fooling around with more parameterisable status page
+- but replace tedious String + with a template and replace(). this is a good experiment for now, though perhaps replace with a buffer later? or get javascript to do the replacement? 
+
+### next time
+- use a template for the index page
+- continue with html/javascript experiment, don't forget to use the dev console for JS.
+
+## 20261127
+- okay, let's see how far we get today. start with the template
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
