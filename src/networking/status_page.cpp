@@ -8,6 +8,22 @@ static const char *HEADER_TEMPLATE  = R"raw(
 <head>
     <title>{{board_name}} Status</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+    .testbtn {
+    background-color: #04AA6D;
+    color: white;
+    font-size: 15px;
+    padding: 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    }
+
+    .testbtn:hover {
+    background-color: #059862;
+    }
+    </style>
+
 </head>
 )raw";
 
@@ -24,9 +40,11 @@ static const char *BODY_TEMPLATE  = R"raw(
             document.getElementById("status").textContent = 
                 JSON.stringify(data);
         }   
-                
+
         updateStatus();     
     </script>
+
+    <button class="testbtn" type="button" onclick="updateStatus()">>Update</button>
 </body>
 )raw";
 
