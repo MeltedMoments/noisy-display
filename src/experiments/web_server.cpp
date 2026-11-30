@@ -16,14 +16,15 @@ constexpr unsigned long HEARTBEAT_INTERVAL_MS = 2000;
 WebServer server(80);
 bool services_started = false;
 bool led_state = false;
-constexpr int ONBOARD_LED = 38;
+constexpr uint8_t pixel_pin = BOARD_LED_PIN;
+// constexpr int BOARD_LED_PIN = 38;
 
 const char* board_name() {
     return BOARD_NAME;
 }
 
 Adafruit_NeoPixel pixel(
-    1, ONBOARD_LED, NEO_GRB + NEO_KHZ800
+    1, pixel_pin, NEO_GRB + NEO_KHZ800
 );
 static uint32_t ColorBlack = pixel.Color(0, 0, 0);
 static uint32_t ColorRed = pixel.Color(255, 0, 0);
