@@ -75,7 +75,13 @@ static const char *BODY_TEMPLATE  = R"raw(
         </tr>
         <tr>
             <th>LED</th>
-            <td id="led">--</td>
+            <td id="led_switch">
+                <label>
+                <input type="checkbox" id="led"
+                        onchange="setLed(this.checked)">
+                On-board LED
+                </label>
+            </td>
         </tr>
     </table>    
     <script>
@@ -92,6 +98,23 @@ static const char *BODY_TEMPLATE  = R"raw(
             return hours + ":" + minutes + ":" + seconds + "." + milliseconds;
         }
 
+        async function setLed(on) {
+            const response = await fetch("/api/led", {
+                method: "POST",
+                headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+                },
+                 body: JSON.stringify({ on: on })
+            });
+
+            if (!response.ok) {
+                console.error("LED command failed");
+            }
+
+            await updateStatus();
+        }
+
         async function updateStatus() {
             const response = await fetch("/api/status");
             const data = await response.json();
@@ -105,11 +128,7 @@ static const char *BODY_TEMPLATE  = R"raw(
                 data.wifi.ssid;
             document.getElementById("ip").textContent = 
                 data.wifi.ip;
-            document.getElementById("led").textContent = 
-                data.led_on ? "On" : "Off";
-
-            document.getElementById("status").textContent = 
-                JSON.stringify(data);
+            document.getElementById("led").checked = data.led_on;
         }   
 
         setInterval(updateStatus, 5000);     

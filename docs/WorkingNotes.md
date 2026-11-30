@@ -980,6 +980,43 @@ Start with experiment A and B. Then we can work through `fetch()`, Promises and 
 ## 20261127
 - okay, let's see how far we get today. start with the template
 
+### eod
+well that was quite satisfying, did the following:
+- replaced the stupid string concats with templates, used replace() to change placeholders (bit obsolete now)
+- wrote some javascript (!) to fetch the api/status and output the data to a css-styled table
+- page auto-updates every 5 secs 
+
+- tried to get wokwi working but it seemed pretty flakey and wouldn't auto-update, so abandon it again. 
+
+### next time
+- set up tests for wifi, with chat's help, see test-matrices.md
+- set up proper state machine?
+- separate html from the code, what about littlefs? hmm, sounds complicated...
+- still have to merge client to server. but I'm not really sure why
+- ah, add a call to the openweather api and display the current weather, last retrieval time and api status on the board status page. useful for house monitoring later too.
+- oh, the led status is currently displayed on the page, but maybe I should turn it into a switch (checkbox)
+
+## 20261128
+- try changing the LED from the status page, in theory everything is in place except for the UI
+
+### eod (very short day)
+- okay led on/off not working yet, but UI is in place. coupla things:
+    - state is not being passed as the arg? to the POST?
+    - and even if it was it wouldn't work properly because the server expects a on/off string and it's being passed as a bool, something has to change
+
+### next time
+- finish the led 
+- look into open weather (in sep file), start with a openweather_client.cpp
+
+## 20261130
+- started ferreting around trying to understand the led problem
+- seems like I'm confusing 2 concepts, send params as form params (what I'm used to) and sending them as json 
+- fix to do the latter
+- (then openweather, feels like messing around, but will need it at some point)
+- maybe try and sort out the mdns slowness and the wokwi mess too
+
+
+
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

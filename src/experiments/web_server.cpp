@@ -133,14 +133,23 @@ void handle_hello() {
 
 void handle_led() {
     Serial.println("POST /api/led");
-    String led_arg = "state";
-    if (! server.hasArg(led_arg)) {
-        handle_bad_request("missing parameter: 'state'");
+
+    JsonDocument request;
+    DeserializationError error = 
+        deserializeJson(request, server.arg("plain"));
+    if (error) {
+        handle_bad_request("invalid JSON");
         return;
     }
 
-    String state = server.arg(led_arg);
-    led_state = (state == "on") ? true : false;
+    if (! request["on"].is<bool>()) {
+        handle_bad_request("missing or invalid parameter: 'on'");
+        return;
+    }
+
+    // String state = server.arg(led_arg);
+    // led_state = (state == "true") ? true : false;
+    led_state = request["on"].as<bool>();
     set_pixel(led_state);
 
     JsonDocument doc;
@@ -169,6 +178,7 @@ void setup() {
     pixel.setBrightness(20);
     pixel.clear();
     pixel.show();
+    led_state = false;
     set_pixel(led_state);
 }
 
