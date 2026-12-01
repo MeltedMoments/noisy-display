@@ -1037,7 +1037,15 @@ well that was quite satisfying, did the following:
     - request blocks
     - when/how to do the first request (at startup)
 
+### eod
+- starting to run out of puff
+- have solved first request for webpage (javascript)
+- mini test of creating a "hello" freertos task
+- next is to call http.get() from the weather task
 
+### next time
+- continue working on the weather task
+- then need to figure out how to share the weather data (mutex and queues)
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

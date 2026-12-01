@@ -131,6 +131,7 @@ static const char *BODY_TEMPLATE  = R"raw(
             document.getElementById("led").checked = data.led_on;
         }   
 
+        updateStatus();
         setInterval(updateStatus, 5000);     
     </script>
 

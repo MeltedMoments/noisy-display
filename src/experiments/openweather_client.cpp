@@ -20,11 +20,20 @@ HTTPClient http;
 bool first_update = true;
 unsigned long last_request_time = 0;
 
+void weather_task (void *pvParameters) {
+    for (;;) {
+        Serial.println("Hello again");
+        vTaskDelay(pdMS_TO_TICKS(3000));
+    }
+}
+
 
 void setup() {
     Serial.begin(115200);
     setup_heartbeat();
     setup_wifi();
+    xTaskCreate(weather_task, "Hello", 2048, NULL, 1, NULL);
+
 }
 
 void display_json(const String& json) {
