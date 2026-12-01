@@ -2,7 +2,7 @@
 
 #include <Arduino.h>
 #include <WiFi.h>
-#include "wifi_secrets.h"
+#include "secrets.h"
 #include "heartbeat.h"
 
 constexpr unsigned long HEARTBEAT_INTERVAL_MS = 1000;

@@ -1015,6 +1015,21 @@ well that was quite satisfying, did the following:
 - (then openweather, feels like messing around, but will need it at some point)
 - maybe try and sort out the mdns slowness and the wokwi mess too
 
+### eod
+- wokwi sorted out for the board status. think it was a rebuild problem
+- okay, LED sorted out for swift, but not for wokwi. Tried gpio 38 and 48 but abandoned as not important for now
+- got a basic openweather_client working. 
+    - lat/lon are hardcoded (and should be looked up?)
+    - building the string is really shoddy, do it the c++ way
+    - current_weather() should return the whole response json, the caller decides what to do with it
+
+### next time
+- fix current_weather(), see above
+- then make ow-client a module i/of standalone prog (or at least extract the code)
+- and add it to the board-status page, together with the weather icon
+
+## 20261201
+-
 
 
 # ===> I AM HERE MARKER HERE AM I <===

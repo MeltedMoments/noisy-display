@@ -2,7 +2,7 @@
 .vscode/
 .DS_Store
 
-wifi_secrets.h
+secrets.h
 wifi_config.h
 platformio-local.ini
 
