@@ -1029,7 +1029,14 @@ well that was quite satisfying, did the following:
 - and add it to the board-status page, together with the weather icon
 
 ## 20261201
--
+- fiddling around with current_weather
+    - now using snprintf() to format the url
+    - have figured out how to extract the data
+    - using wokwi for testing (works well)
+- problems
+    - request blocks
+    - when/how to do the first request (at startup)
+
 
 
 # ===> I AM HERE MARKER HERE AM I <===
