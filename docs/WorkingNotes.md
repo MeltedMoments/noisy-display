@@ -1039,13 +1039,26 @@ well that was quite satisfying, did the following:
 
 ### eod
 - starting to run out of puff
-- have solved first request for webpage (javascript)
+- have solved first request bug for webpage (javascript) (and openweather-client)
 - mini test of creating a "hello" freertos task
 - next is to call http.get() from the weather task
 
 ### next time
 - continue working on the weather task
 - then need to figure out how to share the weather data (mutex and queues)
+
+## 20261202
+- okay, where are we? 
+    - wokwi works so can use that for quick tests
+    - starting to sort out c++ strings (a bit)
+    - can retrieve the weather, but http.GET() blocks
+    - so started working on making a freertos task, FRTS is being used by the esp anyway
+    - but that brings in other problems like how to share the weather data?
+
+- get weather task working with just the heartbeat
+- add { "meta": { "last_retrieved": timestamp}}
+    - ah, would also need to set the esp clock with NTP (?) and configTime(), see https://randomnerdtutorials.com/esp32-date-time-ntp-client-server-arduino/
+- share weather data (make it sharable)
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

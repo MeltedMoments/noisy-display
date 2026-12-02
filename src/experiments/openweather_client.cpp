@@ -10,7 +10,7 @@
 #include "wifi_connection.h"
 
 constexpr unsigned long OPENWEATHER_REQUEST_INTERVAL_MS = 10 * 1000;
-constexpr const char* BASE_URL = "https://api.openweathermap.org/data/4.0/onecall/current";
+constexpr const char* BASE_URL = "http://api.openweathermap.org/data/4.0/onecall/current";
 constexpr const char* UNITS = "metric";
 constexpr float AMSTERDAM_LATITUDE = 52.37;
 constexpr float AMSTERDAM_LONGITUDE = 4.9;
@@ -19,22 +19,6 @@ WiFiClientSecure client;
 HTTPClient http;
 bool first_update = true;
 unsigned long last_request_time = 0;
-
-void weather_task (void *pvParameters) {
-    for (;;) {
-        Serial.println("Hello again");
-        vTaskDelay(pdMS_TO_TICKS(3000));
-    }
-}
-
-
-void setup() {
-    Serial.begin(115200);
-    setup_heartbeat();
-    setup_wifi();
-    xTaskCreate(weather_task, "Hello", 2048, NULL, 1, NULL);
-
-}
 
 void display_json(const String& json) {
     JsonDocument doc;
@@ -80,15 +64,13 @@ std::string build_weather_url(float latitude, float longitude, const char* api_k
     return url;
 }
 
-String retrieve_weather(float latitude, float longitude, const char* api_key) {
-    std::string url = build_weather_url(latitude, longitude, api_key);
-    // Serial.printf("Request URL: %s\r\n", url.c_str());
-    http.begin(url.c_str());
+String retrieve_weather(const char* url) {
+    http.begin(url);
     int status = http.GET();
 
     Serial.printf("HTTP status: %d\r\n", status);
 
-    String body = "";
+    String body;
     if (status > 0) {
         body = http.getString();
     } else {
@@ -99,23 +81,39 @@ String retrieve_weather(float latitude, float longitude, const char* api_key) {
     return body;
 }
 
-void handle_weather_update() {
-    if (! is_network_ready()) {
-        return;
+void heartbeat() {
+    if (update_heartbeat()) {
+        Serial.println("Heartbeat");
     }
-    unsigned long now = millis();
-    if (! first_update &&
-        now - last_request_time < OPENWEATHER_REQUEST_INTERVAL_MS) {
-            return;
-    }
-
-    first_update = false;
-    String weather = retrieve_weather(
-        AMSTERDAM_LATITUDE, AMSTERDAM_LONGITUDE, OPENWEATHER_API_KEY);
-    display_json(weather);
-    last_request_time = millis();
-    // }
 }
+
+void weather_task (void *pvParameters) {
+    std::string url = build_weather_url(
+        AMSTERDAM_LATITUDE, AMSTERDAM_LONGITUDE, OPENWEATHER_API_KEY);
+
+    for (;;) {
+        if (is_network_ready()) {
+            Serial.printf("Request URL: %s\r\n", BASE_URL);
+            auto weather = retrieve_weather(url.c_str());
+            display_json(weather);
+            vTaskDelay(pdMS_TO_TICKS(OPENWEATHER_REQUEST_INTERVAL_MS));
+        }
+    }
+}
+
+void setup() {
+    Serial.begin(115200);
+    setup_heartbeat();
+    setup_wifi();
+    xTaskCreate(weather_task, "Hello", 4096, NULL, 1, NULL);
+}
+
+void loop() {
+    heartbeat();
+    // handle_weather_update();
+}
+
+
 
 // void handle_weather_update() {
 //     if (! is_network_ready()) {
@@ -132,13 +130,22 @@ void handle_weather_update() {
 //     }
 // }
 
-void heartbeat() {
-    if (update_heartbeat()) {
-        Serial.println("Heartbeat");
-    }
-}
+// String retrieve_weather(float latitude, float longitude, const char* api_key) {
+//     std::string url = build_weather_url(latitude, longitude, api_key);
+//     // Serial.printf("Request URL: %s\r\n", url.c_str());
+//     http.begin(url.c_str());
+//     int status = http.GET();
 
-void loop() {
-    heartbeat();
-    handle_weather_update();
-}
+//     Serial.printf("HTTP status: %d\r\n", status);
+
+//     String body = "";
+//     if (status > 0) {
+//         body = http.getString();
+//     } else {
+//         Serial.printf("Request failed: %s\n", http.errorToString(status).c_str());
+//     }
+//     http.end();
+
+//     return body;
+// }
+
