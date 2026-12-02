@@ -14,15 +14,67 @@ constexpr const char* UNITS = "metric";
 constexpr float AMSTERDAM_LATITUDE = 52.37;
 constexpr float AMSTERDAM_LONGITUDE = 4.9;
 
+constexpr unsigned long MUTEX_TIMEOUT = 5 * 1000;
+
 bool first_update = true;
 unsigned long last_request_time = 0;
+SemaphoreHandle_t mutex = NULL;
 
 struct WeatherTaskConfig {
     std::string url;
     uint32_t interval_ms;
 };
 
-void display_json(const String& json) {
+struct CurrentWeather {
+    std::string location;
+    double temperature;
+    double feels_like;
+    std::string weather;
+    std::string description;
+    std::string icon;
+};
+
+CurrentWeather weather = {};
+
+CurrentWeather save_weather(const String& json) {
+    JsonDocument doc;
+    CurrentWeather weather_data = {};
+
+    DeserializationError error = deserializeJson(doc, json);
+    if (error) {
+        Serial.printf("JSON parse error: %s\r\n", error.c_str());
+        return weather_data;
+    }
+
+    const char* timezone = doc["timezone"].as<const char*>();
+    auto data = doc["data"][0];
+    double temperature = data["temp"].as<double>();
+    double feels_like = data["feels_like"].as<double>();
+    const char* weather = data["weather"][0]["main"].as<const char*>();
+    const char* description = data["weather"][0]["description"].as<const char*>();
+    const char* icon = data["weather"][0]["icon"].as<const char*>();
+
+    weather_data = {
+        timezone,
+        temperature,
+        feels_like,
+        weather,
+        description,
+        icon
+    };
+    return weather_data;
+}
+
+void print_current_weather(const CurrentWeather weather) {
+    Serial.printf("location: %s\r\n", weather.location.c_str());
+    Serial.printf("temperature: %.2f\r\n", weather.temperature);
+    Serial.printf("feels like: %.2f\r\n", weather.feels_like);
+    Serial.printf("weather main: %s\r\n", weather.weather.c_str());
+    Serial.printf("weather description: %s\r\n", weather.description.c_str());
+    Serial.printf("weather icon: %s\r\n", weather.icon.c_str());
+}
+
+void print_json(const String& json) {
     JsonDocument doc;
 
     DeserializationError error = deserializeJson(doc, json);
@@ -115,10 +167,14 @@ void weather_task (void *pvParameters) {
         }
 
         Serial.printf("Request URL: %s\r\n", BASE_URL);
-        auto weather = retrieve_weather(config.url.c_str());
+        auto weather_json = retrieve_weather(config.url.c_str());
 
-        if (weather.length() > 0) {
-            display_json(weather);
+        if (weather_json.length() > 0) {
+            if (xSemaphoreTake(mutex, MUTEX_TIMEOUT)) {
+                weather = save_weather(weather_json);
+                xSemaphoreGive(mutex);
+            }
+            print_current_weather(weather);
         }
         show_stackspace();
         vTaskDelay(pdMS_TO_TICKS(config.interval_ms));
@@ -138,6 +194,11 @@ void setup() {
         ),
         OPENWEATHER_REQUEST_INTERVAL_MS
     };
+
+    mutex = xSemaphoreCreateMutex();
+    if (mutex == NULL) {
+        Serial.println("Failed to create mutex");  // is this fatal?
+    }
 
     // Create a separate FreeRTOS task for the weather request
     BaseType_t result = xTaskCreate(

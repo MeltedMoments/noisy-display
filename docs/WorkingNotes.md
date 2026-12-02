@@ -1063,7 +1063,13 @@ well that was quite satisfying, did the following:
 ### notes
 - weather task now works, seems to be also fine with timeouts etc
 - but it's about time to get some testing organised
-- 
+- tbd: html page should be separated out for the status page.
+
+### eod
+- test_integration/ seems to work for wokwi and ip4. chat-written tests
+- started working on mutex. I understand how to take and release the mutex, but I'm not sure how and where to declare the shared struct. but too tired to figure it out at the moment. maybe go and prep dinner first. 
+
+
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
