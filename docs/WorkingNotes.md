@@ -1060,6 +1060,11 @@ well that was quite satisfying, did the following:
     - ah, would also need to set the esp clock with NTP (?) and configTime(), see https://randomnerdtutorials.com/esp32-date-time-ntp-client-server-arduino/
 - share weather data (make it sharable)
 
+### notes
+- weather task now works, seems to be also fine with timeouts etc
+- but it's about time to get some testing organised
+- 
+
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

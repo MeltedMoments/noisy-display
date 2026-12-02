@@ -119,16 +119,16 @@ static const char *BODY_TEMPLATE  = R"raw(
             const response = await fetch("/api/status");
             const data = await response.json();
             document.getElementById("board").textContent = 
-                data.board;
+                data.board.name;
             document.getElementById("uptime").textContent = 
-                msToTime(data.uptime_ms);
+                msToTime(data.board.uptime_ms);
             document.getElementById("wifi").textContent = 
                 data.wifi.wifi_connected ? "Connected" : "Disconnected";
             document.getElementById("ssid").textContent = 
                 data.wifi.ssid;
             document.getElementById("ip").textContent = 
                 data.wifi.ip;
-            document.getElementById("led").checked = data.led_on;
+            document.getElementById("led").checked = data.board.led_on;
         }   
 
         updateStatus();

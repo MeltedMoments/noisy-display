@@ -94,8 +94,11 @@ void handle_uptime() {
 void handle_status() {
     Serial.println("GET /api/status");
     JsonDocument doc;
-    doc["board"] = board_name();
-    doc["uptime_ms"] = millis();
+
+    JsonObject board = doc["board"].to<JsonObject>();
+    board["name"] = board_name();
+    board["uptime_ms"] = millis();
+    board["led_on"] = led_state; 
 
     JsonObject wifi = doc["wifi"].to<JsonObject>();
     wifi["wifi_connected"] = WiFi.isConnected();
@@ -105,11 +108,8 @@ void handle_status() {
     wifi["auto_reconnect"] = WiFi.getAutoReconnect();
 
     uint64_t bytes = ESP.getFlashChipSize();
-    JsonObject heap = doc["heap"].to<JsonObject>();
-    heap["free_bytes"] = bytes;
-    // heap["free_mb"] = bytes / 1024.0 / 1024.0;
-
-    doc["led_on"] = led_state; 
+    JsonObject memory = doc["memory"].to<JsonObject>();
+    memory["flash_bytes"] = bytes;
 
     doc.shrinkToFit();
     send_json(doc);
