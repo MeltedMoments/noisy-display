@@ -65,17 +65,31 @@ std::string build_weather_url(float latitude, float longitude, const char* api_k
 }
 
 String retrieve_weather(const char* url) {
-    http.begin(url);
-    int status = http.GET();
+    String body = "";
+    // parse the URL
+    bool success = http.begin(url);
+    if (! success) {
+        Serial.printf("HTTP parsing error url: %s\n", url);
+        return body;
+    }
 
+    // perform the (blocking) request
+    int status = http.GET();
     Serial.printf("HTTP status: %d\r\n", status);
 
-    String body;
-    if (status > 0) {
+    if (status == HTTP_CODE_OK) {
         body = http.getString();
+    } else if (status > 0) {
+        Serial.printf("HTTP error: %d\n", status);
     } else {
-        Serial.printf("Request failed: %s\n", http.errorToString(status).c_str());
+        Serial.printf("Request failed: %s\n",
+                    http.errorToString(status).c_str());
     }
+    //     if (status > 0) {
+    //     body = http.getString();
+    // } else {
+    //     Serial.printf("Request failed: %s\n", http.errorToString(status).c_str());
+    // }
     http.end();
 
     return body;
@@ -92,12 +106,16 @@ void weather_task (void *pvParameters) {
         AMSTERDAM_LATITUDE, AMSTERDAM_LONGITUDE, OPENWEATHER_API_KEY);
 
     for (;;) {
-        if (is_network_ready()) {
-            Serial.printf("Request URL: %s\r\n", BASE_URL);
-            auto weather = retrieve_weather(url.c_str());
-            display_json(weather);
-            vTaskDelay(pdMS_TO_TICKS(OPENWEATHER_REQUEST_INTERVAL_MS));
+        if (! is_network_ready()) {
+            vTaskDelay(pdMS_TO_TICKS(500));
+            continue;
         }
+
+    Serial.printf("Request URL: %s\r\n", BASE_URL);
+    auto weather = retrieve_weather(url.c_str());
+    display_json(weather);
+    vTaskDelay(pdMS_TO_TICKS(OPENWEATHER_REQUEST_INTERVAL_MS));
+        // }
     }
 }
 
@@ -110,7 +128,6 @@ void setup() {
 
 void loop() {
     heartbeat();
-    // handle_weather_update();
 }
 
 
