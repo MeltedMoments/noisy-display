@@ -80,17 +80,17 @@
 ## OpenWeather client
 - [x] OW-01 — Valid API key — successful retrieval
 - [x] OW-02 — Invalid API key — HTTP 401
-- [ ] OW-03 — DNS failure
-- [ ] OW-04 — Connection failure
-- [ ] OW-05 — Response timeout
+- [x] OW-03 — DNS failure "http://weather-test.invalid/"
+- [x] OW-04 — Connection failure http://192.168.2.17:9898
+- [x] OW-05 — Response timeout
 
 ## Wi-Fi and concurrency
-- [ ] WF-01 — Wi-Fi unavailable at boot
-- [ ] WF-02 — Wi-Fi becomes available
-- [ ] WF-03 — Wi-Fi disconnects during operation
-- [ ] WF-04 — Wi-Fi reconnects
+- [x] WF-01 — Wi-Fi unavailable at boot
+- [x] WF-02 — Wi-Fi becomes available
+- [x] WF-03 — Wi-Fi disconnects during operation
+- [x] WF-04 — Wi-Fi reconnects
 - [x] RT-01 — Heartbeat continues during HTTP request
-- [ ] RT-02 — Heartbeat continues during HTTP timeout
+- [x] RT-02 — Heartbeat continues during HTTP timeout
 - [ ] RT-03 — Weather task stack usage acceptable
 
 ##  Board Status Web Server

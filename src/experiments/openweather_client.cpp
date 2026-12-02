@@ -67,9 +67,12 @@ std::string build_weather_url(float latitude, float longitude, const char* api_k
 }
 
 String retrieve_weather(const char* url) {
-    HTTPClient http;
     String body = "";
-    
+    HTTPClient http;
+
+    http.setConnectTimeout(3000);
+    http.setTimeout(5000);    
+
     // parse the URL
     bool success = http.begin(url);
     if (! success) {
