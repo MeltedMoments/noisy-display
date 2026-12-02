@@ -76,3 +76,27 @@
 | WIFI-05 | Repeat disconnect/reconnect several times   | HTTP and mDNS remain functional        |
 | WIFI-06 | Configure incorrect password                | Observe retry behaviour                |
 | WIFI-07 | Leave Wi-Fi unavailable for several minutes | Heartbeat continues functioning        |
+
+## OpenWeather client
+- [x] OW-01 — Valid API key — successful retrieval
+- [x] OW-02 — Invalid API key — HTTP 401
+- [ ] OW-03 — DNS failure
+- [ ] OW-04 — Connection failure
+- [ ] OW-05 — Response timeout
+
+## Wi-Fi and concurrency
+- [ ] WF-01 — Wi-Fi unavailable at boot
+- [ ] WF-02 — Wi-Fi becomes available
+- [ ] WF-03 — Wi-Fi disconnects during operation
+- [ ] WF-04 — Wi-Fi reconnects
+- [x] RT-01 — Heartbeat continues during HTTP request
+- [ ] RT-02 — Heartbeat continues during HTTP timeout
+- [ ] RT-03 — Weather task stack usage acceptable
+
+##  Board Status Web Server
+- [x] WS-01 — GET /api/status
+- [x] WS-02 — POST LED on
+- [x] WS-03 — POST LED off
+- [ ] WS-04 — POST invalid JSON
+- [ ] WS-05 — POST missing or invalid parameter
+- [x] WS-06 — Browser reflects LED changes from another client
