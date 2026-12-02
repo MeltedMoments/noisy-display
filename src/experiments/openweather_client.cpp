@@ -3,7 +3,6 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <WiFi.h>
-#include <WiFiClientSecure.h>
 #include "HTTPClient.h"
 #include "secrets.h"
 #include "heartbeat.h"
@@ -15,9 +14,13 @@ constexpr const char* UNITS = "metric";
 constexpr float AMSTERDAM_LATITUDE = 52.37;
 constexpr float AMSTERDAM_LONGITUDE = 4.9;
 
-WiFiClientSecure client;
 bool first_update = true;
 unsigned long last_request_time = 0;
+
+struct WeatherTaskConfig {
+    std::string url;
+    uint32_t interval_ms;
+};
 
 void display_json(const String& json) {
     JsonDocument doc;
@@ -91,12 +94,6 @@ String retrieve_weather(const char* url) {
     return body;
 }
 
-void heartbeat() {
-    if (update_heartbeat()) {
-        Serial.println("Heartbeat");
-    }
-}
-    
 void show_stackspace() {
     // Get the minimum remaining stack space of the current task (unit: byte)
     UBaseType_t uxHighWaterMark = uxTaskGetStackHighWaterMark(NULL);
@@ -104,12 +101,10 @@ void show_stackspace() {
 }
 
 void weather_task (void *pvParameters) {
-    // std::string url = build_weather_url(
-    //     AMSTERDAM_LATITUDE, AMSTERDAM_LONGITUDE, "some-invalid-key");
-
-    std::string url = build_weather_url(
-        AMSTERDAM_LATITUDE, AMSTERDAM_LONGITUDE, OPENWEATHER_API_KEY);
-
+    // Retrieve the weather parameters
+    const auto& config = 
+        *static_cast<const WeatherTaskConfig*>(pvParameters);
+        
     for (;;) {
         if (! is_network_ready()) {
             vTaskDelay(pdMS_TO_TICKS(500));
@@ -117,13 +112,13 @@ void weather_task (void *pvParameters) {
         }
 
         Serial.printf("Request URL: %s\r\n", BASE_URL);
-        auto weather = retrieve_weather(url.c_str());
+        auto weather = retrieve_weather(config.url.c_str());
 
         if (weather.length() > 0) {
             display_json(weather);
         }
         show_stackspace();
-        vTaskDelay(pdMS_TO_TICKS(OPENWEATHER_REQUEST_INTERVAL_MS));
+        vTaskDelay(pdMS_TO_TICKS(config.interval_ms));
     }
 }
 
@@ -132,12 +127,21 @@ void setup() {
     setup_heartbeat();
     setup_wifi();
 
+    static WeatherTaskConfig weather_config {
+        build_weather_url(
+            AMSTERDAM_LATITUDE, 
+            AMSTERDAM_LONGITUDE, 
+            OPENWEATHER_API_KEY
+        ),
+        OPENWEATHER_REQUEST_INTERVAL_MS
+    };
+
     // Create a separate FreeRTOS task for the weather request
     BaseType_t result = xTaskCreate(
         weather_task, 
         "Weather", 
         4096, 
-        nullptr, 
+        &weather_config, 
         1, 
         nullptr
     );
@@ -146,43 +150,12 @@ void setup() {
     }
 }
 
+void heartbeat() {
+    if (update_heartbeat()) {
+        Serial.println("Heartbeat");
+    }
+}
+    
 void loop() {
     heartbeat();
 }
-
-
-
-// void handle_weather_update() {
-//     if (! is_network_ready()) {
-//         return;
-//     }
-//     unsigned long now = millis();
-//     if (first_update ||
-//         now - last_request_time >= OPENWEATHER_REQUEST_INTERVAL_MS) {
-//         first_update = false;
-//         String weather = retrieve_weather(
-//             AMSTERDAM_LATITUDE, AMSTERDAM_LONGITUDE, OPENWEATHER_API_KEY);
-//         display_json(weather);
-//         last_request_time = millis();
-//     }
-// }
-
-// String retrieve_weather(float latitude, float longitude, const char* api_key) {
-//     std::string url = build_weather_url(latitude, longitude, api_key);
-//     // Serial.printf("Request URL: %s\r\n", url.c_str());
-//     http.begin(url.c_str());
-//     int status = http.GET();
-
-//     Serial.printf("HTTP status: %d\r\n", status);
-
-//     String body = "";
-//     if (status > 0) {
-//         body = http.getString();
-//     } else {
-//         Serial.printf("Request failed: %s\n", http.errorToString(status).c_str());
-//     }
-//     http.end();
-
-//     return body;
-// }
-
