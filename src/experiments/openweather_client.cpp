@@ -154,6 +154,13 @@ static void show_stackspace() {
     Serial.printf("Minimum remaining stack for Task: %u \r\n", uxHighWaterMark);
 }
 
+static void set_current_weather(const CurrentWeather& weather) {
+    if (xSemaphoreTake(weather_mutex, pdMS_TO_TICKS(MUTEX_TIMEOUT_MS))) {
+        current_weather = weather;
+        xSemaphoreGive(weather_mutex);
+    }
+}
+
 static void weather_task (void *pvParameters) {
     // Retrieve the weather parameters
     const auto& config = 
@@ -170,10 +177,11 @@ static void weather_task (void *pvParameters) {
 
         CurrentWeather retrieved = {};
         if (weather_json.length() > 0 && parse_weather(weather_json, retrieved)) {
-            if (xSemaphoreTake(weather_mutex, pdMS_TO_TICKS(MUTEX_TIMEOUT_MS))) {
-                current_weather = retrieved;
-                xSemaphoreGive(weather_mutex);
-            }
+            set_current_weather(retrieved);
+            // if (xSemaphoreTake(weather_mutex, pdMS_TO_TICKS(MUTEX_TIMEOUT_MS))) {
+            //     current_weather = retrieved;
+            //     xSemaphoreGive(weather_mutex);
+            // }
             print_current_weather(current_weather);
         }
         show_stackspace();
