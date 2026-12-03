@@ -9,12 +9,13 @@ struct WeatherTaskConfig {
 };
 
 struct CurrentWeather {
-    std::string location;
+    std::string timezone;
     double temperature;
     double feels_like;
     std::string weather;
     std::string description;
     std::string icon;
+    time_t last_retrieved;
 };
 
 std::string build_weather_url(double latitude, double longitude, const char* api_key);

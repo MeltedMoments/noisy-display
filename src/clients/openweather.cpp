@@ -6,6 +6,7 @@
 #include "HTTPClient.h"
 #include "wifi_connection.h"
 #include "openweather.h"
+#include "time_service.h"
 
 constexpr unsigned long OPENWEATHER_REQUEST_INTERVAL_MS = 10 * 1000;
 constexpr const char* BASE_URL = "http://api.openweathermap.org/data/4.0/onecall/current";
@@ -23,7 +24,6 @@ static SemaphoreHandle_t weather_mutex = nullptr;
 
 static bool parse_weather(const String& json, CurrentWeather& result) {
     JsonDocument doc;
-    // CurrentWeather weather_data = {};
 
     DeserializationError error = deserializeJson(doc, json);
     if (error) {
@@ -136,6 +136,8 @@ static void weather_task (void *pvParameters) {
 
         CurrentWeather retrieved = {};
         if (weather_json.length() > 0 && parse_weather(weather_json, retrieved)) {
+            retrieved.last_retrieved = 
+                is_time_valid() ? time(nullptr) : 0;
             set_current_weather(retrieved);
         }
         

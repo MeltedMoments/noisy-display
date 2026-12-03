@@ -8,6 +8,7 @@
 #include "secrets.h"
 #include "wifi_connection.h"
 #include "openweather.h"
+#include "time_service.h"
 
 constexpr unsigned long OPENWEATHER_REQUEST_INTERVAL_MS = 15 * 1000;
 constexpr float AMSTERDAM_LATITUDE = 52.37;
@@ -60,7 +61,7 @@ static void print_json(const String& json) {
     const char* description = data["weather"][0]["description"].as<const char*>();
     const char* icon = data["weather"][0]["icon"].as<const char*>();
 
-    Serial.printf("location: %s\r\n", timezone);
+    Serial.printf("timezone: %s\r\n", timezone);
     Serial.printf("temperature: %.2f\r\n", temperature);
     Serial.printf("feels like: %.2f\r\n", feels_like);
     Serial.printf("weather main: %s\r\n", weather);
@@ -77,12 +78,15 @@ static void show_stackspace() {
 static void print_current_weather() {
     CurrentWeather weather = {};
     get_current_weather(weather); 
-    Serial.printf("location: %s\r\n", weather.location.c_str());
+    Serial.printf("timezone: %s\r\n", weather.timezone.c_str());
     Serial.printf("temperature: %.2f\r\n", weather.temperature);
     Serial.printf("feels like: %.2f\r\n", weather.feels_like);
     Serial.printf("weather main: %s\r\n", weather.weather.c_str());
     Serial.printf("weather description: %s\r\n", weather.description.c_str());
     Serial.printf("weather icon: %s\r\n", weather.icon.c_str());
+    uint32_t last_retrieved = weather.last_retrieved;
+    Serial.printf("last retrieved: %s\r\n", 
+        last_retrieved == 0 ? "" : format_time(last_retrieved).c_str());
 }
 
 static void setup_weather_retrieval() {
@@ -101,6 +105,7 @@ void setup() {
     Serial.begin(115200);
     setup_heartbeat();
     setup_wifi();
+    setup_time();
     setup_weather_retrieval();
 }
 
@@ -118,6 +123,7 @@ static bool retrieve_weather() {
 
     last_request_time = now;
     print_current_weather();
+    show_stackspace();
     return true;
 }
 
