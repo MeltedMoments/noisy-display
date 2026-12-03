@@ -1076,7 +1076,13 @@ well that was quite satisfying, did the following:
 
 ## 20261203
 - ah, static in c++, if defined outside of class or function then it is private to that compilation unit (and therefore only one of them)
+- okay, figure out what I did yesterday
+- add access to the shared data
+- add retrieved_timestamp to openweather data
+- then?
 
+### notes
+- ah, best to declare "everything" static in a c++ module, unless it's part of the public interface. 
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

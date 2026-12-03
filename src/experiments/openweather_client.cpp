@@ -16,9 +16,6 @@ constexpr float AMSTERDAM_LONGITUDE = 4.9;
 
 constexpr uint32_t MUTEX_TIMEOUT_MS = 100;
 
-bool first_update = true;
-unsigned long last_request_time = 0;
-
 struct WeatherTaskConfig {
     std::string url;
     uint32_t interval_ms;
@@ -33,10 +30,12 @@ struct CurrentWeather {
     std::string icon;
 };
 
+static bool first_update = true;
+static uint32_t last_request_time = 0;
 static CurrentWeather current_weather = {};
 static SemaphoreHandle_t weather_mutex = nullptr;
 
-bool parse_weather(const String& json, CurrentWeather& result) {
+static bool parse_weather(const String& json, CurrentWeather& result) {
     JsonDocument doc;
     // CurrentWeather weather_data = {};
 
@@ -65,7 +64,7 @@ bool parse_weather(const String& json, CurrentWeather& result) {
     return true;
 }
 
-void print_current_weather(const CurrentWeather weather) {
+static void print_current_weather(const CurrentWeather weather) {
     Serial.printf("location: %s\r\n", weather.location.c_str());
     Serial.printf("temperature: %.2f\r\n", weather.temperature);
     Serial.printf("feels like: %.2f\r\n", weather.feels_like);
@@ -74,7 +73,7 @@ void print_current_weather(const CurrentWeather weather) {
     Serial.printf("weather icon: %s\r\n", weather.icon.c_str());
 }
 
-void print_json(const String& json) {
+static void print_json(const String& json) {
     JsonDocument doc;
 
     DeserializationError error = deserializeJson(doc, json);
@@ -98,7 +97,7 @@ void print_json(const String& json) {
     Serial.printf("weather icon: %s\r\n", icon);
 }
 
-std::string build_weather_url(float latitude, float longitude, const char* api_key) {
+static std::string build_weather_url(float latitude, float longitude, const char* api_key) {
     char url[256];
 
     int len = snprintf(
@@ -118,7 +117,7 @@ std::string build_weather_url(float latitude, float longitude, const char* api_k
     return url;
 }
 
-String retrieve_weather(const char* url) {
+static String retrieve_weather(const char* url) {
     String body = "";
     HTTPClient http;
 
@@ -149,13 +148,13 @@ String retrieve_weather(const char* url) {
     return body;
 }
 
-void show_stackspace() {
+static void show_stackspace() {
     // Get the minimum remaining stack space of the current task (unit: byte)
     UBaseType_t uxHighWaterMark = uxTaskGetStackHighWaterMark(NULL);
     Serial.printf("Minimum remaining stack for Task: %u \r\n", uxHighWaterMark);
 }
 
-void weather_task (void *pvParameters) {
+static void weather_task (void *pvParameters) {
     // Retrieve the weather parameters
     const auto& config = 
         *static_cast<const WeatherTaskConfig*>(pvParameters);
@@ -178,15 +177,13 @@ void weather_task (void *pvParameters) {
             print_current_weather(current_weather);
         }
         show_stackspace();
+        
         vTaskDelay(pdMS_TO_TICKS(config.interval_ms));
     }
 }
 
-void setup() {
-    Serial.begin(115200);
-    setup_heartbeat();
-    setup_wifi();
-
+// Create a separate FreeRTOS task for the weather request
+static void setup_weather_task() {
     static WeatherTaskConfig weather_config {
         build_weather_url(
             AMSTERDAM_LATITUDE, 
@@ -202,7 +199,6 @@ void setup() {
         return;
     }
 
-    // Create a separate FreeRTOS task for the weather request
     BaseType_t result = xTaskCreate(
         weather_task, 
         "Weather", 
@@ -217,7 +213,14 @@ void setup() {
     }
 }
 
-void heartbeat() {
+void setup() {
+    Serial.begin(115200);
+    setup_heartbeat();
+    setup_wifi();
+    setup_weather_task();
+}
+
+static void heartbeat() {
     if (update_heartbeat()) {
         Serial.println("Heartbeat");
     }
