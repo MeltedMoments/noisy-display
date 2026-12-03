@@ -77,14 +77,16 @@
 | WIFI-06 | Configure incorrect password                | Observe retry behaviour                |
 | WIFI-07 | Leave Wi-Fi unavailable for several minutes | Heartbeat continues functioning        |
 
-## OpenWeather client
+## Board Status Webserver
+### Unit (ish) tests
+#### OpenWeather client
 - [x] OW-01 — Valid API key — successful retrieval
 - [x] OW-02 — Invalid API key — HTTP 401
 - [x] OW-03 — DNS failure "http://weather-test.invalid/"
 - [x] OW-04 — Connection failure http://192.168.2.17:9898
 - [x] OW-05 — Response timeout
 
-## Wi-Fi and concurrency
+#### Wi-Fi and concurrency
 - [x] WF-01 — Wi-Fi unavailable at boot
 - [x] WF-02 — Wi-Fi becomes available
 - [x] WF-03 — Wi-Fi disconnects during operation
@@ -93,10 +95,29 @@
 - [x] RT-02 — Heartbeat continues during HTTP timeout
 - [ ] RT-03 — Weather task stack usage acceptable
 
-##  Board Status Web Server
+####  Board Status Web Server
 - [x] WS-01 — GET /api/status
 - [x] WS-02 — POST LED on
 - [x] WS-03 — POST LED off
 - [ ] WS-04 — POST invalid JSON
 - [ ] WS-05 — POST missing or invalid parameter
 - [x] WS-06 — Browser reflects LED changes from another client
+
+### Integration Tests
+
+#### Web server, /api/status, /api/led
+| ID    | Test                   | Expected behaviour                            |
+| ----- | ---------------------- | --------------------------------------------- |
+| WS-01 | GET `/api/status`      | HTTP 200, valid JSON                          |
+| WS-02 | Status board data      | Name, uptime and LED state with correct types |
+| WS-03 | Status Wi-Fi data      | All six supplied fields with correct types    |
+| WS-04 | Status memory data     | Positive integer flash size                   |
+| WS-05 | POST `/api/led` on     | HTTP 200, `led_on: true`                      |
+| WS-06 | POST `/api/led` off    | HTTP 200, `led_on: false`                     |
+| WS-07 | LED state persistence  | Subsequent status request reflects change     |
+| WS-08 | GET `/uptime`          | HTTP 200, non-negative integer                |
+| WS-09 | Uptime progression     | Uptime increases between requests             |
+| WS-10 | GET `/`                | HTTP 200, HTML content                        |
+| WS-11 | POST malformed JSON    | HTTP 400, LED unchanged                       |
+| WS-12 | POST missing `on`      | HTTP 400, LED unchanged                       |
+| WS-13 | POST invalid `on` type | HTTP 400, LED unchanged                       |

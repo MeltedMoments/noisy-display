@@ -1068,7 +1068,14 @@ well that was quite satisfying, did the following:
 ### eod
 - test_integration/ seems to work for wokwi and ip4. chat-written tests
 - started working on mutex. I understand how to take and release the mutex, but I'm not sure how and where to declare the shared struct. but too tired to figure it out at the moment. maybe go and prep dinner first. 
+- okay, mutex and setting up of the data is improved
 
+### next time
+- add set_current_weather()    Publish shared data safely
+- get_current_weather()    Retrieve a safe snapshot
+
+## 20261203
+- ah, static in c++, if defined outside of class or function then it is private to that compilation unit (and therefore only one of them)
 
 
 # ===> I AM HERE MARKER HERE AM I <===
