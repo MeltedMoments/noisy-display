@@ -28,6 +28,8 @@ static bool parse_weather(const String& json, CurrentWeather& result) {
         return false;
     }
 
+    // Check that we have valid data
+
     const char* timezone = doc["timezone"].as<const char*>();
     auto data = doc["data"][0];
     double temperature = data["temp"].as<double>();
@@ -79,7 +81,12 @@ static void show_stackspace() {
 
 static void print_current_weather() {
     CurrentWeather weather = {};
-    get_current_weather(weather); 
+    const bool available = get_current_weather(weather); 
+
+    if (! available) {
+        Serial.println("Weather data not available");
+        return;
+    }
     Serial.printf("timezone: %s\r\n", weather.timezone.c_str());
     Serial.printf("temperature: %.2f\r\n", weather.temperature);
     Serial.printf("feels like: %.2f\r\n", weather.feels_like);

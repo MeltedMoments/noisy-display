@@ -1090,7 +1090,7 @@ well that was quite satisfying, did the following:
 [x] Adapt the standalone OW-client experiment
 [] Verify that retrieval, heartbeat and failure handling still work
 [] Implement initial data availability 
-[x] Implement retrieval metadata 
+[x] Implement retrieval metadata (time last retrieved)
 [] Incorporate weather into /api/status
 [] Run the existing Python regression suite
 [] Extend the Python tests to cover weather data

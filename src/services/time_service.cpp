@@ -17,7 +17,6 @@ bool is_time_valid() {
 std::string format_time(time_t the_time, const char* format) {
     struct tm timeinfo;
     localtime_r(&the_time, &timeinfo);
-    // gmtime_r(&the_time, &timeinfo);
 
     char buffer[32];
 
@@ -25,7 +24,6 @@ std::string format_time(time_t the_time, const char* format) {
         buffer,
         sizeof(buffer),
         format,
-        // "%Y-%m-%d %H:%M:%S",
         &timeinfo
     );
     return buffer;

@@ -16,8 +16,8 @@ constexpr float AMSTERDAM_LONGITUDE = 4.9;
 
 constexpr uint32_t MUTEX_TIMEOUT_MS = 100;
 
-static bool first_update = true;
-static uint32_t last_request_time = 0;
+static bool weather_available = false;
+// static uint32_t last_request_time = 0;
 static WeatherTaskConfig task_config = {};
 static CurrentWeather current_weather = {};
 static SemaphoreHandle_t weather_mutex = nullptr;
@@ -101,22 +101,33 @@ static String retrieve_weather(const char* url) {
     return body;
 }
 
-static bool set_current_weather(const CurrentWeather& weather) {
+static bool set_current_weather(const CurrentWeather& result) {
     if (xSemaphoreTake(weather_mutex, pdMS_TO_TICKS(MUTEX_TIMEOUT_MS))) {
-        current_weather = weather;
+        current_weather = result;
+        weather_available = true;
         xSemaphoreGive(weather_mutex);
         return true;
     }
     return false;
 }
 
-bool get_current_weather(CurrentWeather& weather) {
-    if (xSemaphoreTake(weather_mutex, pdMS_TO_TICKS(MUTEX_TIMEOUT_MS))) {
-        weather = current_weather;
-        xSemaphoreGive(weather_mutex);
-        return true;
+bool get_current_weather(CurrentWeather& result) {
+    if (weather_mutex == nullptr) {
+        return false;
     }
-    return false;
+
+    if (xSemaphoreTake(weather_mutex, pdMS_TO_TICKS(MUTEX_TIMEOUT_MS)) != pdTRUE) {
+        return false;
+    }
+
+    const bool available = weather_available;
+
+    if (available) {
+        result = current_weather;
+    }
+    
+    xSemaphoreGive(weather_mutex);
+    return available;
 }
 
 static void weather_task (void *pvParameters) {
