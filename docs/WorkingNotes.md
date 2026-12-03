@@ -1086,10 +1086,11 @@ well that was quite satisfying, did the following:
 - ah, best to declare "everything" static in a c++ module, unless it's part of the public interface. 
 
 ### workflow
-[] Extract the OpenWeather module
-[] Adapt the standalone OW-client experiment
+[x] Extract the OpenWeather module
+[x] Adapt the standalone OW-client experiment
 [] Verify that retrieval, heartbeat and failure handling still work
-[] Implement initial data availability and retrieval metadata
+[] Implement initial data availability 
+[x] Implement retrieval metadata 
 [] Incorporate weather into /api/status
 [] Run the existing Python regression suite
 [] Extend the Python tests to cover weather data

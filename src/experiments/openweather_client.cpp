@@ -13,6 +13,8 @@
 constexpr unsigned long OPENWEATHER_REQUEST_INTERVAL_MS = 15 * 1000;
 constexpr float AMSTERDAM_LATITUDE = 52.37;
 constexpr float AMSTERDAM_LONGITUDE = 4.9;
+// See https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv#L318
+constexpr char LOCAL_TIMEZONE[] = "CET-1CEST,M3.5.0,M10.5.0/3";
 
 static bool first_update = true;
 static uint32_t last_request_time = 0;
@@ -105,7 +107,7 @@ void setup() {
     Serial.begin(115200);
     setup_heartbeat();
     setup_wifi();
-    setup_time();
+    setup_time(LOCAL_TIMEZONE);
     setup_weather_retrieval();
 }
 

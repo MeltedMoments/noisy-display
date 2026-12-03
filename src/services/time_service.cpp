@@ -4,8 +4,8 @@
 #include <time.h>
 #include "time_service.h"
 
-void setup_time() {
-    configTime(0, 0, "pool.ntp.org", "time.google.com");
+void setup_time(const char* timezone) {
+    configTzTime(timezone, "pool.ntp.org", "time.google.com");
 }
 
 bool is_time_valid() {
@@ -16,7 +16,8 @@ bool is_time_valid() {
 
 std::string format_time(time_t the_time, const char* format) {
     struct tm timeinfo;
-    gmtime_r(&the_time, &timeinfo);
+    localtime_r(&the_time, &timeinfo);
+    // gmtime_r(&the_time, &timeinfo);
 
     char buffer[32];
 
