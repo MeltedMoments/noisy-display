@@ -73,12 +73,6 @@ static void print_json(const String& json) {
     Serial.printf("weather icon: %s\r\n", icon);
 }
 
-static void show_stackspace() {
-    // Get the minimum remaining stack space of the current task (unit: byte)
-    UBaseType_t uxHighWaterMark = uxTaskGetStackHighWaterMark(NULL);
-    Serial.printf("Minimum remaining stack for Task: %u \r\n", uxHighWaterMark);
-}
-
 static void print_current_weather() {
     CurrentWeather weather = {};
     const bool available = get_current_weather(weather); 
@@ -132,7 +126,6 @@ static bool retrieve_weather() {
 
     last_request_time = now;
     print_current_weather();
-    show_stackspace();
     return true;
 }
 

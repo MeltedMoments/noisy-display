@@ -31,13 +31,20 @@ static bool parse_weather(const String& json, CurrentWeather& result) {
         return false;
     }
 
-    const char* timezone = doc["timezone"].as<const char*>();
     auto data = doc["data"][0];
+    if (! doc["timezone"].is<const char*>() ||
+        ! data["temp"].is<double>() ||
+        ! data["feels_like"].is<double>()) {
+        Serial.println("Missing or invalid weather data");
+        return false;
+    }    
+
+    const char* timezone = doc["timezone"].as<const char*>();
     double temperature = data["temp"].as<double>();
     double feels_like = data["feels_like"].as<double>();
-    const char* weather = data["weather"][0]["main"].as<const char*>();
-    const char* description = data["weather"][0]["description"].as<const char*>();
-    const char* icon = data["weather"][0]["icon"].as<const char*>();
+    const char* weather = data["weather"][0]["main"] | "";
+    const char* description = data["weather"][0]["description"] | "";
+    const char* icon = data["weather"][0]["icon"] | "";
 
     result = {
         timezone,
@@ -130,6 +137,13 @@ bool get_current_weather(CurrentWeather& result) {
     return available;
 }
 
+static void show_stackspace() {
+    // Get the minimum remaining stack space of the current task (unit: byte)
+    UBaseType_t uxHighWaterMark = uxTaskGetStackHighWaterMark(NULL);
+    Serial.printf("Minimum remaining stack for Task: %u \r\n", uxHighWaterMark);
+}
+
+
 static void weather_task (void *pvParameters) {
     // Retrieve the weather parameters
     const auto& config = 
@@ -150,6 +164,8 @@ static void weather_task (void *pvParameters) {
             retrieved.last_retrieved = 
                 is_time_valid() ? time(nullptr) : 0;
             set_current_weather(retrieved);
+            show_stackspace();
+            // Serial.printf("timestamp: %ld\r\n", retrieved.last_retrieved);
         }
         
         vTaskDelay(pdMS_TO_TICKS(config.interval_ms));
