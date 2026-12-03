@@ -4,8 +4,6 @@
 #include <ArduinoJson.h>
 #include <WiFi.h>
 #include "HTTPClient.h"
-#include "secrets.h"
-#include "heartbeat.h"
 #include "wifi_connection.h"
 #include "openweather.h"
 
@@ -16,20 +14,6 @@ constexpr float AMSTERDAM_LATITUDE = 52.37;
 constexpr float AMSTERDAM_LONGITUDE = 4.9;
 
 constexpr uint32_t MUTEX_TIMEOUT_MS = 100;
-
-// struct WeatherTaskConfig {
-//     std::string url;
-//     uint32_t interval_ms;
-// };
-
-// struct CurrentWeather {
-//     std::string location;
-//     double temperature;
-//     double feels_like;
-//     std::string weather;
-//     std::string description;
-//     std::string icon;
-// };
 
 static bool first_update = true;
 static uint32_t last_request_time = 0;
@@ -146,34 +130,18 @@ static void weather_task (void *pvParameters) {
             continue;
         }
 
+        // Don't show full url as it contains the api-key
         Serial.printf("Request URL: %s\r\n", BASE_URL);
         String weather_json = retrieve_weather(config.url.c_str());
 
         CurrentWeather retrieved = {};
         if (weather_json.length() > 0 && parse_weather(weather_json, retrieved)) {
             set_current_weather(retrieved);
-            // if (xSemaphoreTake(weather_mutex, pdMS_TO_TICKS(MUTEX_TIMEOUT_MS))) {
-            //     current_weather = retrieved;
-            //     xSemaphoreGive(weather_mutex);
-            // }
         }
-        // print_current_weather();
-        // show_stackspace();
         
         vTaskDelay(pdMS_TO_TICKS(config.interval_ms));
     }
 }
-
-// Create a separate FreeRTOS task for the weather request
-// void setup_weather() {
-//     static WeatherTaskConfig weather_config {
-//         build_weather_url(
-//             AMSTERDAM_LATITUDE, 
-//             AMSTERDAM_LONGITUDE, 
-//             OPENWEATHER_API_KEY
-//         ),
-//         OPENWEATHER_REQUEST_INTERVAL_MS
-//     };
 
 void setup_weather(const WeatherTaskConfig& weather_config) {
     weather_mutex = xSemaphoreCreateMutex();
@@ -192,6 +160,7 @@ void setup_weather(const WeatherTaskConfig& weather_config) {
         1, 
         nullptr
     );
+
     if (result != pdPASS) {
         Serial.println("Failed to create weather task");
         vSemaphoreDelete(weather_mutex);

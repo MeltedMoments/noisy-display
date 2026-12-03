@@ -121,7 +121,6 @@ static bool retrieve_weather() {
     return true;
 }
 
-
 void loop() {
     heartbeat();
     retrieve_weather();
