@@ -6,6 +6,7 @@
 
 void setup_time(const char* timezone) {
     configTzTime(timezone, "pool.ntp.org", "time.google.com");
+    Serial.println("Network time configured");
 }
 
 bool is_time_valid() {

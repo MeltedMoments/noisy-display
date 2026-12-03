@@ -1089,9 +1089,10 @@ well that was quite satisfying, did the following:
 [x] Extract the OpenWeather module
 [x] Adapt the standalone OW-client experiment
 [] Verify that retrieval, heartbeat and failure handling still work
-[] Implement initial data availability 
+[x] Implement initial data availability 
 [x] Implement retrieval metadata (time last retrieved)
 [] Incorporate weather into /api/status
+[] Change retrieval interval for openweather!
 [] Run the existing Python regression suite
 [] Extend the Python tests to cover weather data
 [] Add weather fields to the HTML status page

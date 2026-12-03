@@ -6,31 +6,40 @@
 #include <WiFi.h>
 #include <WebServer.h>
 #include <ESPmDNS.h>
-#include "wifi_config.h"
+#include "secrets.h"
 #include "heartbeat.h"
 #include "wifi_connection.h"
 #include "mdns_connection.h"
+#include "openweather.h"
+#include "time_service.h"
 #include "status_page.h"
 
+constexpr unsigned long OPENWEATHER_REQUEST_INTERVAL_MS = 15 * 1000;
+constexpr float AMSTERDAM_LATITUDE = 52.37;
+constexpr float AMSTERDAM_LONGITUDE = 4.9;
+// See https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv#L318
+constexpr char LOCAL_TIMEZONE[] = "CET-1CEST,M3.5.0,M10.5.0/3";
+
 constexpr unsigned long HEARTBEAT_INTERVAL_MS = 2000;
-WebServer server(80);
-bool services_started = false;
-bool led_state = false;
 constexpr uint8_t pixel_pin = BOARD_LED_PIN;
 // constexpr int BOARD_LED_PIN = 38;
 
-const char* board_name() {
-    return BOARD_NAME;
-}
+static WebServer server(80);
+static bool services_started = false;
+static bool led_state = false;
 
-Adafruit_NeoPixel pixel(
+static Adafruit_NeoPixel pixel(
     1, pixel_pin, NEO_GRB + NEO_KHZ800
 );
 static uint32_t ColorBlack = pixel.Color(0, 0, 0);
 static uint32_t ColorRed = pixel.Color(255, 0, 0);
 static uint32_t ColorPurple = pixel.Color(255, 0, 255);
 
-void set_pixel(bool led_on) {
+static const char* board_name() {
+    return BOARD_NAME;
+}
+
+static void set_pixel(bool led_on) {
     if (led_on) {
         pixel.setPixelColor(0, ColorPurple);
         // pixel.setPixelColor(0, pixel.Color(255, 0, 255));
@@ -41,14 +50,14 @@ void set_pixel(bool led_on) {
     pixel.show();
 }
 
-void send_json(JsonDocument doc) {
+static void send_json(JsonDocument doc) {
     String json;
     serializeJsonPretty(doc, json);
 
     server.send(200, "application/json", json);
 }
 
-void handle_not_found() {
+static void handle_not_found() {
     String message = "Request Not Found\n\n";
     message += "URI: ";
     message += server.uri();
@@ -63,7 +72,7 @@ void handle_not_found() {
     server.send(404, "text/plain", message);
 }
 
-void handle_bad_request(String msg) {
+static void handle_bad_request(String msg) {
     String message = "Bad Request\n\n";
     message += "URI: ";
     message += server.uri();
@@ -80,18 +89,18 @@ void handle_bad_request(String msg) {
     server.send(400, "text/plain", message);
 }
 
-void handle_root() {
+static void handle_root() {
     Serial.println("GET /");
     server.send(200, "text/html", index_page());
     // server.send(200, "text/plain", "Hello from ESP32");
 }
 
-void handle_uptime() {
+static void handle_uptime() {
     Serial.println("GET /uptime");
     server.send(200, "text/plain", String(millis()));
 }
 
-void handle_status() {
+static void handle_status() {
     Serial.println("GET /api/status");
     JsonDocument doc;
 
@@ -115,7 +124,7 @@ void handle_status() {
     send_json(doc);
 }
 
-void handle_hello() {
+static void handle_hello() {
     Serial.println("GET /api/hello");
     String name_arg = "name";
     String name = "stranger";
@@ -132,7 +141,7 @@ void handle_hello() {
     send_json(doc);
 }
 
-void handle_led() {
+static void handle_led() {
     Serial.println("POST /api/led");
 
     JsonDocument request;
@@ -159,7 +168,7 @@ void handle_led() {
     send_json(doc);
 }
 
-void setup_server() {
+static void setup_server() {
     server.on("/", HTTP_GET, handle_root);
     server.on("/uptime", HTTP_GET, handle_uptime);
     server.on("/api/status", HTTP_GET, handle_status);
@@ -183,18 +192,30 @@ void setup() {
     set_pixel(led_state);
 }
 
-void heartbeat() {
+static void heartbeat() {
     if (update_heartbeat()) {
         Serial.println("Heartbeat");
     }
 }
 
-void start_web_server() {
+static void start_web_server() {
     server.begin();
     Serial.println("HTTP server started");
 }
 
-void handle_network_services() {
+static void setup_weather_retrieval() {
+    static WeatherTaskConfig weather_config {
+        build_weather_url(
+            AMSTERDAM_LATITUDE, 
+            AMSTERDAM_LONGITUDE, 
+            OPENWEATHER_API_KEY
+        ),
+        OPENWEATHER_REQUEST_INTERVAL_MS
+    };
+    setup_weather(weather_config);
+}
+    
+static void handle_network_services() {
     if (! is_network_ready()) {
         return;
     }
@@ -202,6 +223,8 @@ void handle_network_services() {
     if (! services_started) {
         start_web_server();
         setup_mdns(board_name());
+        setup_time(LOCAL_TIMEZONE);
+        setup_weather_retrieval();
         services_started = true;
     }
 

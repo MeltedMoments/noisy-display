@@ -140,7 +140,7 @@ bool get_current_weather(CurrentWeather& result) {
 static void show_stackspace() {
     // Get the minimum remaining stack space of the current task (unit: byte)
     UBaseType_t uxHighWaterMark = uxTaskGetStackHighWaterMark(NULL);
-    Serial.printf("Minimum remaining stack for Task: %u \r\n", uxHighWaterMark);
+    Serial.printf("Minimum remaining stack for weather task: %u \r\n", uxHighWaterMark);
 }
 
 
