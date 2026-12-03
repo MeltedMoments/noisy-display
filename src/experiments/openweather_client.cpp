@@ -64,15 +64,6 @@ static bool parse_weather(const String& json, CurrentWeather& result) {
     return true;
 }
 
-static void print_current_weather(const CurrentWeather weather) {
-    Serial.printf("location: %s\r\n", weather.location.c_str());
-    Serial.printf("temperature: %.2f\r\n", weather.temperature);
-    Serial.printf("feels like: %.2f\r\n", weather.feels_like);
-    Serial.printf("weather main: %s\r\n", weather.weather.c_str());
-    Serial.printf("weather description: %s\r\n", weather.description.c_str());
-    Serial.printf("weather icon: %s\r\n", weather.icon.c_str());
-}
-
 static void print_json(const String& json) {
     JsonDocument doc;
 
@@ -154,12 +145,35 @@ static void show_stackspace() {
     Serial.printf("Minimum remaining stack for Task: %u \r\n", uxHighWaterMark);
 }
 
-static void set_current_weather(const CurrentWeather& weather) {
+static bool set_current_weather(const CurrentWeather& weather) {
     if (xSemaphoreTake(weather_mutex, pdMS_TO_TICKS(MUTEX_TIMEOUT_MS))) {
         current_weather = weather;
         xSemaphoreGive(weather_mutex);
+        return true;
     }
+    return false;
 }
+
+bool get_current_weather(CurrentWeather& weather) {
+    if (xSemaphoreTake(weather_mutex, pdMS_TO_TICKS(MUTEX_TIMEOUT_MS))) {
+        weather = current_weather;
+        xSemaphoreGive(weather_mutex);
+        return true;
+    }
+    return false;
+}
+
+static void print_current_weather() {
+    CurrentWeather weather = {};
+    get_current_weather(weather); 
+    Serial.printf("location: %s\r\n", weather.location.c_str());
+    Serial.printf("temperature: %.2f\r\n", weather.temperature);
+    Serial.printf("feels like: %.2f\r\n", weather.feels_like);
+    Serial.printf("weather main: %s\r\n", weather.weather.c_str());
+    Serial.printf("weather description: %s\r\n", weather.description.c_str());
+    Serial.printf("weather icon: %s\r\n", weather.icon.c_str());
+}
+
 
 static void weather_task (void *pvParameters) {
     // Retrieve the weather parameters
@@ -182,8 +196,8 @@ static void weather_task (void *pvParameters) {
             //     current_weather = retrieved;
             //     xSemaphoreGive(weather_mutex);
             // }
-            print_current_weather(current_weather);
         }
+        print_current_weather();
         show_stackspace();
         
         vTaskDelay(pdMS_TO_TICKS(config.interval_ms));

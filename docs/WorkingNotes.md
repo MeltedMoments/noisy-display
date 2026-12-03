@@ -1079,10 +1079,23 @@ well that was quite satisfying, did the following:
 - okay, figure out what I did yesterday
 - add access to the shared data
 - add retrieved_timestamp to openweather data
+- default values for retrieved OW data
 - then?
 
 ### notes
 - ah, best to declare "everything" static in a c++ module, unless it's part of the public interface. 
+
+### workflow
+[] Extract the OpenWeather module
+[] Adapt the standalone OW-client experiment
+[] Verify that retrieval, heartbeat and failure handling still work
+[] Implement initial data availability and retrieval metadata
+[] Incorporate weather into /api/status
+[] Run the existing Python regression suite
+[] Extend the Python tests to cover weather data
+[] Add weather fields to the HTML status page
+[] Test web server responsiveness during a slow weather request
+
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
