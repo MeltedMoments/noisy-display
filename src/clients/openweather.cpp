@@ -33,6 +33,7 @@ constexpr uint32_t MUTEX_TIMEOUT_MS = 100;
 
 static bool first_update = true;
 static uint32_t last_request_time = 0;
+static WeatherTaskConfig task_config = {};
 static CurrentWeather current_weather = {};
 static SemaphoreHandle_t weather_mutex = nullptr;
 
@@ -65,7 +66,7 @@ static bool parse_weather(const String& json, CurrentWeather& result) {
     return true;
 }
 
-std::string build_weather_url(float latitude, float longitude, const char* api_key) {
+std::string build_weather_url(double latitude, double longitude, const char* api_key) {
     char url[256];
 
     int len = snprintf(
@@ -164,32 +165,37 @@ static void weather_task (void *pvParameters) {
 }
 
 // Create a separate FreeRTOS task for the weather request
-void setup_weather() {
-    static WeatherTaskConfig weather_config {
-        build_weather_url(
-            AMSTERDAM_LATITUDE, 
-            AMSTERDAM_LONGITUDE, 
-            OPENWEATHER_API_KEY
-        ),
-        OPENWEATHER_REQUEST_INTERVAL_MS
-    };
+// void setup_weather() {
+//     static WeatherTaskConfig weather_config {
+//         build_weather_url(
+//             AMSTERDAM_LATITUDE, 
+//             AMSTERDAM_LONGITUDE, 
+//             OPENWEATHER_API_KEY
+//         ),
+//         OPENWEATHER_REQUEST_INTERVAL_MS
+//     };
 
+void setup_weather(const WeatherTaskConfig& weather_config) {
     weather_mutex = xSemaphoreCreateMutex();
     if (weather_mutex == nullptr) {
         Serial.println("Failed to create mutex"); 
         return;
     }
 
+    task_config = weather_config;
+
     BaseType_t result = xTaskCreate(
         weather_task, 
         "Weather", 
         4096, 
-        &weather_config, 
+        &task_config, 
         1, 
         nullptr
     );
     if (result != pdPASS) {
         Serial.println("Failed to create weather task");
+        vSemaphoreDelete(weather_mutex);
+        weather_mutex = nullptr;
         return;
     }
 }
