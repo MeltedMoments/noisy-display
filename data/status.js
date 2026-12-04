@@ -1,0 +1,78 @@
+// status.js
+// @ts-nocheck
+
+function msToTime(duration) {
+    var milliseconds = parseInt((duration%1000)/100)
+        , seconds = parseInt((duration/1000)%60)
+        , minutes = parseInt((duration/(1000*60))%60)
+        , hours = parseInt((duration/(1000*60*60))%24);
+
+    hours = (hours < 10) ? "0" + hours : hours;
+    minutes = (minutes < 10) ? "0" + minutes : minutes;
+    seconds = (seconds < 10) ? "0" + seconds : seconds;
+
+    return hours + ":" + minutes + ":" + seconds + "." + milliseconds;
+}
+
+function format_timestamp(timestamp) {
+    if (timestamp === null) {
+        return "Retrieval time unavailable";
+    }
+    return new Date(timestamp * 1000).toLocaleString();
+}        
+
+async function setLed(on) {
+    const response = await fetch("/api/led", {
+        method: "POST",
+        headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+        },
+            body: JSON.stringify({ on: on })
+    });
+
+    if (!response.ok) {
+        console.error("LED command failed");
+    }
+
+    await updateStatus();
+}
+
+async function updateStatus() {
+    const response = await fetch("/api/status");
+    const data = await response.json();
+
+    document.getElementById("board").textContent = 
+        data.board.name;
+    document.getElementById("uptime").textContent = 
+        msToTime(data.board.uptime_ms);
+    document.getElementById("wifi").textContent = 
+        data.wifi.wifi_connected ? "Connected" : "Disconnected";
+    document.getElementById("ssid").textContent = 
+        data.wifi.ssid;
+    document.getElementById("ip").textContent = 
+        data.wifi.ip;
+    document.getElementById("led").checked = 
+        data.board.led_on;
+
+    // weather
+    document.getElementById("temperature").textContent = 
+        data.weather.temperature;
+    document.getElementById("feels_like").textContent = 
+        data.weather.feels_like;
+    document.getElementById("description").textContent = 
+        data.weather.description;
+
+    // const retrieved = new Date(
+    //     data.weather.last_retrieved * 1000
+    // );                
+    // const ageSeconds = Math.floor(
+    //     Date.now() / 1000 - data.weather.last_retrieved
+    // );
+    document.getElementById("last_retrieved").textContent = 
+        format_timestamp(data.weather.last_retrieved);
+}   
+
+updateStatus();
+setInterval(updateStatus, 5000);     
+

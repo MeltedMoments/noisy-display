@@ -1,0 +1,33 @@
+body {
+    font-family: sans-serif;
+    margin: 30px;
+}
+
+table {
+    border-collapse: collapse;
+    min-width: 280px;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background-color: #eee;
+}
+
+.testbtn {
+    background-color: #04AA6D;
+    color: white;
+    font-size: 15px;
+    padding: 12px;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.testbtn:hover {
+    background-color: #059862;
+}

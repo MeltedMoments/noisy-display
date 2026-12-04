@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Board Status</title>
+    <link rel="stylesheet" href="/style.css"/>    
+    <script src="/status.js" defer></script>
+</head>
+
+<body>
+    <h1>Board Status</h1>
+
+    <table>
+        <tr>
+            <th>Board</th>
+            <td id="board">--</td>
+        </tr>
+        <tr>
+            <th>Uptime</th>
+            <td id="uptime">--</td>
+        </tr>
+        <tr>
+            <th>WiFi</th>
+            <td id="wifi">--</td>
+        </tr>
+        <tr>
+            <th>SSID</th>
+            <td id="ssid">--</td>
+        </tr>
+        <tr>
+            <th>IP address</th>
+            <td id="ip">--</td>
+        </tr>
+        <tr>
+            <th>LED</th>
+            <td id="led_switch">
+                <label>
+                <input type="checkbox" id="led"
+                        onchange="setLed(this.checked)">
+                On-board LED
+                </label>
+            </td>
+        </tr>
+    </table>    
+
+    <h2>Outside weather</h1>
+
+    <table>
+        <tr>
+            <th>Temperature</th>
+            <td id="temperature">--</td>
+        </tr>
+        <tr>
+            <th>Feels like</th>
+            <td id="feels_like">--</td>
+        </tr>
+        <tr>
+            <th>Description</th>
+            <td id="description">--</td>
+        </tr>
+        <tr>
+            <th>Last retrieved</th>
+            <td id="last_retrieved">--</td>
+        </tr>
+        <tr>
+            <th>API status</th>
+            <td id="weather_status">--</td>
+        </tr>
+    </table>
+
+
+    <button class="testbtn" type="button" onclick="updateStatus()">Refresh status</button>
+</body>
