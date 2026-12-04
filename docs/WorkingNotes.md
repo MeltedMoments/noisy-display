@@ -1123,19 +1123,23 @@ well that was quite satisfying, did the following:
 - [] Run the integration tests again
 - [] Experiment with CSS and dashboard layouts    
 
-### notes 
-#### LittleFS
+### LittleFS
 - https://randomnerdtutorials.com/esp32-vs-code-platformio-littlefs/
 - grunt: 
     - [x] Examine the supplied partition CSV files.
         - cat ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/default_16MB.csv
     - [x] Configure Swift's partition table explicitly. Use modem_port!
     - [x] Upload the firmware and LittleFS image again.
-    - [] Verify file reading and filesystem capacity on Swift.
-    - [] Experiment with writing and reading a file on Swift.
-    - [] Get merged firmware working in Wokwi.
+    - [x] Verify file reading and filesystem capacity on Swift.
+    - [v] Experiment with [writing and] reading a file on Swift.
+    - [x] Get merged firmware working in Wokwi.
+        - https://docs.wokwi.com/vscode/platformio?utm_source=chatgpt.com
     - [] Include the LittleFS image in the merged firmware.
     - [] Return to the web server experiment.
+
+### notes 
+- littleFS and wokwi after /data/ has changed
+    - clean, build FS, upload FS, build image, run wokwi
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

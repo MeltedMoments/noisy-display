@@ -9,7 +9,8 @@ if [ -z "$ENV" ]; then
     exit 1
 fi
 
-FIRMWARE=".pio/build/$ENV/firmware.bin"
+# FIRMWARE=".pio/build/$ENV/firmware.bin"
+FIRMWARE=".pio/build/$ENV/firmware.merged.bin"
 ELF=".pio/build/$ENV/firmware.elf"
 
 echo "Building PlatformIO environment: $ENV"

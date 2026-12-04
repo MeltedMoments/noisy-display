@@ -14,7 +14,7 @@ void list_files() {
 
     while (file) {
         Serial.printf(
-            "%s: %u bytes\n",
+            "%s: %u bytes\r\n",
             file.name(),
             static_cast<unsigned>(file.size())
         );
@@ -24,9 +24,9 @@ void list_files() {
 }
 
 void list_littleFS_capacity() {    
-    Serial.printf("LittleFS total: %u bytes\n",
+    Serial.printf("LittleFS total: %u bytes\r\n",
         static_cast<unsigned>(LittleFS.totalBytes()));
 
-    Serial.printf("LittleFS used: %u bytes\n",
+    Serial.printf("LittleFS used: %u bytes\r\n",
         static_cast<unsigned>(LittleFS.usedBytes()));
 }

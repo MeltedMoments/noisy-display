@@ -27,8 +27,9 @@ void setup() {
   
   Serial.println("File Content:");
   while(file.available()){
-    Serial.write(file.read());
+      Serial.write(file.read());
   }
+  Serial.println();
   file.close();
 
   list_files();
