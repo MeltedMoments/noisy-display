@@ -2,3 +2,4 @@
 #pragma once
 
 String index_page();
+String test_page();

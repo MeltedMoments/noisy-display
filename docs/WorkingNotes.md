@@ -1115,7 +1115,7 @@ well that was quite satisfying, did the following:
     - get and display icon
 
 ### workflow
-- [] Handle unknown weather retrieval timestamps in JavaScript
+- [x] Handle unknown weather retrieval timestamps in JavaScript
 - [] Experiment with LittleFS on Swift
 - [] Serve a minimal standalone HTML file
 - [] Verify filesystem support in Wokwi
@@ -1134,7 +1134,7 @@ well that was quite satisfying, did the following:
     - [v] Experiment with [writing and] reading a file on Swift.
     - [x] Get merged firmware working in Wokwi.
         - https://docs.wokwi.com/vscode/platformio?utm_source=chatgpt.com
-    - [] Include the LittleFS image in the merged firmware.
+    - [x] Include the LittleFS image in the merged firmware.
     - [] Return to the web server experiment.
 
 ### notes 
@@ -1157,6 +1157,8 @@ well that was quite satisfying, did the following:
 - Wokwi: https://docs.wokwi.com/
 
 - ArduinoJson: https://arduinojson.org
+
+- ESP32 libraries ref: https://avantmaker.com/references/esp32-arduino-core-index/esp32-littlefs-library/
 
 ## Things learned / reminders
 

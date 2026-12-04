@@ -2,7 +2,18 @@
 
 #include <Arduino.h>
 
-static const char *HEADER_TEMPLATE  = R"raw(
+static const char* TEST_PAGE  = R"raw(
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hello!</title>
+</head>
+<body>
+<h1>Hello from the Time Machine</h1>
+</body>
+)raw";
+
+static const char* HEADER_TEMPLATE  = R"raw(
 <!DOCTYPE html>
 <html>
 <head>
@@ -210,4 +221,8 @@ String index_page() {
     html_page += index_body(board_name);
     html_page += "</html>";
     return html_page;
+}
+
+String test_page() {
+    return TEST_PAGE;
 }

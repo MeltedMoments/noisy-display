@@ -6,6 +6,7 @@
 #include <WiFi.h>
 #include <WebServer.h>
 #include <ESPmDNS.h>
+#include <LittleFS.h>
 #include "secrets.h"
 #include "heartbeat.h"
 #include "wifi_connection.h"
@@ -13,6 +14,7 @@
 #include "openweather.h"
 #include "time_service.h"
 #include "status_page.h"
+
 
 constexpr unsigned long OPENWEATHER_REQUEST_INTERVAL_MS = 3 * 60 * 1000;
 constexpr float AMSTERDAM_LATITUDE = 52.37;
@@ -145,6 +147,11 @@ static void handle_status() {
 }
 
 static void handle_hello() {
+//     Serial.println("GET /api/hello");
+//     server.send(200, "text/html", test_page());
+// }
+
+// static void handle_hello_json_unused() {
     Serial.println("GET /api/hello");
     String name_arg = "name";
     String name = "stranger";
@@ -189,12 +196,20 @@ static void handle_led() {
 }
 
 static void setup_server() {
+    if (! LittleFS.begin(false)) {
+        Serial.println("LittleFS mount failed");
+        return;
+    }
+
     server.on("/", HTTP_GET, handle_root);
     server.on("/uptime", HTTP_GET, handle_uptime);
     server.on("/api/status", HTTP_GET, handle_status);
     server.on("/api/hello", HTTP_GET, handle_hello);
     server.on("/api/led", HTTP_POST, handle_led);
     server.onNotFound(handle_not_found);
+    // serve static pages from the root
+    server.serveStatic("/", LittleFS, "/");
+
     server.begin();
     Serial.println("Web server started");
 }
