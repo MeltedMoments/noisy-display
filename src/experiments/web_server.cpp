@@ -14,7 +14,7 @@
 #include "time_service.h"
 #include "status_page.h"
 
-constexpr unsigned long OPENWEATHER_REQUEST_INTERVAL_MS = 15 * 1000;
+constexpr unsigned long OPENWEATHER_REQUEST_INTERVAL_MS = 3 * 60 * 1000;
 constexpr float AMSTERDAM_LATITUDE = 52.37;
 constexpr float AMSTERDAM_LONGITUDE = 4.9;
 // See https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv#L318
@@ -104,11 +104,13 @@ static void handle_status() {
     Serial.println("GET /api/status");
     JsonDocument doc;
 
+    // Board
     JsonObject board = doc["board"].to<JsonObject>();
     board["name"] = board_name();
     board["uptime_ms"] = millis();
     board["led_on"] = led_state; 
 
+    // WiFi
     JsonObject wifi = doc["wifi"].to<JsonObject>();
     wifi["wifi_connected"] = WiFi.isConnected();
     wifi["ssid"] = WiFi.SSID();
@@ -116,9 +118,27 @@ static void handle_status() {
     wifi["ip"] = WiFi.localIP().toString(); 
     wifi["auto_reconnect"] = WiFi.getAutoReconnect();
 
+    // Memory
     uint64_t bytes = ESP.getFlashChipSize();
     JsonObject memory = doc["memory"].to<JsonObject>();
     memory["flash_bytes"] = bytes;
+
+    // Weather
+    CurrentWeather result = {};
+    if (get_current_weather(result)) {
+        JsonObject weather = doc["weather"].to<JsonObject>();
+        weather["timezone"] = result.timezone;
+        weather["temperature"] = result.temperature;
+        weather["feels_like"] = result.feels_like;
+        weather["condition"] = result.condition;
+        weather["description"] = result.description;
+        weather["icon"] = result.icon;
+        if (result.last_retrieved != 0) {
+            weather["last_retrieved"] = result.last_retrieved;
+        } else {
+            weather["last_retrieved"] = nullptr;
+        }
+    }
 
     doc.shrinkToFit();
     send_json(doc);

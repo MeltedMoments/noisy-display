@@ -84,7 +84,7 @@ static void print_current_weather() {
     Serial.printf("timezone: %s\r\n", weather.timezone.c_str());
     Serial.printf("temperature: %.2f\r\n", weather.temperature);
     Serial.printf("feels like: %.2f\r\n", weather.feels_like);
-    Serial.printf("weather main: %s\r\n", weather.weather.c_str());
+    Serial.printf("weather condition: %s\r\n", weather.condition.c_str());
     Serial.printf("weather description: %s\r\n", weather.description.c_str());
     Serial.printf("weather icon: %s\r\n", weather.icon.c_str());
     uint32_t last_retrieved = weather.last_retrieved;

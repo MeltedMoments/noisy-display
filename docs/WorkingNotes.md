@@ -1086,17 +1086,43 @@ well that was quite satisfying, did the following:
 - ah, best to declare "everything" static in a c++ module, unless it's part of the public interface. 
 
 ### workflow
-[x] Extract the OpenWeather module
-[x] Adapt the standalone OW-client experiment
-[] Verify that retrieval, heartbeat and failure handling still work
-[x] Implement initial data availability 
-[x] Implement retrieval metadata (time last retrieved)
-[] Incorporate weather into /api/status
-[] Change retrieval interval for openweather!
-[] Run the existing Python regression suite
-[] Extend the Python tests to cover weather data
-[] Add weather fields to the HTML status page
-[] Test web server responsiveness during a slow weather request
+- [x] Extract the OpenWeather module
+- [x] Adapt the standalone OW-client experiment
+- [] Verify that retrieval, heartbeat and failure handling still work
+- [x] Implement initial data availability 
+- [x] Implement retrieval metadata (time last retrieved)
+- [x] Incorporate weather into /api/status
+- [x] Run the existing Python regression suite
+- [x] Extend the Python tests to cover weather data
+- [] **Change retrieval interval for openweather!**
+- [] Add weather fields to the HTML status page
+- [] Test web server responsiveness during a slow weather request
+- [] Separate the html page
+
+### eod
+- okay, pretty good, I understand a bit more about c++, mutexes and esp time
+- weather data is now part of the api/status results
+- Started adding fields to status page
+- increased weather time to 10mins, but last-retrieval time is confusing?
+
+### next time
+- change openweather time interval!!
+
+## 20261204
+- Work on status page: 
+    - separate the html/javascript
+    - make it look prettier
+    - get and display icon
+
+### workflow
+- [] Handle unknown weather retrieval timestamps in JavaScript
+- [] Experiment with LittleFS on Swift
+- [] Serve a minimal standalone HTML file
+- [] Verify filesystem support in Wokwi
+- [] Extract the existing HTML, JavaScript and CSS
+- [] Run the integration tests again
+- [] Experiment with CSS and dashboard layouts    
+
 
 
 # ===> I AM HERE MARKER HERE AM I <===

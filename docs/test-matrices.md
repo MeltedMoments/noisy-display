@@ -121,3 +121,18 @@
 | WS-11 | POST malformed JSON    | HTTP 400, LED unchanged                       |
 | WS-12 | POST missing `on`      | HTTP 400, LED unchanged                       |
 | WS-13 | POST invalid `on` type | HTTP 400, LED unchanged                       |
+
+### /api/status with openweather
+| ID   | Test                   | Expected behaviour                             |
+| ---- | ---------------------- | ---------------------------------------------- |
+| OW01 | Weather object         | Present and valid JSON object                  |
+| OW02 | Required fields        | All seven fields present                       |
+| OW03 | Timezone               | Non-empty string                               |
+| OW04 | Temperature            | Finite numeric value                           |
+| OW05 | Feels-like temperature | Finite numeric value                           |
+| OW06 | Condition              | Non-empty string                               |
+| OW07 | Description            | String                                         |
+| OW08 | Icon                   | String                                         |
+| OW09 | Retrieval timestamp    | Positive integer or null                       |
+| OW10 | Timestamp plausibility | Not before 2024 or significantly in the future |
+| OW11 | Repeated retrieval     | Timestamp does not go backwards                |

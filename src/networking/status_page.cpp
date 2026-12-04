@@ -84,6 +84,32 @@ static const char *BODY_TEMPLATE  = R"raw(
             </td>
         </tr>
     </table>    
+
+    <h2>Outside weather</h1>
+
+    <table>
+        <tr>
+            <th>Temperature</th>
+            <td id="temperature">--</td>
+        </tr>
+        <tr>
+            <th>Feels like</th>
+            <td id="feels_like">--</td>
+        </tr>
+        <tr>
+            <th>Description</th>
+            <td id="description">--</td>
+        </tr>
+        <tr>
+            <th>Last retrieved</th>
+            <td id="last_retrieved">--</td>
+        </tr>
+        <tr>
+            <th>API status</th>
+            <td id="weather_status">--</td>
+        </tr>
+    </table>
+
     <script>
         function msToTime(duration) {
             var milliseconds = parseInt((duration%1000)/100)
@@ -118,6 +144,7 @@ static const char *BODY_TEMPLATE  = R"raw(
         async function updateStatus() {
             const response = await fetch("/api/status");
             const data = await response.json();
+
             document.getElementById("board").textContent = 
                 data.board.name;
             document.getElementById("uptime").textContent = 
@@ -128,7 +155,25 @@ static const char *BODY_TEMPLATE  = R"raw(
                 data.wifi.ssid;
             document.getElementById("ip").textContent = 
                 data.wifi.ip;
-            document.getElementById("led").checked = data.board.led_on;
+            document.getElementById("led").checked = 
+                data.board.led_on;
+
+            // weather
+            document.getElementById("temperature").textContent = 
+                data.weather.temperature;
+            document.getElementById("feels_like").textContent = 
+                data.weather.feels_like;
+            document.getElementById("description").textContent = 
+                data.weather.description;
+
+            const retrieved = new Date(
+                data.weather.last_retrieved * 1000
+            );                
+            const ageSeconds = Math.floor(
+                Date.now() / 1000 - data.weather.last_retrieved
+            );
+            document.getElementById("last_retrieved").textContent = 
+                retrieved.toLocaleString();
         }   
 
         updateStatus();
@@ -139,16 +184,16 @@ static const char *BODY_TEMPLATE  = R"raw(
 </body>
 )raw";
 
-String fill_template(String data, const char* board_name) {
+static String fill_template(String data, const char* board_name) {
     data.replace("{{board_name}}", board_name);
     return data;
 }
 
-String index_header(const char* board_name) {
+static String index_header(const char* board_name) {
     return fill_template(HEADER_TEMPLATE, board_name);
 }
 
-String index_body(const char* board_name) {
+static String index_body(const char* board_name) {
     return fill_template(BODY_TEMPLATE, board_name);
 }
 

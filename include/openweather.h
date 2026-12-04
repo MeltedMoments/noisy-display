@@ -12,7 +12,7 @@ struct CurrentWeather {
     std::string timezone;
     double temperature;
     double feels_like;
-    std::string weather;
+    std::string condition;
     std::string description;
     std::string icon;
     time_t last_retrieved;
