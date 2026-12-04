@@ -124,6 +124,13 @@ static const char *BODY_TEMPLATE  = R"raw(
             return hours + ":" + minutes + ":" + seconds + "." + milliseconds;
         }
 
+        function format_timestamp(timestamp) {
+            if (timestamp === null) {
+                return "Retrieval time unavailable";
+            }
+            return new Date(timestamp * 1000).toLocaleString();
+        }        
+
         async function setLed(on) {
             const response = await fetch("/api/led", {
                 method: "POST",
@@ -166,14 +173,14 @@ static const char *BODY_TEMPLATE  = R"raw(
             document.getElementById("description").textContent = 
                 data.weather.description;
 
-            const retrieved = new Date(
-                data.weather.last_retrieved * 1000
-            );                
-            const ageSeconds = Math.floor(
-                Date.now() / 1000 - data.weather.last_retrieved
-            );
+            // const retrieved = new Date(
+            //     data.weather.last_retrieved * 1000
+            // );                
+            // const ageSeconds = Math.floor(
+            //     Date.now() / 1000 - data.weather.last_retrieved
+            // );
             document.getElementById("last_retrieved").textContent = 
-                retrieved.toLocaleString();
+                format_timestamp(data.weather.last_retrieved);
         }   
 
         updateStatus();
