@@ -57,8 +57,10 @@ async function updateStatus() {
         data.board.name;
     document.getElementById("uptime").textContent = 
         msToTime(data.board.uptime_ms);
-    document.getElementById("wifi").textContent = 
-        data.wifi.wifi_connected ? "Connected" : "Disconnected";
+    document.getElementById("status").className = 
+        data.wifi.wifi_connected ? "is-connected" : "is-disconnected";
+    // document.getElementById("wifi").textContent = 
+    //     data.wifi.wifi_connected ? "Connected" : "Disconnected";
     document.getElementById("ssid").textContent = 
         data.wifi.ssid;
     document.getElementById("ip").textContent = 

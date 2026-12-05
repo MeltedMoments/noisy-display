@@ -2,7 +2,7 @@
   "board": {
     "name": "Swift",
     "uptime_ms": 460986,
-    "led_on": false
+    "led_on": true
   },
   "wifi": {
     "wifi_connected": true,

@@ -11,6 +11,7 @@
     
     <div class="card">
         <h1 class="card-title">Board Status</h1>
+        <span id="status" class="is-connected">Connected</td>
     </div>
     <div class="dashboard">    
         <div class="card">
@@ -59,6 +60,12 @@
                 <span class="data-label">Flash memory</span>
                 <span id="memory">--</span>
             </div>
+            <div class="data-row">
+                <span class="data-label">On-board LED</span>
+                <input type="checkbox" id="led" switch
+                        onchange="setLed(this.checked)">
+                <!-- <span id="memory">--</span> -->
+            </div>
         </div>
     </div>
 
@@ -68,66 +75,20 @@
             <td id="board">--</td>
         </tr>
         <tr>
-            <th>Uptime</th>
-            <td id="uptime">--</td>
-        </tr>
-        <tr>
             <th>WiFi</th>
             <td id="wifi">--</td>
-        </tr>
-        <tr>
-            <th>SSID</th>
-            <td id="ssid">--</td>
-        </tr>
-        <tr>
-            <th>IP address</th>
-            <td id="ip">--</td>
-        </tr>
-        <tr>
-            <th>Signal strength</th>
-            <td id="signal_strength">--</td>
         </tr>
         <tr>
             <th>LED</th>
             <td id="led_switch">
                 <label>
-                <input type="checkbox" id="led"
+                <input type="checkbox" id="led" switch
                         onchange="setLed(this.checked)">
                 On-board LED
                 </label>
             </td>
         </tr>
     </table>    
-
-    <h2>Outside weather</h1>
-
-    <table>
-        <tr>
-            <th>Temperature</th>
-            <td id="temperaturetemperature">--</td>
-        </tr>
-        <tr>
-            <th>Feels like</th>
-            <td id="feels_like">--</td>
-        </tr>
-        <tr>
-            <th>Description</th>
-            <td id="description">--</td>
-        </tr>
-        <tr>
-            <th>Icon</th>
-            <td><img id="weather_icon" src=""></td>
-        </tr>
-        <tr>
-            <th>Last retrieved</th>
-            <td id="last_retrieved">--</td>
-        </tr>
-        <tr>
-            <th>API status</th>
-            <td id="weather_status">--</td>
-        </tr>
-    </table>
-
 
     <button class="testbtn" type="button" onclick="updateStatus()">Refresh status</button>
 </div>
