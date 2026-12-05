@@ -1,6 +1,11 @@
 // status.js
 // @ts-nocheck
 
+const DEV_MODE = window.location.port === '8000';
+const STATUS_URL = DEV_MODE 
+    ? '/status.json'
+    : '/api/status';
+
 function msToTime(duration) {
     var milliseconds = parseInt((duration%1000)/100)
         , seconds = parseInt((duration/1000)%60)
@@ -21,6 +26,11 @@ function format_timestamp(timestamp) {
     return new Date(timestamp * 1000).toLocaleString();
 }        
 
+function format_icon_url(icon) {
+    return "https://openweathermap.org/payload/api/media/file/"
+            + icon + ".png";
+}
+
 async function setLed(on) {
     const response = await fetch("/api/led", {
         method: "POST",
@@ -39,7 +49,8 @@ async function setLed(on) {
 }
 
 async function updateStatus() {
-    const response = await fetch("/api/status");
+    // const response = await fetch("/api/status");
+    const response = await fetch(STATUS_URL);
     const data = await response.json();
 
     document.getElementById("board").textContent = 
@@ -62,6 +73,8 @@ async function updateStatus() {
         data.weather.feels_like;
     document.getElementById("description").textContent = 
         data.weather.description;
+    document.getElementById("weather_icon").src = 
+        format_icon_url(data.weather.icon);
 
     // const retrieved = new Date(
     //     data.weather.last_retrieved * 1000

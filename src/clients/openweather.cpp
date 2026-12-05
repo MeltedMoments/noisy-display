@@ -10,6 +10,7 @@
 
 constexpr unsigned long OPENWEATHER_REQUEST_INTERVAL_MS = 10 * 1000;
 constexpr const char* BASE_URL = "http://api.openweathermap.org/data/4.0/onecall/current";
+constexpr const char* WEATHER_ICON_URL = "https://openweathermap.org/payload/api/media/file";
 constexpr const char* UNITS = "metric";
 constexpr float AMSTERDAM_LATITUDE = 52.37;
 constexpr float AMSTERDAM_LONGITUDE = 4.9;
@@ -69,6 +70,23 @@ std::string build_weather_url(double latitude, double longitude, const char* api
         longitude,
         UNITS,
         api_key
+    );
+
+    if (len = 0 || len >= sizeof(url)) {
+        Serial.printf("Building URL failed: length %d\r\n", len);
+    }
+    return url;
+}
+
+std::string build_weather_icon_url(const char* icon) {
+    char url[256];
+
+    int len = snprintf(
+        url,
+        sizeof(url),
+        "%s/%s.png",
+        WEATHER_ICON_URL,
+        icon
     );
 
     if (len = 0 || len >= sizeof(url)) {

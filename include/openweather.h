@@ -19,5 +19,6 @@ struct CurrentWeather {
 };
 
 std::string build_weather_url(double latitude, double longitude, const char* api_key);
+std::string build_weather_icon_url(const char* icon);
 bool get_current_weather(CurrentWeather& result);
 void setup_weather(const WeatherTaskConfig& config);

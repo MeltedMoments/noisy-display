@@ -1,0 +1,26 @@
+{
+  "board": {
+    "name": "Swift",
+    "uptime_ms": 460986,
+    "led_on": false
+  },
+  "wifi": {
+    "wifi_connected": true,
+    "ssid": "KPN857776",
+    "rssi": -64,
+    "ip": "192.168.2.17",
+    "auto_reconnect": true
+  },
+  "memory": {
+    "flash_bytes": 33554432
+  },
+  "weather": {
+    "timezone": "Europe/Amsterdam",
+    "temperature": 6.09,
+    "feels_like": 5.4,
+    "condition": "Drizzle",
+    "description": "light intensity drizzle",
+    "icon": "09d",
+    "last_retrieved": 1796470140
+  }
+}

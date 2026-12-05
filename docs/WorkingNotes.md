@@ -1094,10 +1094,10 @@ well that was quite satisfying, did the following:
 - [x] Incorporate weather into /api/status
 - [x] Run the existing Python regression suite
 - [x] Extend the Python tests to cover weather data
-- [] **Change retrieval interval for openweather!**
-- [] Add weather fields to the HTML status page
+- [x] **Change retrieval interval for openweather!**
+- [x] Add weather fields to the HTML status page
 - [] Test web server responsiveness during a slow weather request
-- [] Separate the html page
+- [x] Separate the html page
 
 ### eod
 - okay, pretty good, I understand a bit more about c++, mutexes and esp time
@@ -1116,11 +1116,11 @@ well that was quite satisfying, did the following:
 
 ### workflow
 - [x] Handle unknown weather retrieval timestamps in JavaScript
-- [] Experiment with LittleFS on Swift
-- [] Serve a minimal standalone HTML file
-- [] Verify filesystem support in Wokwi
-- [] Extract the existing HTML, JavaScript and CSS
-- [] Run the integration tests again
+- [x] Experiment with LittleFS on Swift
+- [x] Serve a minimal standalone HTML file
+- [x] Verify filesystem support in Wokwi
+- [x] Extract the existing HTML, JavaScript and CSS
+- [x] Run the integration tests again
 - [] Experiment with CSS and dashboard layouts    
 
 ### LittleFS
@@ -1135,7 +1135,7 @@ well that was quite satisfying, did the following:
     - [x] Get merged firmware working in Wokwi.
         - https://docs.wokwi.com/vscode/platformio?utm_source=chatgpt.com
     - [x] Include the LittleFS image in the merged firmware.
-    - [] Return to the web server experiment.
+    - [x] Return to the web server experiment.
 
 ### notes 
 - littleFS and wokwi after /data/ has changed
@@ -1143,8 +1143,8 @@ well that was quite satisfying, did the following:
 
 ### eod
 - littlefs installed and mostly working
-    - odd glitch that wokwi doesn't recognise file being renamed from styles.css to style.css
-    - it works on swift, but may need to come back to this
+    - odd glitch that wokwi doesn't recognise file being renamed from styles.css to style.css [fixed itself]
+    - it works on swift, but may need to come back to this [no need?]
 - index.html can now be served statically by the webserver, together with the javascript and css (as minimal as it is)
 
 ### next time
