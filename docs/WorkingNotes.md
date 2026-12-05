@@ -1141,6 +1141,24 @@ well that was quite satisfying, did the following:
 - littleFS and wokwi after /data/ has changed
     - clean, build FS, upload FS, build image, run wokwi
 
+### eod
+- littlefs installed and mostly working
+    - odd glitch that wokwi doesn't recognise file being renamed from styles.css to style.css
+    - it works on swift, but may need to come back to this
+- index.html can now be served statically by the webserver, together with the javascript and css (as minimal as it is)
+
+### next time
+- need to tidy up the web_server handling 
+- look at typescript checks, just gives me lots of red lines
+- what is API status meant to be?
+- don't forget the weather icon
+- then finally fiddle around with css
+
+## 20261205
+- let's start with tidying up status_page, then get the weather icon
+- oh don't forget https
+
+
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

@@ -13,8 +13,6 @@
 #include "mdns_connection.h"
 #include "openweather.h"
 #include "time_service.h"
-#include "status_page.h"
-
 
 constexpr unsigned long OPENWEATHER_REQUEST_INTERVAL_MS = 3 * 60 * 1000;
 constexpr float AMSTERDAM_LATITUDE = 52.37;
@@ -44,10 +42,8 @@ static const char* board_name() {
 static void set_pixel(bool led_on) {
     if (led_on) {
         pixel.setPixelColor(0, ColorPurple);
-        // pixel.setPixelColor(0, pixel.Color(255, 0, 255));
     } else {
         pixel.setPixelColor(0, ColorBlack);
-        // pixel.setPixelColor(0, pixel.Color(0, 0, 0));
     }
     pixel.show();
 }
@@ -93,9 +89,20 @@ static void handle_bad_request(String msg) {
 
 static void handle_root() {
     Serial.println("GET /");
-    server.send(200, "text/html", index_page());
-    // server.send(200, "text/plain", "Hello from ESP32");
+    File file = LittleFS.open("/index.html", "r");
+    if (! file) {
+        server.send(404, "text/plain", "index.html not found");
+        return;
+    }
+    server.streamFile(file, "text/html");
+    file.close();
 }
+
+// static void handle_root() {
+//     Serial.println("GET /");
+//     server.send(200, "text/html", index_page());
+//     // server.send(200, "text/plain", "Hello from ESP32");
+// }
 
 static void handle_uptime() {
     Serial.println("GET /uptime");
@@ -147,11 +154,6 @@ static void handle_status() {
 }
 
 static void handle_hello() {
-//     Serial.println("GET /api/hello");
-//     server.send(200, "text/html", test_page());
-// }
-
-// static void handle_hello_json_unused() {
     Serial.println("GET /api/hello");
     String name_arg = "name";
     String name = "stranger";
@@ -184,8 +186,6 @@ static void handle_led() {
         return;
     }
 
-    // String state = server.arg(led_arg);
-    // led_state = (state == "true") ? true : false;
     led_state = request["on"].as<bool>();
     set_pixel(led_state);
 
