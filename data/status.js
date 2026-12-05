@@ -63,14 +63,16 @@ async function updateStatus() {
         data.wifi.ssid;
     document.getElementById("ip").textContent = 
         data.wifi.ip;
+    document.getElementById("signal_strength").textContent = 
+        data.wifi.rssi + " dBm";
     document.getElementById("led").checked = 
         data.board.led_on;
 
     // weather
     document.getElementById("temperature").textContent = 
-        data.weather.temperature;
+        Number(data.weather.temperature).toFixed(1);
     document.getElementById("feels_like").textContent = 
-        data.weather.feels_like;
+        Number(data.weather.feels_like).toFixed(1);
     document.getElementById("description").textContent = 
         data.weather.description;
     document.getElementById("weather_icon").src = 
