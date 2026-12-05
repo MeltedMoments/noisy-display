@@ -806,7 +806,7 @@ uint64_t
 
 ### tbds
 - simple web page experiments, also with javascript
-```
+
 ## 3. Experiment A — serve static HTML
 
 First, no JavaScript whatsoever.
@@ -967,7 +967,6 @@ But I'd leave all of those for later.
 For now, I'd particularly like you to experiment with JavaScript in the browser developer console. Given your programming background, the syntax shouldn't be particularly challenging. The unfamiliar bits will probably be the DOM, asynchronous execution and the browser's networking APIs.
 
 Start with experiment A and B. Then we can work through `fetch()`, Promises and `async`/`await` in a bit more detail. Those are worth properly understanding, rather than just copying working JavaScript.
-```
 
 ### eod
 - started fooling around with more parameterisable status page
@@ -1157,6 +1156,28 @@ well that was quite satisfying, did the following:
 ## 20261205
 - let's start with tidying up status_page, then get the weather icon
 - oh don't forget https
+
+### notes
+- ah, neat trick. Now that littleFS works I can serve the data/ files directly without involving swift or wokwi (which are both slow updating the FS)
+```
+$ cd ~/dev/embedded/noisy-display
+$ python3 -m http.server 8000 --directory data
+### then browse to localhost:8000
+```
+
+### eod
+- getting too tired to think properly
+- status_page no longer needed as the html etc files are now in /data
+- basic css is sortof working, it doesn't feel natural yet
+- fiddling around a bit more with javascript, getting a bit used to it, css is still a bit of a mystery
+- layout looks better on phone 
+
+### next time
+- work on improving the css 
+- check integration tests still work   
+- look at typescript checks, just gives me lots of red lines
+
+
 
 
 # ===> I AM HERE MARKER HERE AM I <===

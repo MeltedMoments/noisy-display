@@ -19,14 +19,14 @@ function msToTime(duration) {
     return hours + ":" + minutes + ":" + seconds + "." + milliseconds;
 }
 
-function format_timestamp(timestamp) {
+function formatTimestamp(timestamp) {
     if (timestamp === null) {
         return "Retrieval time unavailable";
     }
-    return new Date(timestamp * 1000).toLocaleString();
+    return new Date(timestamp * 1000).toLocaleTimeString();
 }        
 
-function format_icon_url(icon) {
+function formatIconUrl(icon) {
     return "https://openweathermap.org/payload/api/media/file/"
             + icon + ".png";
 }
@@ -72,13 +72,13 @@ async function updateStatus() {
 
     // weather
     document.getElementById("temperature").textContent = 
-        Number(data.weather.temperature).toFixed(1);
+        Number(data.weather.temperature).toFixed(1) + "\xB0C";
     document.getElementById("feels_like").textContent = 
-        Number(data.weather.feels_like).toFixed(1);
+        Number(data.weather.feels_like).toFixed(1) + "\xB0C";
     document.getElementById("description").textContent = 
-        data.weather.condition;
+        data.weather.condition + " (" + data.weather.description +")";
     document.getElementById("weather_icon").src = 
-        format_icon_url(data.weather.icon);
+        formatIconUrl(data.weather.icon);
 
     // const retrieved = new Date(
     //     data.weather.last_retrieved * 1000
@@ -87,7 +87,7 @@ async function updateStatus() {
     //     Date.now() / 1000 - data.weather.last_retrieved
     // );
     document.getElementById("last_retrieved").textContent = 
-        format_timestamp(data.weather.last_retrieved);
+        formatTimestamp(data.weather.last_retrieved);
 }   
 
 updateStatus();

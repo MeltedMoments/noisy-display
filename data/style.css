@@ -61,10 +61,6 @@ a:focus, button:focus, input:focus, textarea:focus, select:focus {
     gap: var(--space-md);
 }
 
-.span-two-rows {
-    grid-row: 1 / span 2;
-}
-
 @media (max-width: 600px) {
     .dashboard {
         grid-template-columns: 1fr;
@@ -93,6 +89,19 @@ a:focus, button:focus, input:focus, textarea:focus, select:focus {
 
 .data-label {
     color: var(--color-muted);
+}
+
+/* Layer 5: States */
+.status {
+    font-weight: 600;
+}
+
+.status.is-connected {
+    color: var(--color-success);
+}
+
+.status.is-disconnected {
+    color: var(--color-error);
 }
 
 /* body {
