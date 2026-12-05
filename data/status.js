@@ -74,7 +74,7 @@ async function updateStatus() {
     document.getElementById("feels_like").textContent = 
         Number(data.weather.feels_like).toFixed(1);
     document.getElementById("description").textContent = 
-        data.weather.description;
+        data.weather.condition;
     document.getElementById("weather_icon").src = 
         format_icon_url(data.weather.icon);
 

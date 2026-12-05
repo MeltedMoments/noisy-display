@@ -8,7 +8,59 @@
 </head>
 
 <body>
-    <h1>Board Status</h1>
+    
+    <div class="card">
+        <h1 class="card-title">Board Status</h1>
+    </div>
+    <div class="dashboard">    
+        <div class="card">
+            <h2 class="card-title">Weather</h2>
+            <img id="weather_icon" src=""/>
+            <!-- <span class=span-two-rows><img id="weather_icon" src=""/></span> -->
+            <div class="data-row">
+                <span class="data-label">Temperature</span>
+                <span id="temperature">--</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Feels like</span>
+                <span id="feels_like">--</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Last retrieved</span>
+                <span id="last_retrieved">--</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Condition</span>
+                <span id="description">--</span>
+            </div>
+        </div>
+        <div class="card">
+            <h2 class="card-title">Network</h2>
+            <div class="data-row">
+                <span class="data-label">SSID</span>
+                <span id="ssid">--</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">IP Address</span>
+                <span id="ip">--</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Signal strength</span>
+                <span id="signal_strength">--</span>
+            </div>
+        </div>
+        <div class="card">
+            <h2 class="card-title">Board</h2>
+            <div class="data-row">
+                <span class="data-label">Uptime</span>
+                <span id="uptime">--</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Flash memory</span>
+                <span id="memory">--</span>
+            </div>
+        </div>
+    </div>
 
     <table>
         <tr>
@@ -52,7 +104,7 @@
     <table>
         <tr>
             <th>Temperature</th>
-            <td id="temperature">--</td>
+            <td id="temperaturetemperature">--</td>
         </tr>
         <tr>
             <th>Feels like</th>
@@ -78,4 +130,5 @@
 
 
     <button class="testbtn" type="button" onclick="updateStatus()">Refresh status</button>
+</div>
 </body>

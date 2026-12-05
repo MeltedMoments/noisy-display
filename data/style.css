@@ -1,7 +1,92 @@
+
+/* Layer 1: Design tokens */
+:root {
+    --color-background: #f4f6f8;
+    /* --color-background: #cd7924; */
+    --color-surface: #ffffff;
+    --color-text: #243041;
+    --color-muted: #64748b;
+    --color-border: #dce1e7;
+    --color-accent: #2563eb;
+    --color-success: #16803c;
+    --color-error: #b91c1c;
+
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+
+    --radius: 0.5rem;
+}
+
+/* Layer 2: Base styles */
+* {
+    box-sizing: border-box;
+}
+
 body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+    background: var(--color-background);
+    color: var(--color-text);
+}
+
+h1, h2, h3 {
+    margin-top: 0;
+}
+
+/* Layer 3: Layout */
+.page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: var(--space-lg);
+}
+
+.dashboard {
+    display: grid;
+    /* grid-template-columns: auto auto; */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+}
+
+.span-two-rows {
+    grid-row: 1 / span 2;
+}
+
+@media (max-width: 600px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Layer 4: Components */
+.card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: var(--space-lg);
+}
+
+.card-title {
+    font-size: 1.1rem;
+    margin-bottom: var(--space-md);
+}
+
+.data-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+}
+
+.data-label {
+    color: var(--color-muted);
+}
+
+/* body {
     font-family: sans-serif;
     margin: 30px;
-}
+} */
 
 table {
     border-collapse: collapse;
@@ -18,8 +103,9 @@ th {
     background-color: #eee;
 }
 
+/* background-color: #04AA6D; */
 .testbtn {
-    background-color: #04AA6D;
+    background-color: #aa0489;
     color: white;
     font-size: 15px;
     padding: 12px;
