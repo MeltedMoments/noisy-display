@@ -1176,9 +1176,34 @@ $ python3 -m http.server 8000 --directory data
 - work on improving the css 
 - check integration tests still work   
 - look at typescript checks, just gives me lots of red lines
+- https!!!
+
+- after that? time to implement the webserver on noisy?
+
+## 20261207
+- let's learn (enough about) figma
+    - https://help.figma.com/hc/en-us/sections/30880632542743
+- design board status page
+- design css, according to cube? (check with chat)
+
+
+- uptime display seems off if > 24 hours?
+- cubecss seems interesting
+    - https://www.youtube.com/watch?v=NanhQvnvbR8
+- and maybe time to get a few rudimentary figma skills
 
 
 
+### notes
+
+| Component  | Responsible for  | Not responsible for  |
+| -----------| ---------------- | -------------------- |
+| Page       | Overall width and margins            | Card appearance           |
+| Dashboard  | Arrangement of cards                 | Card contents             |
+| Card       | Border, background, internal padding | Position within dashboard |
+| Data row   | Arrangement of label and value       | Card appearance           |
+| Status indicator | Presentation of a state        | Determining the state     |
+| Button     | Appearance and interaction feedback  | Position on page          |
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

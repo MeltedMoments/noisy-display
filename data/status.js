@@ -31,6 +31,11 @@ function formatIconUrl(icon) {
             + icon + ".png";
 }
 
+function parseCity(timezone) {
+    const location = timezone.split('/')
+    return location[1];
+}
+
 async function setLed(on) {
     const response = await fetch("/api/led", {
         method: "POST",
@@ -71,12 +76,14 @@ async function updateStatus() {
         data.board.led_on;
 
     // weather
+    document.getElementById("city").textContent = 
+        parseCity(data.weather.timezone);
     document.getElementById("temperature").textContent = 
         Number(data.weather.temperature).toFixed(1) + "\xB0C";
     document.getElementById("feels_like").textContent = 
         Number(data.weather.feels_like).toFixed(1) + "\xB0C";
     document.getElementById("description").textContent = 
-        data.weather.condition + " (" + data.weather.description +")";
+        data.weather.condition;// + " (" + data.weather.description +")";
     document.getElementById("weather_icon").src = 
         formatIconUrl(data.weather.icon);
 
