@@ -11,7 +11,7 @@ const OPENWEATHER_ICON_URL = "https://openweathermap.org/payload/api/media/file/
 /**
  * Converts a long string of bytes into a readable format e.g KB, MB, GB, TB, YB
  * https://ourcodeworld.com/articles/read/713/converting-bytes-to-human-readable-values-kb-mb-gb-tb-pb-eb-zb-yb-with-javascript
- * @param {Int} num The number of bytes.
+ * @param {Int} bytes The number of bytes.
  */
 function readableBytes(bytes) {
     var i = Math.floor(Math.log(bytes) / Math.log(1024)),
@@ -99,6 +99,9 @@ async function setLed(on) {
     await updateStatus();
 }
 
+/**
+ * @param {string} state - The LED state
+ */
 function setConnectionStatus(state) {
     const icons = {
         connected: 'check_circle',
@@ -120,6 +123,44 @@ function setConnectionStatus(state) {
 
 }
 
+/**
+ * @param {string} data - The data
+ */
+function updateHeader(data) {
+    document.getElementById("board").textContent = 
+        data.board.name;
+    document.getElementById("uptime").textContent = 
+        msToTime(data.board.uptime_ms);
+    setConnectionStatus(
+        data.wifi.wifi_connected ? 'connected' : 'disconnected');
+}
+
+/**
+ * @param {string} wifi - The wifi data
+ */
+function updateNetwork(wifi) {
+    document.getElementById("ssid").textContent = 
+        wifi.ssid;
+    document.getElementById("ip").textContent = 
+        wifi.ip;
+    document.getElementById("signal_strength").textContent = 
+        wifi.rssi + " dBm";
+
+}
+
+/**
+ * @param {string} data - The data
+ */
+function updateBoard(data) {
+    document.getElementById("memory").textContent = 
+        readableBytes(data.memory.flash_bytes);
+    document.getElementById("led").checked = 
+        data.board.led_on;
+}
+    
+/**
+ * @param {string} weather - The weather data
+ */
 function updateWeather(weather) {
     if (weather == null) {
         document.getElementById("city").textContent = "Unavailable";
@@ -136,9 +177,8 @@ function updateWeather(weather) {
         weather.condition;
     document.getElementById("weather_icon").src = 
         formatIconUrl(weather.icon);
-
     document.getElementById("last_retrieved").textContent = 
-        formatTimestamp(data.weather.last_retrieved);
+        formatTimestamp(weather.last_retrieved);
 }
 
 async function updateStatus() {
@@ -146,29 +186,9 @@ async function updateStatus() {
         const response = await fetch(STATUS_URL);
         const data = await response.json();
 
-        // header
-        document.getElementById("board").textContent = 
-            data.board.name;
-        document.getElementById("uptime").textContent = 
-            msToTime(data.board.uptime_ms);
-        setConnectionStatus(
-            data.wifi.wifi_connected ? 'connected' : 'disconnected');
-
-        // Network
-        document.getElementById("ssid").textContent = 
-            data.wifi.ssid;
-        document.getElementById("ip").textContent = 
-            data.wifi.ip;
-        document.getElementById("signal_strength").textContent = 
-            data.wifi.rssi + " dBm";
-
-        // Board
-        document.getElementById("memory").textContent = 
-            readableBytes(data.memory.flash_bytes);
-        document.getElementById("led").checked = 
-            data.board.led_on;
-
-        // weather
+        updateHeader(data);
+        updateNetwork(data.wifi);
+        updateBoard(data);
         updateWeather(data.weather);
     } catch (error) {
         setConnectionStatus('unknown');
