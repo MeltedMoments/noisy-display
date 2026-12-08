@@ -74,12 +74,6 @@ textarea:not([rows]) {
   scroll-margin-block: 5ex;
 }
 
-@media (max-width: 600px) {
-    .dashboard {
-        grid-template-columns: 1fr;
-    }
-}
-
 /* Design tokens */
 :root {
     --color-background: #f4f6f8;
@@ -144,6 +138,12 @@ header {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-md);
+}
+
+@media (max-width: 600px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
 }
 
 .spread {
@@ -230,14 +230,10 @@ header {
     font-weight: var(--fw-semibold);
 }
 
-/* .data-label {
-    color: var(--color-muted);
+.full-width {
+    grid-column: 1 / -1;
 }
- */
-/* .weather-temperature {
-    font-size: var(--fs-xxl);
-    font-weight: var(--fw-semibold);
-} */
+
 
 /* Exceptions */
 .connection-status[data-state="connected"] {
@@ -251,34 +247,6 @@ header {
 .connection-status[data-state="unknown"] {
     color: var(--color-muted);
 }
-
-/* Layer 5: States */
-/* .status {
-    font-weight: var(--fw-bold);
-}
-
-.status.is-connected {
-    color: var(--color-success);
-}
-
-.status.is-disconnected {
-    color: var(--color-error);
-}
-
-table {
-    border-collapse: collapse;
-    min-width: 280px;
-}
-
-th, td {
-    padding: 10px;
-    border-bottom: 1px solid #ddd;
-    text-align: left;
-}
-
-th {
-    background-color: #eee;
-} */
 
 .testbtn {
     background-color: #aa0489;
