@@ -1206,7 +1206,7 @@ $ python3 -m http.server 8000 --directory data
 - css is getting a bit messy, chat has some ideas
 
 ### workflow
-- [] Remove the old table, duplicate IDs and commented-out experiments.
+- [x] Remove the old table, duplicate IDs and commented-out experiments.
 - [] Move the header outside the dashboard grid.
 - [] Correct the design tokens.
 - [] Get the weather layout working as intended.

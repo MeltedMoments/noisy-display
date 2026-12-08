@@ -10,43 +10,50 @@
 <body>
 
 <div class="page">
-    <div class="dashboard">    
-        <div class="dashboard-header">
-            <div class="dashboard-title">
-                <h1 class="header_board">
-                    <span id="board">--</span>
-                    &middot; Board Status
-                </h1>
-                <span class="data-label">Uptime</span>
-                <span id="uptime">--</span>
-                <span id="status" class="is-connected">Connected</span>
-            </div>
+
+    <header class="page-header">
+        <div class="page-title">
+            <h1 class="header_board">
+                <span id="board">--</span>
+                &middot; Board Status
+            </h1>
+            <span class="data-label">Uptime</span>
+            <span id="uptime">--</span>
+            <span id="status" class="is-connected">Connected</span>
         </div>
-        <div class="card">
+    </header>
+
+    <main class="dashboard">    
+        <section class="card">
             <h2 class="card-title">
                 Weather &middot;
                 <span id="city">--</span>
             </h2>
+            
             <div class="weather">
-                <img id="weather_icon" src=""/>
-                <div class="weather-temperature" id="temperature">
-                    --
+                <img id="weather_icon" src="" alt=""/>
+
+                <div class="weather-details">
+                    <div class="weather-temperature" id="temperature">
+                        --
+                    </div>
+                    <div class="weather-feels-like">
+                        <span id="description">--</span>
+                        &middot; Feels like
+                        <span id="feels_like">--</span>
+                    </div>
                 </div>
-                <!-- <div class="weather-temperature">
-                    <span id="temperature">--</span>
-                </div> -->
-                <p>
-                    <span id="description">--</span>
-                    &middot; Feels like
-                    <span id="feels_like">--</span>
-                </p>
             </div>
-            <div class="data-row">
+
+            <p>Last retrieved at
+                <span id="last_retrieved">--</span>
+            </p>
+            <!-- <div class="data-row">
                 <span class="data-label">Last retrieved</span>
                 <span id="last_retrieved">--</span>
-            </div>
-        </div>
-        <div class="card">
+            </div> -->
+        </section>
+        <section class="card">
             <h2 class="card-title">Network</h2>
             <div class="data-row">
                 <span class="data-label">SSID</span>
@@ -60,8 +67,8 @@
                 <span class="data-label">Signal strength</span>
                 <span id="signal_strength">--</span>
             </div>
-        </div>
-        <div class="card">
+        </section>
+        <section class="card">
             <h2 class="card-title">Board</h2>
             <!-- <div class="data-row">
                 <span class="data-label">Uptime</span>
@@ -77,8 +84,8 @@
                         onchange="setLed(this.checked)">
                 <!-- <span id="memory">--</span> -->
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 </div>
 
 <button class="testbtn" type="button" onclick="updateStatus()">Refresh status</button>
