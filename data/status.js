@@ -120,6 +120,27 @@ function setConnectionStatus(state) {
 
 }
 
+function updateWeather(weather) {
+    if (weather == null) {
+        document.getElementById("city").textContent = "Unavailable";
+        return;
+    }
+
+    document.getElementById("city").textContent = 
+        parseCity(weather.timezone);
+    document.getElementById("temperature").textContent = 
+        Number(weather.temperature).toFixed(1) + "\xB0C";
+    document.getElementById("feels_like").textContent = 
+        Number(weather.feels_like).toFixed(1) + "\xB0C";
+    document.getElementById("description").textContent = 
+        weather.condition;
+    document.getElementById("weather_icon").src = 
+        formatIconUrl(weather.icon);
+
+    document.getElementById("last_retrieved").textContent = 
+        formatTimestamp(data.weather.last_retrieved);
+}
+
 async function updateStatus() {
     try {
         const response = await fetch(STATUS_URL);
@@ -148,19 +169,7 @@ async function updateStatus() {
             data.board.led_on;
 
         // weather
-        document.getElementById("city").textContent = 
-            parseCity(data.weather.timezone);
-        document.getElementById("temperature").textContent = 
-            Number(data.weather.temperature).toFixed(1) + "\xB0C";
-        document.getElementById("feels_like").textContent = 
-            Number(data.weather.feels_like).toFixed(1) + "\xB0C";
-        document.getElementById("description").textContent = 
-            data.weather.condition;
-        document.getElementById("weather_icon").src = 
-            formatIconUrl(data.weather.icon);
-
-        document.getElementById("last_retrieved").textContent = 
-            formatTimestamp(data.weather.last_retrieved);
+        updateWeather(data.weather);
     } catch (error) {
         setConnectionStatus('unknown');
         console.error("Status retrieval failed", error);
