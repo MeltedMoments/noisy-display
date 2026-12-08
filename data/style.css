@@ -78,10 +78,9 @@ textarea:not([rows]) {
 /* Layer 1: Design tokens */
 :root {
     --color-background: #f4f6f8;
-    /* --color-background: #cd7924; */
     --color-surface: #ffffff;
     --color-text: #3b4a60;
-    --color-muted: #838890;
+    --color-muted: #64748b;
     --color-border: #dce1e7;
     --color-accent: #2563eb;
     --color-success: #16803c;
@@ -92,29 +91,21 @@ textarea:not([rows]) {
     --space-lg: 1.5rem;
     --space-xl: 2rem;
 
-    --fs-sm: 0.5rem;
+    --fs-sm: 0.875rem;
     --fs-md: 1rem;
-    --fs-lg: 1.2rem;
-    --fs-xl: 2.5rem;
+    --fs-lg: 1.25rem;
+    --fs-xl: 2rem;
+    --fs-xxl: 2.5rem;
 
-    --fw-sm: 0.5rem;
-    --fw-md: 1rem;
-    --fw-lg: 1.2rem;
-    --fw-xl: 2.5rem;
-
-    /* --font-sm: 0.5rem;
-    --font-md: 1rem;
-    --font-lg: 1.2rem;
-    --font-xl: 2.5rem; */
+    --fw-normal: 400;
+    --fw-medium: 500;
+    --fw-semibold: 600;
+    --fw-bold: 700;
 
     --radius: 0.5rem;
 }
 
 /* Layer 2: Base styles */
-* {
-    box-sizing: border-box;
-}
-
 body {
     margin: 0;
     font-family: Verdana, Geneva, Tahoma, sans-serif;
@@ -137,7 +128,8 @@ a:focus, button:focus, input:focus, textarea:focus, select:focus {
 .page {
     max-width: 1000px;
     padding: var(--space-lg);
-    margin: var(--space-md);
+    margin-inline: auto;
+    /* margin: var(--space-md); */
 }
 
 .dashboard {
@@ -159,12 +151,7 @@ a:focus, button:focus, input:focus, textarea:focus, select:focus {
 /* Layer 4: Components */
 .dashboard-header {
     grid-column: span 2;
-    /* padding: var(--space-lg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius); */
-    margin: var(--space-md); */
-    /* font-size: var(--font-lg);
-    /* font-size: 1.1rem; */
+    margin: var(--space-md); 
 }
 
 .card {
@@ -192,7 +179,7 @@ a:focus, button:focus, input:focus, textarea:focus, select:focus {
 
 
 .weather-temperature {
-    font-size: xx-large;
+    font-size: var(--fs-xxl);
 }
 /* Layer 5: States */
 .status {
@@ -206,11 +193,6 @@ a:focus, button:focus, input:focus, textarea:focus, select:focus {
 .status.is-disconnected {
     color: var(--color-error);
 }
-
-/* body {
-    font-family: sans-serif;
-    margin: 30px;
-} */
 
 table {
     border-collapse: collapse;
@@ -227,7 +209,6 @@ th {
     background-color: #eee;
 }
 
-/* background-color: #04AA6D; */
 .testbtn {
     background-color: #aa0489;
     color: white;

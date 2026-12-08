@@ -10,38 +10,26 @@ const OPENWEATHER_ICON_URL = "https://openweathermap.org/payload/api/media/file/
 
 /**
  * Convert milliseconds to a duration object
- * @param {number} milliseconds - The date
- * @param {string} format - The string
+ * @param {number} milliseconds - The number of milliseconds
  */
-function convertMilliseconds(milliseconds, format='') {
-  var days, hours, minutes, seconds, total_hours, total_minutes, total_seconds;
-  
-  total_seconds = Math.floor(milliseconds / 1000);
-  total_minutes = Math.floor(total_seconds / 60);
-  total_hours = Math.floor(total_minutes / 60);
-  days = Math.floor(total_hours / 24);
+function convertMilliseconds(milliseconds) {
+    var days, hours, minutes, seconds, total_hours, total_minutes, total_seconds;
+    
+    total_seconds = Math.floor(milliseconds / 1000);
+    total_minutes = Math.floor(total_seconds / 60);
+    total_hours = Math.floor(total_minutes / 60);
+    days = Math.floor(total_hours / 24);
 
-  seconds = total_seconds % 60;
-  minutes = total_minutes % 60;
-  hours   = total_hours % 24;
+    seconds = total_seconds % 60;
+    minutes = total_minutes % 60;
+    hours   = total_hours % 24;
   
-  switch(format) {
-	case 's':
-		return total_seconds;
-	case 'm':
-		return total_minutes;
-	case 'h':
-		return total_hours;
-	case 'd':
-		return days;
-	default:
-		return { d: days, h: hours, m: minutes, s: seconds };
-  }
+    return { d: days, h: hours, m: minutes, s: seconds };
 };
 
 /**
  * Return a string containing number of days, hours and minutes  
- * @param {number} milliseconds - The date
+ * @param {number} milliseconds - The number of milliseconds
  */
 function msToTime(milliseconds) {
     var duration, days, hours, minutes;
@@ -52,7 +40,10 @@ function msToTime(milliseconds) {
     return days + "d " + hours + "h " + minutes + "m";
 }
 
-
+/**
+ * Return a string containing number of days, hours and minutes  
+ * @param {number | null} timestamp - The date
+ */
 function formatTimestamp(timestamp) {
     if (timestamp === null) {
         return "Retrieval time unavailable";
@@ -60,15 +51,25 @@ function formatTimestamp(timestamp) {
     return new Date(timestamp * 1000).toLocaleTimeString();
 }        
 
+/**
+ * @param {string} icon - The icon's retrieval code
+ */
 function formatIconUrl(icon) {
     return OPENWEATHER_ICON_URL + icon + ".png";
 }
 
+/**
+ * @param {string} timezone - The timezone format "Europe/Amsterdam"
+ */
 function parseCity(timezone) {
     const location = timezone.split('/')
     return location[1];
 }
 
+/**
+ * Turn the LED on or off
+ * @param {boolean} on - The LED state
+ */
 async function setLed(on) {
     const response = await fetch("/api/led", {
         method: "POST",
