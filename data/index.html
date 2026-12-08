@@ -21,11 +21,21 @@
             <span id="uptime">--</span>
         </div>
 
-        <div class="connection-status" id="connection-status" data-state="unknown">
-            <span class="material-symbols-outlined"
-                  id="connection-icon"
-                  aria-hidden="true">help</span>
-            <span id="connection-label">Unknown</span>
+        <div class="cluster">
+            <div class="connection-status" id="connection-status" data-state="unknown">
+                <span class="material-symbols-outlined"
+                    id="connection-icon"
+                    aria-hidden="true">help</span>
+                <span id="connection-label">Unknown</span>
+            </div>
+
+            <button class="button" 
+                    type="button" 
+                    onclick="updateStatus()">
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">refresh</span>
+                Refresh
+            </button>
         </div>
     </header>
 
@@ -86,7 +96,6 @@
             </div>
         </section>
     </main>
-    <button class="testbtn" type="button" onclick="updateStatus()">Refresh status</button>
 </div>
 
 
