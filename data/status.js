@@ -9,6 +9,18 @@ const STATUS_URL = DEV_MODE
 const OPENWEATHER_ICON_URL = "https://openweathermap.org/payload/api/media/file/";
 
 /**
+ * Converts a long string of bytes into a readable format e.g KB, MB, GB, TB, YB
+ * https://ourcodeworld.com/articles/read/713/converting-bytes-to-human-readable-values-kb-mb-gb-tb-pb-eb-zb-yb-with-javascript
+ * @param {Int} num The number of bytes.
+ */
+function readableBytes(bytes) {
+    var i = Math.floor(Math.log(bytes) / Math.log(1024)),
+    sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+
+    return (bytes / Math.pow(1024, i)).toFixed(2) * 1 + ' ' + sizes[i];
+}
+
+/**
  * Convert milliseconds to a duration object
  * @param {number} milliseconds - The number of milliseconds
  */
@@ -113,19 +125,24 @@ async function updateStatus() {
     const response = await fetch(STATUS_URL);
     const data = await response.json();
 
+    // header
     document.getElementById("board").textContent = 
         data.board.name;
     document.getElementById("uptime").textContent = 
         msToTime(data.board.uptime_ms);
-
     setConnectionStatus(data.wifi.wifi_connected);
 
+    // Network
     document.getElementById("ssid").textContent = 
         data.wifi.ssid;
     document.getElementById("ip").textContent = 
         data.wifi.ip;
     document.getElementById("signal_strength").textContent = 
         data.wifi.rssi + " dBm";
+
+    // Board
+    document.getElementById("memory").textContent = 
+        readableBytes(data.memory.flash_bytes);
     document.getElementById("led").checked = 
         data.board.led_on;
 
