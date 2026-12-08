@@ -11,7 +11,6 @@
 
 <div class="page">
 
-    <!-- <header class="page-header"> -->
     <header class="spread">
         <div>
             <h1>
@@ -28,7 +27,7 @@
     </header>
 
     <main class="dashboard">    
-        <section class="card">
+        <section class="card stack">
             <h2 class="card-title">
                 Weather &middot;
                 <span id="city">--</span>
@@ -49,44 +48,35 @@
                 </div>
             </div>
 
-            <p>Last retrieved at
+            <p class="data-label">Last retrieved at
                 <span id="last_retrieved">--</span>
             </p>
-            <!-- <div class="spread">
-                <span class="data-label">Last retrieved</span>
-                <span id="last_retrieved">--</span>
-            </div> -->
         </section>
-        <section class="card">
+        <section class="card stack">
             <h2 class="card-title">Network</h2>
             <div class="spread">
                 <span class="data-label">SSID</span>
-                <span id="ssid">--</span>
+                <span class="data-value" id="ssid">--</span>
             </div>
             <div class="spread">
                 <span class="data-label">IP Address</span>
-                <span id="ip">--</span>
+                <span class="data-value" id="ip">--</span>
             </div>
             <div class="spread">
                 <span class="data-label">Signal strength</span>
-                <span id="signal_strength">--</span>
+                <span class="data-value" id="signal_strength">--</span>
             </div>
         </section>
-        <section class="card">
+        <section class="card stack">
             <h2 class="card-title">Board</h2>
-            <!-- <div class="spread">
-                <span class="data-label">Uptime</span>
-                <span id="uptime">--</span>
-            </div> -->
             <div class="spread">
                 <span class="data-label">Flash memory</span>
-                <span id="memory">--</span>
+                <span class="data-value" id="memory">--</span>
             </div>
             <div class="spread">
                 <span class="data-label">On-board LED</span>
                 <input type="checkbox" id="led" switch
                         onchange="setLed(this.checked)">
-                <!-- <span id="memory">--</span> -->
             </div>
         </section>
     </main>
