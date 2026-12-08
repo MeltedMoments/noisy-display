@@ -1,22 +1,29 @@
 // status.js
-// @ts-nocheck
+// @ts-check
 
 const DEV_MODE = window.location.port === '8000';
 const STATUS_URL = DEV_MODE 
     ? '/status.json'
     : '/api/status';
 
-function convertMiliseconds(miliseconds, format) {
+const OPENWEATHER_ICON_URL = "https://openweathermap.org/payload/api/media/file/";
+
+/**
+ * Convert milliseconds to a duration object
+ * @param {number} milliseconds - The date
+ * @param {string} format - The string
+ */
+function convertMilliseconds(milliseconds, format='') {
   var days, hours, minutes, seconds, total_hours, total_minutes, total_seconds;
   
-  total_seconds = parseInt(Math.floor(miliseconds / 1000));
-  total_minutes = parseInt(Math.floor(total_seconds / 60));
-  total_hours = parseInt(Math.floor(total_minutes / 60));
-  days = parseInt(Math.floor(total_hours / 24));
+  total_seconds = Math.floor(milliseconds / 1000);
+  total_minutes = Math.floor(total_seconds / 60);
+  total_hours = Math.floor(total_minutes / 60);
+  days = Math.floor(total_hours / 24);
 
-  seconds = parseInt(total_seconds % 60);
-  minutes = parseInt(total_minutes % 60);
-  hours = parseInt(total_hours % 24);
+  seconds = total_seconds % 60;
+  minutes = total_minutes % 60;
+  hours   = total_hours % 24;
   
   switch(format) {
 	case 's':
@@ -32,37 +39,19 @@ function convertMiliseconds(miliseconds, format) {
   }
 };
 
+/**
+ * Return a string containing number of days, hours and minutes  
+ * @param {number} milliseconds - The date
+ */
 function msToTime(milliseconds) {
     var duration, days, hours, minutes;
-    duration = convertMiliseconds(milliseconds);
-    // var milliseconds = parseInt((duration%1000)/100)
-    //     , seconds = parseInt((duration/1000)%60)
-    //     , minutes = parseInt((duration/(1000*60))%60)
-    //     , hours = parseInt((duration/(1000*60*60))%24);
-
+    duration = convertMilliseconds(milliseconds);
     days = duration.d;
     hours = duration.h;
     minutes = duration.m;
-    // hours = (hours < 10) ? "0" + hours : hours;
-    // minutes = (minutes < 10) ? "0" + minutes : minutes;
-    // seconds = (seconds < 10) ? "0" + seconds : seconds;
-
-    // return hours + ":" + minutes + ":" + seconds + "." + milliseconds;
     return days + "d " + hours + "h " + minutes + "m";
 }
 
-// function msToTime(duration) {
-//     var milliseconds = parseInt((duration%1000)/100)
-//         , seconds = parseInt((duration/1000)%60)
-//         , minutes = parseInt((duration/(1000*60))%60)
-//         , hours = parseInt((duration/(1000*60*60))%24);
-
-//     hours = (hours < 10) ? "0" + hours : hours;
-//     minutes = (minutes < 10) ? "0" + minutes : minutes;
-//     seconds = (seconds < 10) ? "0" + seconds : seconds;
-
-//     return hours + ":" + minutes + ":" + seconds + "." + milliseconds;
-// }
 
 function formatTimestamp(timestamp) {
     if (timestamp === null) {
@@ -72,8 +61,7 @@ function formatTimestamp(timestamp) {
 }        
 
 function formatIconUrl(icon) {
-    return "https://openweathermap.org/payload/api/media/file/"
-            + icon + ".png";
+    return OPENWEATHER_ICON_URL + icon + ".png";
 }
 
 function parseCity(timezone) {
