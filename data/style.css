@@ -136,6 +136,27 @@ a:focus, button:focus, input:focus, textarea:focus, select:focus {
     gap: var(--space-md);
 }
 
+/* .page-header {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-lg);
+}
+ */
+/* // obsolete?
+.data-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+} */
+
+.spread {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+}
+
 .weather {
     display: flex;
     align-items: center;
@@ -149,11 +170,6 @@ a:focus, button:focus, input:focus, textarea:focus, select:focus {
 }
 
 /* Layer 4: Components */
-.page-header {
-    grid-column: span 2;
-    margin: var(--space-md); 
-}
-
 .card {
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -163,14 +179,7 @@ a:focus, button:focus, input:focus, textarea:focus, select:focus {
 
 .card-title {
     font-size: var(--fs-lg);
-    /* font-size: 1.1rem; */
     margin-bottom: var(--space-md);
-}
-
-.data-row {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-md);
 }
 
 .data-label {
@@ -184,7 +193,7 @@ a:focus, button:focus, input:focus, textarea:focus, select:focus {
 
 /* Layer 5: States */
 .status {
-    font-weight: 600;
+    font-weight: var(--fw-bold);
 }
 
 .status.is-connected {
