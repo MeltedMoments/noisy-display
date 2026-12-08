@@ -3,8 +3,9 @@
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Board Status</title>
-    <link rel="stylesheet" href="/style.css"/>    
     <script src="/status.js" defer></script>
+    <link rel="stylesheet" href="/style.css"/>    
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
 </head>
 
 <body>
@@ -21,8 +22,11 @@
             <span id="uptime">--</span>
         </div>
 
-        <div>
-            <span id="status" class="is-connected">Connected</span>
+        <div class="connection-status" id="connection-status" data-state="unknown">
+            <span class="material-symbols-outlined"
+                  id="connection-icon"
+                  aria-hidden="true">help</span>
+            <span id="connection-label">Unknown</span>
         </div>
     </header>
 

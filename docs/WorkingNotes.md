@@ -1207,10 +1207,11 @@ $ python3 -m http.server 8000 --directory data
 
 ### workflow
 - [x] Remove the old table, duplicate IDs and commented-out experiments.
-- [] Move the header outside the dashboard grid.
-- [] Correct the design tokens.
-- [] Get the weather layout working as intended.
-- [] Experiment with .stack and .spread as independent compositions.
+- [x] Move the header outside the dashboard grid.
+- [x] Correct the design tokens.
+- [x] Get the weather layout working as intended.
+- [x] Experiment with .stack and .spread as independent compositions.
+- [] Get status working
 - [] Separate component appearance from layout responsibilities.
 - [] Test at several browser widths.
 

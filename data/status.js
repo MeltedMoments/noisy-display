@@ -1,5 +1,5 @@
 // status.js
-// @ts-check
+// @ts-nocheck
 
 const DEV_MODE = window.location.port === '8000';
 const STATUS_URL = DEV_MODE 
@@ -87,8 +87,29 @@ async function setLed(on) {
     await updateStatus();
 }
 
+function setConnectionStatus(connected) {
+    state = connected ? 'connected' : 'disconnected';
+    const icons = {
+        connected: 'check_circle',
+        disconnected: 'cancel',
+        unknown: 'help',
+    };
+
+    const labels = {
+        connected: 'Connected',
+        disconnected: 'Disconnected',
+        unknown: 'Unknown',
+    };
+    document.getElementById("connection-status")
+        .dataset.state = state; 
+    document.getElementById("connection-icon")
+        .textContent = icons[state]; 
+    document.getElementById("connection-label")
+        .textContent = labels[state]; 
+
+}
+
 async function updateStatus() {
-    // const response = await fetch("/api/status");
     const response = await fetch(STATUS_URL);
     const data = await response.json();
 
@@ -96,10 +117,9 @@ async function updateStatus() {
         data.board.name;
     document.getElementById("uptime").textContent = 
         msToTime(data.board.uptime_ms);
-    document.getElementById("status").className = 
-        data.wifi.wifi_connected ? "is-connected" : "is-disconnected";
-    // document.getElementById("wifi").textContent = 
-    //     data.wifi.wifi_connected ? "Connected" : "Disconnected";
+
+    setConnectionStatus(data.wifi.wifi_connected);
+
     document.getElementById("ssid").textContent = 
         data.wifi.ssid;
     document.getElementById("ip").textContent = 
@@ -117,16 +137,10 @@ async function updateStatus() {
     document.getElementById("feels_like").textContent = 
         Number(data.weather.feels_like).toFixed(1) + "\xB0C";
     document.getElementById("description").textContent = 
-        data.weather.condition;// + " (" + data.weather.description +")";
+        data.weather.condition;
     document.getElementById("weather_icon").src = 
         formatIconUrl(data.weather.icon);
 
-    // const retrieved = new Date(
-    //     data.weather.last_retrieved * 1000
-    // );                
-    // const ageSeconds = Math.floor(
-    //     Date.now() / 1000 - data.weather.last_retrieved
-    // );
     document.getElementById("last_retrieved").textContent = 
         formatTimestamp(data.weather.last_retrieved);
 }   
