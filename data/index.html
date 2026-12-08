@@ -8,13 +8,14 @@
 </head>
 
 <body>
-    <div class="page">
+
+<div class="page">
     <div class="dashboard">    
         <div class="dashboard-header">
             <div class="dashboard-title">
                 <h1 class="header_board">
                     <span id="board">--</span>
-                     &middot; Board Status
+                    &middot; Board Status
                 </h1>
                 <span class="data-label">Uptime</span>
                 <span id="uptime">--</span>
@@ -62,10 +63,10 @@
         </div>
         <div class="card">
             <h2 class="card-title">Board</h2>
-            <div class="data-row">
+            <!-- <div class="data-row">
                 <span class="data-label">Uptime</span>
                 <span id="uptime">--</span>
-            </div>
+            </div> -->
             <div class="data-row">
                 <span class="data-label">Flash memory</span>
                 <span id="memory">--</span>
@@ -78,29 +79,8 @@
             </div>
         </div>
     </div>
-    </div>
-
-    <table>
-        <tr>
-            <th>Board name</th>
-            <td id="board">--</td>
-        </tr>
-        <tr>
-            <th>WiFi</th>
-            <td id="wifi">--</td>
-        </tr>
-        <tr>
-            <th>LED</th>
-            <td id="led_switch">
-                <label>
-                <input type="checkbox" id="led" switch
-                        onchange="setLed(this.checked)">
-                On-board LED
-                </label>
-            </td>
-        </tr>
-    </table>    
-
-    <button class="testbtn" type="button" onclick="updateStatus()">Refresh status</button>
 </div>
+
+<button class="testbtn" type="button" onclick="updateStatus()">Refresh status</button>
+
 </body>

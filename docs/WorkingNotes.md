@@ -1192,8 +1192,6 @@ $ python3 -m http.server 8000 --directory data
     - https://www.youtube.com/watch?v=NanhQvnvbR8
 - and maybe time to get a few rudimentary figma skills
 
-
-
 ### notes
 
 | Component  | Responsible for  | Not responsible for  |
@@ -1204,6 +1202,31 @@ $ python3 -m http.server 8000 --directory data
 | Data row   | Arrangement of label and value       | Card appearance           |
 | Status indicator | Presentation of a state        | Determining the state     |
 | Button     | Appearance and interaction feedback  | Position on page          |
+
+- css is getting a bit messy, chat has some ideas
+
+### workflow
+- [] Remove the old table, duplicate IDs and commented-out experiments.
+- [] Move the header outside the dashboard grid.
+- [] Correct the design tokens.
+- [] Get the weather layout working as intended.
+- [] Experiment with .stack and .spread as independent compositions.
+- [] Separate component appearance from layout responsibilities.
+- [] Test at several browser widths.
+
+### next time
+- fix up css, see above 
+
+## 20261208
+- quite a bit of theory yesterday, not sure how much I absorbed, but I'll keep fiddling with the css today. 
+
+
+
+- check integration tests still work   
+- look at typescript checks, just gives me lots of red lines
+- https!!!
+- uptime doesn't show days?
+
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
