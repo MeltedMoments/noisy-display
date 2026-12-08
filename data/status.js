@@ -99,8 +99,7 @@ async function setLed(on) {
     await updateStatus();
 }
 
-function setConnectionStatus(connected) {
-    state = connected ? 'connected' : 'disconnected';
+function setConnectionStatus(state) {
     const icons = {
         connected: 'check_circle',
         disconnected: 'cancel',
@@ -122,44 +121,50 @@ function setConnectionStatus(connected) {
 }
 
 async function updateStatus() {
-    const response = await fetch(STATUS_URL);
-    const data = await response.json();
+    try {
+        const response = await fetch(STATUS_URL);
+        const data = await response.json();
 
-    // header
-    document.getElementById("board").textContent = 
-        data.board.name;
-    document.getElementById("uptime").textContent = 
-        msToTime(data.board.uptime_ms);
-    setConnectionStatus(data.wifi.wifi_connected);
+        // header
+        document.getElementById("board").textContent = 
+            data.board.name;
+        document.getElementById("uptime").textContent = 
+            msToTime(data.board.uptime_ms);
+        setConnectionStatus(
+            data.wifi.wifi_connected ? 'connected' : 'disconnected');
 
-    // Network
-    document.getElementById("ssid").textContent = 
-        data.wifi.ssid;
-    document.getElementById("ip").textContent = 
-        data.wifi.ip;
-    document.getElementById("signal_strength").textContent = 
-        data.wifi.rssi + " dBm";
+        // Network
+        document.getElementById("ssid").textContent = 
+            data.wifi.ssid;
+        document.getElementById("ip").textContent = 
+            data.wifi.ip;
+        document.getElementById("signal_strength").textContent = 
+            data.wifi.rssi + " dBm";
 
-    // Board
-    document.getElementById("memory").textContent = 
-        readableBytes(data.memory.flash_bytes);
-    document.getElementById("led").checked = 
-        data.board.led_on;
+        // Board
+        document.getElementById("memory").textContent = 
+            readableBytes(data.memory.flash_bytes);
+        document.getElementById("led").checked = 
+            data.board.led_on;
 
-    // weather
-    document.getElementById("city").textContent = 
-        parseCity(data.weather.timezone);
-    document.getElementById("temperature").textContent = 
-        Number(data.weather.temperature).toFixed(1) + "\xB0C";
-    document.getElementById("feels_like").textContent = 
-        Number(data.weather.feels_like).toFixed(1) + "\xB0C";
-    document.getElementById("description").textContent = 
-        data.weather.condition;
-    document.getElementById("weather_icon").src = 
-        formatIconUrl(data.weather.icon);
+        // weather
+        document.getElementById("city").textContent = 
+            parseCity(data.weather.timezone);
+        document.getElementById("temperature").textContent = 
+            Number(data.weather.temperature).toFixed(1) + "\xB0C";
+        document.getElementById("feels_like").textContent = 
+            Number(data.weather.feels_like).toFixed(1) + "\xB0C";
+        document.getElementById("description").textContent = 
+            data.weather.condition;
+        document.getElementById("weather_icon").src = 
+            formatIconUrl(data.weather.icon);
 
-    document.getElementById("last_retrieved").textContent = 
-        formatTimestamp(data.weather.last_retrieved);
+        document.getElementById("last_retrieved").textContent = 
+            formatTimestamp(data.weather.last_retrieved);
+    } catch (error) {
+        setConnectionStatus('unknown');
+        console.error("Status retrieval failed", error);
+    }
 }   
 
 updateStatus();
