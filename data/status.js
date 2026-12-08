@@ -58,7 +58,7 @@ function msToTime(milliseconds) {
  */
 function formatTimestamp(timestamp) {
     if (timestamp === null) {
-        return "Retrieval time unavailable";
+        return "<retrieval time unavailable>";
     }
     return new Date(timestamp * 1000).toLocaleTimeString();
 }        

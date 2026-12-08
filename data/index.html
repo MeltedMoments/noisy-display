@@ -16,7 +16,6 @@
         <div>
             <h1>
                 <span id="board">--</span>
-                &middot; Board Status
             </h1>
             <span class="data-label">Uptime</span>
             <span id="uptime">--</span>
@@ -52,7 +51,7 @@
                 </div>
             </div>
 
-            <p class="data-label">Last retrieved at
+            <p class="data-label">Last retrieved at 
                 <span id="last_retrieved">--</span>
             </p>
         </section>
@@ -78,9 +77,12 @@
                 <span class="data-value" id="memory">--</span>
             </div>
             <div class="spread">
-                <span class="data-label">On-board LED</span>
-                <input type="checkbox" id="led" switch
-                        onchange="setLed(this.checked)">
+                <span class="data-label" for="led">Onboard LED</span>
+                <input type="checkbox" 
+                       class = "toggle"
+                       id="led"
+                       role="switch"
+                       onchange="setLed(this.checked)">
             </div>
         </section>
     </main>
