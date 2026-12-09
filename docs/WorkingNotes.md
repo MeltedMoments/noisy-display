@@ -1211,9 +1211,9 @@ $ python3 -m http.server 8000 --directory data
 - [x] Correct the design tokens.
 - [x] Get the weather layout working as intended.
 - [x] Experiment with .stack and .spread as independent compositions.
-- [] Get status working
-- [] Separate component appearance from layout responsibilities.
-- [] Test at several browser widths.
+- [x] Get status working
+- [x] Separate component appearance from layout responsibilities.
+- [x] Test at several browser widths.
 
 ### next time
 - fix up css, see above 
@@ -1221,12 +1221,95 @@ $ python3 -m http.server 8000 --directory data
 ## 20261208
 - quite a bit of theory yesterday, not sure how much I absorbed, but I'll keep fiddling with the css today. 
 
+### eod
+- okay that's looking a lot better, the html/css/js are much saner
+- starting to understand cube, seems to be quite useful and feels maintainable
+- css is such a huge language!
+- anyway starting to get to the end of the webserver experiment, still to do:
+    - [] Rerun the existing integration tests on Swift and Wokwi.
+    - [] Update the tests where the API contract has changed.
+    - [] Add tests for serving the LittleFS resources (HTML, CSS, JS).
+    - [] Test the dashboard at different browser widths.
+    - [] Commit and possibly tag this working version.
 
+### next time
+- consolidate current experiment
+- test edge cases: mock weather server?
 
-- check integration tests still work   
-- look at typescript checks, just gives me lots of red lines
-- https!!!
-- uptime doesn't show days?
+### new experiments
+- add aht20 to swift, and if detected add climate panel to dashboard
+- multiple known wifi networks
+- https
+- esp-now?
+
+## 20261209
+- get chat to summarise my next workflow
+- ditto to write new tests
+- discuss test edge cases: mock server?
+- vertical spacing is too large, how to fix??
+- mobile layout is not very compact
+- move current experiment to its own sources? BoardStatus?
+- split off css reset to sep file?
+
+### note
+- Split off BoardStatus
+
+### workflow
+#### A. Finish dashboard styling
+- [] Investigate vertical spacing using DevTools
+- [] Adjust compact mobile layout
+- [] Extract reset.css
+- [] Check desktop and phone layouts
+- [] Remove remaining obsolete CSS
+
+#### B. Regression testing
+- [] Rebuild firmware and LittleFS images
+- [] Rerun existing integration tests on Wokwi
+- [] Rerun existing integration tests on Swift
+- [] Fix any regressions
+
+#### C. Extend current integration tests
+- [] Test HTML, CSS, reset.css and JS resources
+- [] Test resource content types
+- [] Test missing resources (404)
+- [] Check current /api/status JSON contract
+- [] Verify weather availability and nullable fields
+- [] Review LED command validation tests
+- [] Test repeated status requests and basic responsiveness
+
+#### D. Optional AHT20 climate monitoring
+- [] Reuse existing AHT20 sensor code
+- [] Detect sensor during initialisation
+- [] Define climate data structure and availability semantics
+- [] Implement periodic climate retrieval
+- [] Extend /api/status
+- [] Add optional climate dashboard card
+- [] Test with and without AHT20
+- [] Add climate integration tests
+
+#### E. Consolidate
+- [] Run full integration test suite again
+- [] Update brief technical documentation
+- [] Commit working version
+
+## Backlog
+
+| Area         | Future experiment                                 |
+| ------------ | ------------------------------------------------- |
+| Architecture | Extract BoardStatus into a standalone application |
+| Testing      | Mock weather server                               |
+| Testing      | Failure injection and recovery                    |
+| Testing      | Long-running stability and heap monitoring        |
+| Networking   | Multiple known Wi-Fi networks                     |
+| Networking   | HTTPS client with certificate validation          |
+| Networking   | HTTPS server                                      |
+| Networking   | ESP-NOW communication                             |
+| Security     | Authentication and authorisation                  |
+| Security     | Request limits and defensive validation           |
+| Security     | Network isolation and VPN access                  |
+| Hardware     | Sensor rediscovery and recovery                   |
+| Deployment   | Firmware and LittleFS update workflow             |
+| NoisyDisplay | Integrate reusable networking and status services |
 
 
 # ===> I AM HERE MARKER HERE AM I <===
