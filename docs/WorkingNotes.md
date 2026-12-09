@@ -1256,11 +1256,11 @@ $ python3 -m http.server 8000 --directory data
 
 ### workflow
 #### A. Finish dashboard styling
-- [] Investigate vertical spacing using DevTools
-- [] Adjust compact mobile layout
-- [] Extract reset.css
-- [] Check desktop and phone layouts
-- [] Remove remaining obsolete CSS
+- [x] Investigate vertical spacing using DevTools
+- [x] Adjust compact mobile layout
+- [x] Extract reset.css
+- [x] Check desktop and phone layouts
+- [x] Remove remaining obsolete CSS
 
 #### B. Regression testing
 - [] Rebuild firmware and LittleFS images
