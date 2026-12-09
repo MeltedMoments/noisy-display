@@ -20,3 +20,5 @@ struct CurrentClimate {
 };
 
 bool setup_climate_sensor(const ClimateSensorConfig& climate_config);
+bool get_current_climate(CurrentClimate& result);
+bool is_climate_ready();

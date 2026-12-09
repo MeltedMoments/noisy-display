@@ -1278,8 +1278,8 @@ $ python3 -m http.server 8000 --directory data
 - [x] Test repeated status requests and basic responsiveness
 
 #### D. Optional AHT20 climate monitoring
-- [] Reuse existing AHT20 sensor code
-- [] Detect sensor during initialisation
+- [x] Reuse existing AHT20 sensor code
+- [x] Detect sensor during initialisation
 - [] Define climate data structure and availability semantics
 - [] Implement periodic climate retrieval
 - [] Extend /api/status
@@ -1318,6 +1318,24 @@ $ python3 -m http.server 8000 --directory data
 | WiFi         | Web server and mDNS availability after reconnection.|           
 | WiFi         | Continued sensor measurements while disconnected. |      
 | Weather      | Display windspeed (beaufort) and direction (icon?)|      
+
+### eod
+
+- new integration tests added for web-resources and responsiveness
+- extracted css reset to reset.css
+- wokwi testing is a bit iffy now, doensn't seem to update FS properly and now with aht20...
+- renamed -- in platformio.ini only -- web_server to board_status
+- started implementing aht20
+    - wired correctly
+    - configured reasonably (but could be more elegant?)
+    - startup and sensor reading working
+    - but doing something weird with the results, as I keep overwriting them (too tired to figure it out now)
+    
+### next time
+- fix the climate aht20 problems, stop overwriting latest results 
+- implement frontend for climate
+- continue with workflow
+
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

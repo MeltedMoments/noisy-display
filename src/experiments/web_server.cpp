@@ -115,6 +115,21 @@ static void handle_uptime() {
     server.send(200, "text/plain", String(millis()));
 }
 
+static void handle_climate(JsonDocument& doc) {
+    CurrentClimate result = {};
+    if (get_current_climate(result)) {
+        result.last_retrieved = 
+            is_time_valid() ? time(nullptr) : 0;
+    }
+
+    JsonObject climate = doc["climate"].to<JsonObject>();
+    climate["available"] = result.available;
+    climate["sensor"] = result.sensor;
+    climate["temperature"] = result.temperature;
+    climate["humidity"] = result.humidity;
+    climate["last_retrieved"] = result.last_retrieved;
+}
+
 static void handle_status() {
     Serial.println("GET /api/status");
     JsonDocument doc;
@@ -154,6 +169,12 @@ static void handle_status() {
             weather["last_retrieved"] = nullptr;
         }
     }
+
+    // Climate
+    handle_climate(doc);
+    // CurrentClimate climate = {};
+    // get_current_climate(climate);
+    // JsonObject weather = doc["weather"].to<JsonObject>();
 
     doc.shrinkToFit();
     send_json(doc);
@@ -221,7 +242,7 @@ static void setup_server() {
 }
 
 
-static void setup_climate_sensor() {
+static void setup_climate() {
     static ClimateSensorConfig climate_config {
         "aht20",
         sda_pin,
@@ -231,7 +252,7 @@ static void setup_climate_sensor() {
 }
 
 void setup_sensors() {
-    setup_climate_sensor();
+    setup_climate();
 }
 
 void setup() {
