@@ -136,3 +136,30 @@ def test_weather_timestamp_progression(get_weather):
         pytest.skip("Board clock not synchronised")
 
     assert second >= first
+
+
+def test_weather_timestamp_contract(get_status):
+    weather = get_status()["weather"]
+
+    if weather is None:
+        pytest.skip("Weather not yet available")
+
+    timestamp = weather["last_retrieved"]
+
+    assert timestamp is None or (
+        type(timestamp) is int and timestamp > 0
+    )
+
+def test_weather_availability_contract(get_status):
+    data = get_status()
+
+    assert "weather" in data
+
+    weather = data["weather"]
+
+    if weather is None:
+        return
+
+    assert isinstance(weather, dict)
+
+    assert REQUIRED_FIELDS.issubset(weather.keys())    

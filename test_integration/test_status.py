@@ -13,6 +13,20 @@ def test_status_response(client, base_url):
     assert isinstance(response.json(), dict)
 
 
+def test_status_structure(get_status):
+    data = get_status()
+
+    assert isinstance(data, dict)
+
+    assert isinstance(data["board"], dict)
+    assert isinstance(data["wifi"], dict)
+    assert isinstance(data["memory"], dict)
+
+    assert "weather" in data
+    assert data["weather"] is None or isinstance(
+        data["weather"], dict
+    )
+
 def test_board_status(get_status):
     board = get_status()["board"]
 
@@ -42,7 +56,7 @@ def test_wifi_connected(get_status):
 
     ip = ipaddress.ip_address(wifi["ip"])
     assert not ip.is_unspecified
-    
+
 
 # def test_wifi_status(get_status):
 #     wifi = get_status()["wifi"]
