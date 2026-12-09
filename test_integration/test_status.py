@@ -24,7 +24,6 @@ def test_board_status(get_status):
 
     assert type(board["led_on"]) is bool
 
-
 def test_wifi_status(get_status):
     wifi = get_status()["wifi"]
 
@@ -34,9 +33,29 @@ def test_wifi_status(get_status):
     assert isinstance(wifi["ip"], str)
     assert type(wifi["auto_reconnect"]) is bool
 
-    if wifi["wifi_connected"]:
-        assert wifi["ssid"]
-        ipaddress.ip_address(wifi["ip"])
+
+def test_wifi_connected(get_status):
+    wifi = get_status()["wifi"]
+
+    assert wifi["wifi_connected"] is True
+    assert wifi["ssid"]
+
+    ip = ipaddress.ip_address(wifi["ip"])
+    assert not ip.is_unspecified
+    
+
+# def test_wifi_status(get_status):
+#     wifi = get_status()["wifi"]
+
+#     assert type(wifi["wifi_connected"]) is bool
+#     assert isinstance(wifi["ssid"], str)
+#     assert type(wifi["rssi"]) is int
+#     assert isinstance(wifi["ip"], str)
+#     assert type(wifi["auto_reconnect"]) is bool
+
+#     if wifi["wifi_connected"]:
+#         assert wifi["ssid"]
+#         ipaddress.ip_address(wifi["ip"])
 
 
 def test_memory_status(get_status):
