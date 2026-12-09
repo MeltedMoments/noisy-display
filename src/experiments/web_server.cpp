@@ -11,8 +11,9 @@
 #include "heartbeat.h"
 #include "wifi_connection.h"
 #include "mdns_connection.h"
-#include "openweather.h"
 #include "time_service.h"
+#include "openweather.h"
+#include "climate.h"
 
 constexpr unsigned long OPENWEATHER_REQUEST_INTERVAL_MS = 3 * 60 * 1000;
 constexpr float AMSTERDAM_LATITUDE = 52.37;
@@ -22,11 +23,16 @@ constexpr char LOCAL_TIMEZONE[] = "CET-1CEST,M3.5.0,M10.5.0/3";
 
 constexpr unsigned long HEARTBEAT_INTERVAL_MS = 2000;
 constexpr uint8_t pixel_pin = BOARD_LED_PIN;
+
+constexpr uint8_t sda_pin = BOARD_SDA_PIN;
+constexpr uint8_t scl_pin = BOARD_SCL_PIN;
+
 // constexpr int BOARD_LED_PIN = 38;
 
 static WebServer server(80);
 static bool services_started = false;
 static bool led_state = false;
+static bool climate_sensor_available = false;
 
 static Adafruit_NeoPixel pixel(
     1, pixel_pin, NEO_GRB + NEO_KHZ800
@@ -214,11 +220,27 @@ static void setup_server() {
     Serial.println("Web server started");
 }
 
+
+static void setup_climate_sensor() {
+    static ClimateSensorConfig climate_config {
+        "aht20",
+        sda_pin,
+        scl_pin
+    };
+    climate_sensor_available = setup_climate_sensor(climate_config);
+}
+
+void setup_sensors() {
+    setup_climate_sensor();
+}
+
 void setup() {
     Serial.begin(115200);
     setup_heartbeat();
     setup_wifi();
     setup_server();
+    setup_sensors();
+
     pixel.begin();
     pixel.setBrightness(20);
     pixel.clear();
