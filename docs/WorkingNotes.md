@@ -1263,19 +1263,19 @@ $ python3 -m http.server 8000 --directory data
 - [x] Remove remaining obsolete CSS
 
 #### B. Regression testing
-- [] Rebuild firmware and LittleFS images
-- [] Rerun existing integration tests on Wokwi
-- [] Rerun existing integration tests on Swift
-- [] Fix any regressions
+- [x] Rebuild firmware and LittleFS images
+- [-] Rerun existing integration tests on Wokwi
+- [x] Rerun existing integration tests on Swift
+- [x] Fix any regressions
 
 #### C. Extend current integration tests
-- [] Test HTML, CSS, reset.css and JS resources
-- [] Test resource content types
-- [] Test missing resources (404)
-- [] Check current /api/status JSON contract
-- [] Verify weather availability and nullable fields
-- [] Review LED command validation tests
-- [] Test repeated status requests and basic responsiveness
+- [x] Test HTML, CSS, reset.css and JS resources
+- [x] Test resource content types
+- [x] Test missing resources (404)
+- [x] Check current /api/status JSON contract
+- [x] Verify weather availability and nullable fields
+- [x] Review LED command validation tests
+- [x] Test repeated status requests and basic responsiveness
 
 #### D. Optional AHT20 climate monitoring
 - [] Reuse existing AHT20 sensor code
@@ -1310,7 +1310,14 @@ $ python3 -m http.server 8000 --directory data
 | Hardware     | Sensor rediscovery and recovery                   |
 | Deployment   | Firmware and LittleFS update workflow             |
 | NoisyDisplay | Integrate reusable networking and status services |
-
+| WiFi         | Boot with the access point unavailable.           |
+| WiFi         | Access point becomes available after boot.        |
+| WiFi         | Connection lost during normal operation.          |
+| WiFi         | Automatic reconnection.                           |
+| WiFi         | Repeated connection losses.                       |
+| WiFi         | Web server and mDNS availability after reconnection.|           
+| WiFi         | Continued sensor measurements while disconnected. |      
+| Weather      | Display windspeed (beaufort) and direction (icon?)|      
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
