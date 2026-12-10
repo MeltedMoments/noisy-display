@@ -8,7 +8,12 @@ def pytest_addoption(parser):
         default="http://localhost:8180",
         help="Base URL of the ESP32 web server"
     )
-
+    parser.addoption(
+        "--climate",
+        choices=["present", "absent"],
+        default="absent",
+        help="Expected climate sensor availability"
+    )
 
 @pytest.fixture(scope="session")
 def base_url(request):
@@ -19,6 +24,11 @@ def base_url(request):
 def client():
     with requests.Session() as session:
         yield session
+
+
+@pytest.fixture(scope="session")
+def climate_expected(request):
+    return request.config.getoption("--climate") == "present"
 
 
 @pytest.fixture

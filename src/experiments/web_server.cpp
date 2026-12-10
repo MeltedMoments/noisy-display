@@ -135,10 +135,10 @@ static void parse_weather(JsonDocument& doc) {
 
 static void parse_climate(JsonDocument& doc) {
     CurrentClimate result = {};
-    if (get_current_climate(result)) {
-
-        JsonObject climate = doc["climate"].to<JsonObject>();
-        climate["available"] = result.available;
+    bool available = get_current_climate(result);
+    JsonObject climate = doc["climate"].to<JsonObject>();
+    climate["available"] = result.available;
+    if (available) {
         climate["sensor"] = result.sensor;
         climate["temperature"] = result.temperature;
         climate["humidity"] = result.humidity;

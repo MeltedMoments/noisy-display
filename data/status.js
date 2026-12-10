@@ -1,6 +1,7 @@
 // status.js
 // @ts-nocheck
 
+// Allows localhost testing of the javascript/css
 const DEV_MODE = window.location.port === '8000';
 const STATUS_URL = DEV_MODE 
     ? '/status.json'
@@ -61,7 +62,7 @@ function formatTimestamp(timestamp) {
     if (timestamp == null || timestamp == 0) {
         return "<retrieval time unavailable>";
     }
-    // return new Date(timestamp * 1000).toLocaleTimeString();
+
     // use browser's default locale, but force 24-hour formatting
     return new Date(timestamp * 1000).toLocaleTimeString(
         undefined,
