@@ -61,7 +61,18 @@ function formatTimestamp(timestamp) {
     if (timestamp == null || timestamp == 0) {
         return "<retrieval time unavailable>";
     }
-    return new Date(timestamp * 1000).toLocaleTimeString();
+    // return new Date(timestamp * 1000).toLocaleTimeString();
+    // use browser's default locale, but force 24-hour formatting
+    return new Date(timestamp * 1000).toLocaleTimeString(
+        undefined,
+        {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hourCycle: "h23"
+        }
+    );
+
 }        
 
 /**

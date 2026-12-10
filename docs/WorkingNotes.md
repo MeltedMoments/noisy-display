@@ -1342,12 +1342,12 @@ $ python3 -m http.server 8000 --directory data
 ### notes
 - making progress. climate bug fixed, frontend works 
 - some tidying up climate.cpp
-    - [] Fix the sensor string comparison.
-    - [] Make the first retrieval immediate.
-    - [] Separate retrieval attempts from successful readings.
-    - [] Preserve the previous reading on failure.
-    - [] Separate update_climate() from get_current_climate().
-    - [] Clarify the meaning of available in the JSON response.
+    - [x] Fix the sensor string comparison.
+    - [x] Make the first retrieval immediate.
+    - [x] Separate retrieval attempts from successful readings.
+    - [x] Preserve the previous reading on failure.
+    - [x] Separate update_climate() from get_current_climate().
+    - [x] Clarify the meaning of available in the JSON response.
     - [] Add climate integration tests.
 
 
