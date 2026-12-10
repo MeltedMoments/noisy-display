@@ -1283,10 +1283,10 @@ $ python3 -m http.server 8000 --directory data
 - [x] Extend /api/status
 - [x] Add optional climate dashboard card
 - [x] Test with and without AHT20
-- [] Add climate integration tests
+- [x] Add climate integration tests
 
 #### E. Consolidate
-- [] Run full integration test suite again
+- [x] Run full integration test suite again
 - [] Update brief technical documentation
 - [] Commit working version
 
