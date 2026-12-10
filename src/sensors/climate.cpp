@@ -6,24 +6,18 @@
 #include "climate.h"
 #include "time_service.h"
 
-
 constexpr const char* AHT20 = "aht20";
 constexpr unsigned long CLIMATE_INTERVAL_MS = 15 * 1000;
 
-// // Comfort calculation
-// constexpr float IDEAL_TEMPERATURE   = 23.0;
-// constexpr float IDEAL_HUMIDITY      = 45.0;
-// constexpr float TEMPERATURE_PENALTY = 4.0;
-// constexpr float HUMIDITY_PENALTY    = 0.9;
-
 static Adafruit_AHTX0 aht;
-static uint32_t  last_climate_time = 0;
+
 static CurrentClimate current_climate = {};
-static ClimateSensorConfig climate_config = {};
-// static double current_temperature;
-// static double current_humidity;
+static ClimateSensorConfig sensor_config = {};
+
 static bool climate_ready = false;
+static bool retrieval_attempted = false;
 static bool have_climate_reading = false;
+static uint32_t  last_climate_attempt_ms = 0;
 
 static bool setup_aht(const ClimateSensorConfig& config) {
     // Set up the AHT20
@@ -35,7 +29,7 @@ static bool setup_aht(const ClimateSensorConfig& config) {
         return false;
     }
 
-    climate_config = config;        // keep a copy??
+    sensor_config = config;        // keep a copy??
     Serial.println("AHT20 ready");
     return true;
 }
@@ -44,18 +38,19 @@ bool is_climate_ready() {
     return climate_ready;
 }
 
-bool setup_climate_sensor(const ClimateSensorConfig& climate_config) {
-    if (climate_config.sensor == AHT20) {
-        return setup_aht(climate_config);
+bool setup_climate_sensor(const ClimateSensorConfig& sensor_config) {
+    if (strcmp(sensor_config.sensor, AHT20) == 0) {
+        return setup_aht(sensor_config);
     }
 
-    Serial.printf("Unknown climate sensor %s\r\n", climate_config.sensor);
+    Serial.printf("Unknown climate sensor %s\r\n", sensor_config.sensor);
     return false;
 }
 
 static bool retrieve_climate_reading(CurrentClimate& result) {
     unsigned long now = millis();
-    if (now - last_climate_time < CLIMATE_INTERVAL_MS) {
+    if (have_climate_reading &&
+        now - last_climate_attempt_ms < CLIMATE_INTERVAL_MS) {
         result = current_climate;
         return false;
     }
@@ -63,41 +58,67 @@ static bool retrieve_climate_reading(CurrentClimate& result) {
     sensors_event_t humidity;
     sensors_event_t temperature;
     result.available = aht.getEvent(&humidity, &temperature);
-    // result.available = true;
-    result.sensor = climate_config.sensor;
+    result.sensor = sensor_config.sensor;
     result.temperature = temperature.temperature;
     result.humidity = humidity.relative_humidity;
-    // Serial.printf("Temp %f\r\n", result.temperature);
     result.last_retrieved = 
         is_time_valid() ? time(nullptr) : 0;
-    last_climate_time = now;
+    last_climate_attempt_ms = now;
 
     current_climate = result;
     return true;
 }
 
+void update_climate() {
+    if (! climate_ready) {
+        return;
+    }
+
+    const uint32_t now = millis();
+    if (retrieval_attempted &&
+        now - last_climate_attempt_ms < CLIMATE_INTERVAL_MS) {
+        return;
+    }
+
+    retrieval_attempted = true;
+    last_climate_attempt_ms = now;
+
+    sensors_event_t humidity {};
+    sensors_event_t temperature {};
+
+    if (! aht.getEvent(&humidity, &temperature)) {
+        Serial.println("Climate retrieval failed");
+        return;
+    }
+
+    CurrentClimate reading {};
+
+    reading.sensor = sensor_config.sensor;
+    reading.available = true;
+    reading.temperature = temperature.temperature;
+    reading.humidity = humidity.relative_humidity;
+    reading.last_retrieved = 
+        is_time_valid() ? time(nullptr) : 0;
+
+    current_climate = reading;
+    have_climate_reading = true;
+}
 
 bool get_current_climate(CurrentClimate& result) {
-    if (! climate_ready) {
-        result.available = false;
+    if (! have_climate_reading) {
+        result = {};
         return false;
     }
 
-    retrieve_climate_reading(result);
+    result = current_climate;
     return true;
 }
+// bool get_current_climate(CurrentClimate& result) {
+//     if (! climate_ready) {
+//         result.available = false;
+//         return false;
+//     }
 
-
-    // unsigned long now = millis();
-    // if (now - last_climate_time < CLIMATE_INTERVAL_MS) {
-    //     return;
-    // }
-
-    // sensors_event_t humidity;
-    // sensors_event_t temperature;
-    // aht.getEvent(&humidity, &temperature);
-    // result.sensor = climate_config.sensor;
-    // result.temperature = temperature.temperature;
-    // result.humidity = humidity.relative_humidity;
-    // have_climate_reading = true;
-    // last_climate_time = now;
+//     retrieve_climate_reading(result);
+//     return true;
+// }

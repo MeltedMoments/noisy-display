@@ -135,14 +135,15 @@ static void parse_weather(JsonDocument& doc) {
 
 static void parse_climate(JsonDocument& doc) {
     CurrentClimate result = {};
-    get_current_climate(result);
+    if (get_current_climate(result)) {
 
-    JsonObject climate = doc["climate"].to<JsonObject>();
-    climate["available"] = result.available;
-    climate["sensor"] = result.sensor;
-    climate["temperature"] = result.temperature;
-    climate["humidity"] = result.humidity;
-    climate["last_retrieved"] = result.last_retrieved;
+        JsonObject climate = doc["climate"].to<JsonObject>();
+        climate["available"] = result.available;
+        climate["sensor"] = result.sensor;
+        climate["temperature"] = result.temperature;
+        climate["humidity"] = result.humidity;
+        climate["last_retrieved"] = result.last_retrieved;
+    }
 }
 
 static void handle_status() {
@@ -170,27 +171,9 @@ static void handle_status() {
 
     // Weather
     parse_weather(doc);
-    // CurrentWeather result = {};
-    // if (get_current_weather(result)) {
-    //     JsonObject weather = doc["weather"].to<JsonObject>();
-    //     weather["timezone"] = result.timezone;
-    //     weather["temperature"] = result.temperature;
-    //     weather["feels_like"] = result.feels_like;
-    //     weather["condition"] = result.condition;
-    //     weather["description"] = result.description;
-    //     weather["icon"] = result.icon;
-    //     if (result.last_retrieved != 0) {
-    //         weather["last_retrieved"] = result.last_retrieved;
-    //     } else {
-    //         weather["last_retrieved"] = nullptr;
-    //     }
-    // }
 
     // Climate
     parse_climate(doc);
-    // CurrentClimate climate = {};
-    // get_current_climate(climate);
-    // JsonObject weather = doc["weather"].to<JsonObject>();
 
     doc.shrinkToFit();
     send_json(doc);
@@ -256,7 +239,6 @@ static void setup_server() {
     server.begin();
     Serial.println("Web server started");
 }
-
 
 static void setup_climate() {
     static ClimateSensorConfig climate_config {
@@ -327,5 +309,6 @@ static void handle_network_services() {
 
 void loop() {
     heartbeat();
+    update_climate();
     handle_network_services();
 }

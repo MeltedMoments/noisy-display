@@ -1278,11 +1278,11 @@ $ python3 -m http.server 8000 --directory data
 #### D. Optional AHT20 climate monitoring
 - [x] Reuse existing AHT20 sensor code
 - [x] Detect sensor during initialisation
-- [] Define climate data structure and availability semantics
-- [] Implement periodic climate retrieval
-- [] Extend /api/status
-- [] Add optional climate dashboard card
-- [] Test with and without AHT20
+- [x] Define climate data structure and availability semantics
+- [x] Implement periodic climate retrieval
+- [x] Extend /api/status
+- [x] Add optional climate dashboard card
+- [x] Test with and without AHT20
 - [] Add climate integration tests
 
 #### E. Consolidate
@@ -1339,6 +1339,16 @@ $ python3 -m http.server 8000 --directory data
 - fix climate update bug
 - implement frontend
 
+### notes
+- making progress. climate bug fixed, frontend works 
+- some tidying up climate.cpp
+    - [] Fix the sensor string comparison.
+    - [] Make the first retrieval immediate.
+    - [] Separate retrieval attempts from successful readings.
+    - [] Preserve the previous reading on failure.
+    - [] Separate update_climate() from get_current_climate().
+    - [] Clarify the meaning of available in the JSON response.
+    - [] Add climate integration tests.
 
 
 # ===> I AM HERE MARKER HERE AM I <===

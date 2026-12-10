@@ -4,21 +4,20 @@
 #include <string>
 
 struct ClimateSensorConfig {
-    std::string sensor;
+    const char* sensor;
     int sda_pin;
     int scl_pin;
 };
 
 struct CurrentClimate {
     bool available;
-    std::string sensor;
+    const char* sensor;
     double temperature;
     double humidity;
-    double comfort;
-    std::string comfort_text;
     time_t last_retrieved;
 };
 
 bool setup_climate_sensor(const ClimateSensorConfig& climate_config);
+void update_climate();
 bool get_current_climate(CurrentClimate& result);
 bool is_climate_ready();
