@@ -4,6 +4,7 @@
 #include <Adafruit_AHTX0.h>        
 #include <Wire.h>
 #include "climate.h"
+#include "time_service.h"
 
 
 constexpr const char* AHT20 = "aht20";
@@ -24,7 +25,7 @@ static ClimateSensorConfig climate_config = {};
 static bool climate_ready = false;
 static bool have_climate_reading = false;
 
-bool setup_aht(const ClimateSensorConfig& config) {
+static bool setup_aht(const ClimateSensorConfig& config) {
     // Set up the AHT20
     Wire.begin(config.sda_pin, config.scl_pin);
     Wire.setTimeOut(100);
@@ -66,7 +67,9 @@ static bool retrieve_climate_reading(CurrentClimate& result) {
     result.sensor = climate_config.sensor;
     result.temperature = temperature.temperature;
     result.humidity = humidity.relative_humidity;
-    Serial.printf("Temp %f\r\n", result.temperature);
+    // Serial.printf("Temp %f\r\n", result.temperature);
+    result.last_retrieved = 
+        is_time_valid() ? time(nullptr) : 0;
     last_climate_time = now;
 
     current_climate = result;

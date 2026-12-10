@@ -1,6 +1,6 @@
 {
   "board": {
-    "name": "Swift",
+    "name": "UI Tester",
     "uptime_ms": 8583994,
     "led_on": false
   },
@@ -22,5 +22,12 @@
     "description": "mist",
     "icon": "50d",
     "last_retrieved": 1796737641
+  },
+  "climate": {
+    "available": true,
+    "sensor": "aht20",
+    "temperature": 19.53621,
+    "humidity": 54.74806,
+    "last_retrieved": 1796897903
   }
 }

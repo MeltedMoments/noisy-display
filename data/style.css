@@ -1,6 +1,6 @@
 /* Design tokens */
 :root {
-    --color-background: #f4f6f8;
+    --color-background: #e7ebf0;
     --color-surface: #ffffff;
     --color-text: #3b4a60;
     --color-muted: #64748b;
@@ -9,6 +9,7 @@
     --color-success: #16803c;
     --color-error: #B91C1C;
 
+    --space-xs: 0.25rem;
     --space-sm: 0.5rem;
     --space-md: 1rem;
     --space-lg: 1.5rem;
@@ -28,7 +29,11 @@
     --radius: 0.5rem;
 }
 
-/* Base styles */
+/** 
+ * -----------------------------
+ * Base styles 
+ * -----------------------------
+ */
 body {
     margin: 0;
     font-family: Verdana, Geneva, Tahoma, sans-serif;
@@ -50,7 +55,15 @@ header {
     margin-bottom: 1.5rem;
 }
 
-/* Composition */
+[hidden] {
+    display: none !important;
+}
+
+/** 
+ * -----------------------------
+ * Compositions 
+ * -----------------------------
+ */
 .page {
     max-width: 1000px;
     padding: var(--space-lg);
@@ -96,7 +109,17 @@ header {
     gap: var(--cluster-space, var(--space-md))
 }
 
-/* Blocks */
+.columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+}
+
+/** 
+ * -----------------------------
+ * Blocks 
+ * -----------------------------
+ */
 .weather {
     display: flex;
     align-items: center;
@@ -183,13 +206,22 @@ header {
 .button .material-symbols-outlined {
     font-size: 1.25rem;
 }
-/* Utilities */
+
+/** 
+ * -----------------------------
+ * Utilities 
+ * -----------------------------
+ */
 .text-muted {
     color: var(--color-muted);
 }
 
 .text-xxl {
     font-size: var(--fs-xxl);
+}
+
+.text-xl {
+    font-size: var(--fs-xl);
 }
 
 .font-semibold {
@@ -200,7 +232,15 @@ header {
     grid-column: 1 / -1;
 }
 
-/* Exceptions */
+.cluster-tight {
+    --cluster-space: var(--space-xs);
+}
+
+/** 
+ * -----------------------------
+ * Exceptions 
+ * -----------------------------
+ */
 .connection-status[data-state="connected"] {
     color: var(--color-success);
 }
@@ -211,4 +251,9 @@ header {
 
 .connection-status[data-state="unknown"] {
     color: var(--color-muted);
+}
+
+/* Weather-card spans the whole width if climate is hidden */
+.dashboard:has(#climate-card[hidden]) #weather-card {
+    grid-column: 1 / -1;
 }

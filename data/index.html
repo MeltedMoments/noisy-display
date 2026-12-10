@@ -41,8 +41,7 @@
 
     <main class="dashboard">    
         <!-- Weather -->
-        <!-- <section class="card stack"> -->
-        <section class="card stack full-width">
+        <section class="card stack" id="weather-card">
             <h2 class="card-title">
                 Weather &middot;
                 <span id="city">--</span>
@@ -52,7 +51,7 @@
                 <img id="weather_icon" src="" alt=""/>
 
                 <div class="weather-details">
-                    <div class="text-xxl font-semibold" id="temperature">
+                    <div class="text-xxl " id="temperature">
                         --
                     </div>
                     <div class="weather-feels-like">
@@ -69,18 +68,32 @@
         </section>
 
         <!-- Local climate -->
-        <section class="card stack">
+        <section class="card stack" id="climate-card" hidden>
             <h2 class="card-title">Local climate</h2>
-            <div class="spread">
-                <span class="text-muted">Temperature</span>
-                <span id="local_temperature">--</span>
+            <div class="columns">
+                <div>
+                    <div class="cluster cluster-tight text-muted">
+                        <span class="material-symbols-outlined">thermostat</span>
+                        <span>Temperature</span>
+                    </div>
+
+                    <div class="text-xl text-muted"
+                        id="climate_temperature">--</div>
+                </div>
+
+                <div>
+                    <div class="cluster cluster-tight text-muted">
+                        <span class="material-symbols-outlined">water_drop</span>
+                        <span>Humidity</span>
+                    </div>
+
+                    <div class="text-xl text-muted"
+                        id="climate_humidity">--</div>
+                </div>
             </div>
-            <div class="spread">
-                <span class="text-muted">Humidity</span>
-                <span id="local_humidity">--</span>
-            </div>
+
             <div class="text-muted">Last retrieved at 
-                <span id="last_retrieved">--</span>
+                <span id="climate_last_retrieved">--</span>
             </div>
         </section>
 

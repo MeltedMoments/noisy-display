@@ -44,12 +44,13 @@ function convertMilliseconds(milliseconds) {
  * @param {number} milliseconds - The number of milliseconds
  */
 function msToTime(milliseconds) {
-    var duration, days, hours, minutes;
+    var duration, days, hours, minutes, seconds;
     duration = convertMilliseconds(milliseconds);
     days = duration.d;
     hours = duration.h;
     minutes = duration.m;
-    return days + "d " + hours + "h " + minutes + "m";
+    seconds = duration.s;
+    return days + "d " + hours + "h " + minutes + "m " + seconds + "s";
 }
 
 /**
@@ -170,15 +171,32 @@ function updateWeather(weather) {
     document.getElementById("city").textContent = 
         parseCity(weather.timezone);
     document.getElementById("temperature").textContent = 
-        Number(weather.temperature).toFixed(1) + "\xB0C";
+        Number(weather.temperature).toFixed(1) + "\xB0";
     document.getElementById("feels_like").textContent = 
-        Number(weather.feels_like).toFixed(1) + "\xB0C";
+        Number(weather.feels_like).toFixed(1) + "\xB0";
     document.getElementById("description").textContent = 
         weather.condition;
     document.getElementById("weather_icon").src = 
         formatIconUrl(weather.icon);
     document.getElementById("last_retrieved").textContent = 
         formatTimestamp(weather.last_retrieved);
+}
+
+/**
+ * @param {string} climate - The climate data
+ */
+function updateClimate(climate) {
+    if (climate == null) {
+        return;
+    }
+
+    document.getElementById("climate-card").hidden = ! climate.available;
+    document.getElementById("climate_temperature").textContent = 
+        Number(climate.temperature).toFixed(1) + "\xB0";
+    document.getElementById("climate_humidity").textContent = 
+        Number(climate.humidity).toFixed(1) + "%";
+    document.getElementById("climate_last_retrieved").textContent = 
+        formatTimestamp(climate.last_retrieved);
 }
 
 async function updateStatus() {
@@ -190,6 +208,7 @@ async function updateStatus() {
         updateNetwork(data.wifi);
         updateBoard(data);
         updateWeather(data.weather);
+        updateClimate(data.climate);
     } catch (error) {
         setConnectionStatus('unknown');
         console.error("Status retrieval failed", error);
