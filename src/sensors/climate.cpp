@@ -55,6 +55,7 @@ bool setup_climate_sensor(const ClimateSensorConfig& climate_config) {
 static bool retrieve_climate_reading(CurrentClimate& result) {
     unsigned long now = millis();
     if (now - last_climate_time < CLIMATE_INTERVAL_MS) {
+        result = current_climate;
         return false;
     }
 
@@ -67,6 +68,8 @@ static bool retrieve_climate_reading(CurrentClimate& result) {
     result.humidity = humidity.relative_humidity;
     Serial.printf("Temp %f\r\n", result.temperature);
     last_climate_time = now;
+
+    current_climate = result;
     return true;
 }
 

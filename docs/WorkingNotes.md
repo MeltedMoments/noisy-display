@@ -1251,8 +1251,6 @@ $ python3 -m http.server 8000 --directory data
 - move current experiment to its own sources? BoardStatus?
 - split off css reset to sep file?
 
-### note
-- Split off BoardStatus
 
 ### workflow
 #### A. Finish dashboard styling
@@ -1335,6 +1333,12 @@ $ python3 -m http.server 8000 --directory data
 - fix the climate aht20 problems, stop overwriting latest results 
 - implement frontend for climate
 - continue with workflow
+
+## 20261210
+- gotta get my flu shot first but after that...
+- fix climate update bug
+- implement frontend
+
 
 
 # ===> I AM HERE MARKER HERE AM I <===

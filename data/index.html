@@ -40,12 +40,14 @@
     </header>
 
     <main class="dashboard">    
+        <!-- Weather -->
+        <!-- <section class="card stack"> -->
         <section class="card stack full-width">
             <h2 class="card-title">
                 Weather &middot;
                 <span id="city">--</span>
             </h2>
-            
+
             <div class="weather">
                 <img id="weather_icon" src="" alt=""/>
 
@@ -65,6 +67,24 @@
                 <span id="last_retrieved">--</span>
             </div>
         </section>
+
+        <!-- Local climate -->
+        <section class="card stack">
+            <h2 class="card-title">Local climate</h2>
+            <div class="spread">
+                <span class="text-muted">Temperature</span>
+                <span id="local_temperature">--</span>
+            </div>
+            <div class="spread">
+                <span class="text-muted">Humidity</span>
+                <span id="local_humidity">--</span>
+            </div>
+            <div class="text-muted">Last retrieved at 
+                <span id="last_retrieved">--</span>
+            </div>
+        </section>
+
+        <!-- Network -->
         <section class="card stack">
             <h2 class="card-title">Network</h2>
             <div class="spread">
@@ -80,6 +100,8 @@
                 <span id="signal_strength">--</span>
             </div>
         </section>
+
+        <!-- Board details -->
         <section class="card stack">
             <h2 class="card-title">Board</h2>
             <div class="spread">
