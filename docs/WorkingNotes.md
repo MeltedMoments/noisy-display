@@ -1287,7 +1287,7 @@ $ python3 -m http.server 8000 --directory data
 
 #### E. Consolidate
 - [x] Run full integration test suite again
-- [] Update brief technical documentation
+- [x] Update brief technical documentation
 - [] Commit working version
 
 ## Backlog
@@ -1348,8 +1348,22 @@ $ python3 -m http.server 8000 --directory data
     - [x] Preserve the previous reading on failure.
     - [x] Separate update_climate() from get_current_climate().
     - [x] Clarify the meaning of available in the JSON response.
-    - [] Add climate integration tests.
+    - [x] Add climate integration tests.
 
+
+### eod
+- too tired to continue
+- climate panel looks good and is only shown when climate data is available (quite cool)
+- sorted out the climate bug, made it more like weather. separate update from retrieval
+- have chat-generated test_climate.py and docs (boardstatus.md)
+- have tagged this version as both noisy-0.1.0 and boardstatus-0.1.1
+- next time start a new branch and set up board status
+
+
+### next time
+- START A NEW BRANCH
+- copy web_server.cpp to boardstatus.cpp
+- extract web-server stuff (just generic web server stuff, not api specific?)
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
