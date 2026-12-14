@@ -9,7 +9,7 @@
 #include "wifi_connection.h"
 #include "mdns_connection.h"
 #include "time_service.h"
-#include "openweather.h"
+#include "clients/openweather.h"
 #include "climate.h"
 
 constexpr uint32_t OPENWEATHER_REQUEST_INTERVAL_MS = 10UL * 60 * 1000;
