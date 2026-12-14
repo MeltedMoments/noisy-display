@@ -1359,11 +1359,16 @@ $ python3 -m http.server 8000 --directory data
 - have tagged this version as both noisy-0.1.0 and boardstatus-0.1.1
 - next time start a new branch and set up board status
 
-
 ### next time
 - START A NEW BRANCH
 - copy web_server.cpp to boardstatus.cpp
 - extract web-server stuff (just generic web server stuff, not api specific?)
+
+## 20261214
+- Okay, so I did have a cold, and hung around bed for 3 days. Luckily it was a good stopping point and totally diff situation to the last cold/flu. 
+- Realised that openweather was being called too often 
+- Although branch already started, no commits yet, so switch back to main
+
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

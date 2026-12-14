@@ -15,7 +15,7 @@
 #include "openweather.h"
 #include "climate.h"
 
-constexpr unsigned long OPENWEATHER_REQUEST_INTERVAL_MS = 3 * 60 * 1000;
+constexpr uint32_t OPENWEATHER_REQUEST_INTERVAL_MS = 10 * 60 * 1000;
 constexpr float AMSTERDAM_LATITUDE = 52.37;
 constexpr float AMSTERDAM_LONGITUDE = 4.9;
 // See https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv#L318

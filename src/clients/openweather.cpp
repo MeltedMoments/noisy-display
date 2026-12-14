@@ -8,17 +8,13 @@
 #include "openweather.h"
 #include "time_service.h"
 
-constexpr unsigned long OPENWEATHER_REQUEST_INTERVAL_MS = 10 * 1000;
-constexpr const char* BASE_URL = "http://api.openweathermap.org/data/4.0/onecall/current";
+constexpr const char* WEATHER_BASE_URL = "http://api.openweathermap.org/data/4.0/onecall/current";
 constexpr const char* WEATHER_ICON_URL = "https://openweathermap.org/payload/api/media/file";
 constexpr const char* UNITS = "metric";
-constexpr float AMSTERDAM_LATITUDE = 52.37;
-constexpr float AMSTERDAM_LONGITUDE = 4.9;
 
 constexpr uint32_t MUTEX_TIMEOUT_MS = 100;
 
 static bool weather_available = false;
-// static uint32_t last_request_time = 0;
 static WeatherTaskConfig task_config = {};
 static CurrentWeather current_weather = {};
 static SemaphoreHandle_t weather_mutex = nullptr;
@@ -65,7 +61,7 @@ std::string build_weather_url(double latitude, double longitude, const char* api
         url,
         sizeof(url),
         "%s?lat=%f&lon=%f&units=%s&appid=%s",
-        BASE_URL,
+        WEATHER_BASE_URL,
         latitude,
         longitude,
         UNITS,
@@ -174,7 +170,7 @@ static void weather_task (void *pvParameters) {
         }
 
         // Don't show full url as it contains the api-key
-        Serial.printf("Request URL: %s\r\n", BASE_URL);
+        Serial.printf("Request URL: %s\r\n", WEATHER_BASE_URL);
         String weather_json = retrieve_weather(config.url.c_str());
 
         CurrentWeather retrieved = {};
@@ -183,7 +179,6 @@ static void weather_task (void *pvParameters) {
                 is_time_valid() ? time(nullptr) : 0;
             set_current_weather(retrieved);
             show_stackspace();
-            // Serial.printf("timestamp: %ld\r\n", retrieved.last_retrieved);
         }
         
         vTaskDelay(pdMS_TO_TICKS(config.interval_ms));

@@ -110,7 +110,14 @@ The dashboard supports automatic and manual refresh, remote LED control and resp
 
 The climate card is displayed only when climate measurements are available. When the climate card is hidden, the weather card spans the full dashboard width.
 
-The frontend can be developed independently of the ESP32 using a local HTTP server and a captured status JSON response.
+The frontend can be developed independently of the ESP32 using a local HTTP server and a captured status JSON response. (Note, if port changes, then change status.js too (or change test to 'localhost' not the port)).
+
+```
+### html, js and css files in <project>/data
+$ cd ~/<project>
+$ python3 -m http.server 8000 --directory data
+### then browse to localhost:8000
+```
 
 ## 6. Integration testing
 
