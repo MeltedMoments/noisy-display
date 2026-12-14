@@ -3,10 +3,6 @@
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
 #include <ArduinoJson.h>
-#include <WiFi.h>
-#include <WebServer.h>
-#include <ESPmDNS.h>
-#include <LittleFS.h>
 #include "secrets.h"
 #include "heartbeat.h"
 #include "web_server.h"
@@ -63,8 +59,6 @@ static void handle_uptime() {
 static void parse_memory(JsonDocument& doc) {
     JsonObject memory = doc["memory"].to<JsonObject>();
 
-    // uint64_t bytes = ESP.getFlashChipSize();
-    // uint32_t ESP.getFreeHeap();
     memory["flash_bytes"] = ESP.getFlashChipSize();
     memory["heap_free_bytes"] = ESP.getFreeHeap();
     memory["heap_min_free_bytes"] = ESP.getMinFreeHeap();
@@ -127,9 +121,6 @@ static void handle_status() {
 
     // Memory
     parse_memory(doc);
-    // uint64_t bytes = ESP.getFlashChipSize();
-    // JsonObject memory = doc["memory"].to<JsonObject>();
-    // memory["flash_bytes"] = bytes;
 
     // Weather
     parse_weather(doc);

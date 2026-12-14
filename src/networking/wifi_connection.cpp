@@ -1,31 +1,32 @@
-// wifi_connection.h
+// wifi_connection.cpp
 
 #include <Arduino.h>
 #include <WiFi.h>
-#include <WebServer.h>
-#include <ESPmDNS.h>
+#include <WiFiClientSecure.h>
+// #include <WebServer.h>
+// #include <ESPmDNS.h>
 #include "wifi_config.h"
 #include "wifi_connection.h"
 
-void begin_wifi() {
+static void begin_wifi() {
     Serial.println("Waiting for WiFi connection");
     Serial.printf("Connecting to ");
     Serial.println(WIFI_SSID);
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD, 6);
 }
 
-void wifi_station_connected(WiFiEvent_t event, WiFiEventInfo_t info){
+static void wifi_station_connected(WiFiEvent_t event, WiFiEventInfo_t info){
     Serial.println("Connected to AccessPoint!");
 }
 
-void wifi_got_ip(WiFiEvent_t event, WiFiEventInfo_t info){
+static void wifi_got_ip(WiFiEvent_t event, WiFiEventInfo_t info){
     Serial.printf("WiFi connected. IP: ");
     Serial.println(WiFi.localIP());
 
     network_ready = true;
 }
 
-void wifi_disconnected(WiFiEvent_t event, WiFiEventInfo_t info){
+static void wifi_disconnected(WiFiEvent_t event, WiFiEventInfo_t info){
     Serial.println("Disconnected from AccessPoint");
     Serial.printf("WiFi connection lost. Reason: ");
     Serial.println(info.wifi_sta_disconnected.reason);

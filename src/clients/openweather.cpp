@@ -3,12 +3,14 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <WiFi.h>
-#include "HTTPClient.h"
+#include <WiFiClientSecure.h>
+#include <HTTPClient.h>
 #include "wifi_connection.h"
 #include "openweather.h"
 #include "time_service.h"
+#include "caCert.h"
 
-constexpr const char* WEATHER_BASE_URL = "http://api.openweathermap.org/data/4.0/onecall/current";
+constexpr const char* WEATHER_BASE_URL = "https://api.openweathermap.org/data/4.0/onecall/current";
 constexpr const char* WEATHER_ICON_URL = "https://openweathermap.org/payload/api/media/file";
 constexpr const char* UNITS = "metric";
 
@@ -93,19 +95,27 @@ std::string build_weather_icon_url(const char* icon) {
 
 static String retrieve_weather(const char* url) {
     String body = "";
+
+    WiFiClientSecure client;
+    client.setCACert(OPENWEATHER_ROOT_CA);
+// client.setInsecure();
+
     HTTPClient http;
 
     http.setConnectTimeout(3000);
     http.setTimeout(5000);    
 
     // parse the URL
-    bool success = http.begin(url);
+    bool success = http.begin(client, url);
     if (! success) {
-        Serial.printf("HTTP parsing error url: %s\r\n", url);
+        Serial.printf("HTTPS parsing error url: %s\r\n", url);
         return body;
     }
 
     // perform the (blocking) request
+    time_t now = time(nullptr);
+    Serial.printf("Current time: %s", ctime(&now));    
+
     int status = http.GET();
     Serial.printf("HTTP status: %d\r\n", status);
 
@@ -164,11 +174,15 @@ static void weather_task (void *pvParameters) {
         *static_cast<const WeatherTaskConfig*>(pvParameters);
         
     for (;;) {
-        if (! is_network_ready()) {
+        if ( !is_network_ready() || !is_time_valid()) {
             vTaskDelay(pdMS_TO_TICKS(500));
             continue;
         }
 
+        // if (! is_time_valid()) {
+        //     vTaskDelay(pdMS_TO_TICKS(500));
+        //     continue;
+        // }
         // Don't show full url as it contains the api-key
         Serial.printf("Request URL: %s\r\n", WEATHER_BASE_URL);
         String weather_json = retrieve_weather(config.url.c_str());
@@ -197,7 +211,7 @@ void setup_weather(const WeatherTaskConfig& weather_config) {
     BaseType_t result = xTaskCreate(
         weather_task, 
         "Weather", 
-        4096, 
+        6144, 
         &task_config, 
         1, 
         nullptr
