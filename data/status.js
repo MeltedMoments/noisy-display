@@ -165,8 +165,18 @@ function updateNetwork(wifi) {
  * @param {string} data - The data
  */
 function updateBoard(data) {
-    document.getElementById("memory").textContent = 
+    document.getElementById("flash_bytes").textContent = 
         readableBytes(data.memory.flash_bytes);
+    document.getElementById("heap_free_bytes").textContent = 
+        readableBytes(data.memory.heap_free_bytes);
+    document.getElementById("heap_min_free_bytes").textContent = 
+        readableBytes(data.memory.heap_min_free_bytes);
+    document.getElementById("heap_largest_free_block_bytes").textContent = 
+        readableBytes(data.memory.heap_largest_free_block_bytes);
+    document.getElementById("psram_total_bytes").textContent = 
+        readableBytes(data.memory.psram_total_bytes);
+    document.getElementById("psram_free_bytes").textContent = 
+        readableBytes(data.memory.psram_free_bytes);
     document.getElementById("led").checked = 
         data.board.led_on;
 }

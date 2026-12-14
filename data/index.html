@@ -119,8 +119,29 @@
             <h2 class="card-title">Board</h2>
             <div class="spread">
                 <span class="text-muted">Flash memory</span>
-                <span id="memory">--</span>
+                <span id="flash_bytes">--</span>
             </div>
+            <div class="spread">
+                <span class="text-muted">Free heap</span>
+                <span id="heap_free_bytes">--</span>
+            </div>
+            <div class="spread">
+                <span class="text-muted">Minimum free heap</span>
+                <span id="heap_min_free_bytes">--</span>
+            </div>
+            <div class="spread">
+                <span class="text-muted">Largest free block</span>
+                <span id="heap_largest_free_block_bytes">--</span>
+            </div>
+            <div class="spread">
+                <span class="text-muted">Total PSRAM</span>
+                <span id="psram_total_bytes">--</span>
+            </div>
+            <div class="spread">
+                <span class="text-muted">Free PSRAM</span>
+                <span id="psram_free_bytes">--</span>
+            </div>
+            
             <div class="spread">
                 <label class="text-muted" for="led">Onboard LED</label>
                 <input type="checkbox" 

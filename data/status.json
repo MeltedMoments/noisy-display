@@ -12,7 +12,12 @@
     "auto_reconnect": true
   },
   "memory": {
-    "flash_bytes": 33554432
+    "flash_bytes": 33554432,
+    "heap_free_bytes": 263192,
+    "heap_min_free_bytes": 251692,
+    "heap_largest_free_block_bytes": 245748,
+    "psram_total_bytes": 16774339,
+    "psram_free_bytes": 16756999
   },
   "weather": {
     "timezone": "Europe/Amsterdam",

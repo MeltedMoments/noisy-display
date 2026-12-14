@@ -1226,11 +1226,11 @@ $ python3 -m http.server 8000 --directory data
 - starting to understand cube, seems to be quite useful and feels maintainable
 - css is such a huge language!
 - anyway starting to get to the end of the webserver experiment, still to do:
-    - [] Rerun the existing integration tests on Swift and Wokwi.
-    - [] Update the tests where the API contract has changed.
-    - [] Add tests for serving the LittleFS resources (HTML, CSS, JS).
-    - [] Test the dashboard at different browser widths.
-    - [] Commit and possibly tag this working version.
+    - [x] Rerun the existing integration tests on Swift and Wokwi.
+    - [x] Update the tests where the API contract has changed.
+    - [x] Add tests for serving the LittleFS resources (HTML, CSS, JS).
+    - [x] Test the dashboard at different browser widths.
+    - [x] Commit and possibly tag this working version.
 
 ### next time
 - consolidate current experiment
@@ -1288,34 +1288,37 @@ $ python3 -m http.server 8000 --directory data
 #### E. Consolidate
 - [x] Run full integration test suite again
 - [x] Update brief technical documentation
-- [] Commit working version
+- [x] Commit working version
 
-## Backlog
+## Backlog 
 
-| Area         | Future experiment                                 |
-| ------------ | ------------------------------------------------- |
-| Architecture | Extract BoardStatus into a standalone application |
-| Testing      | Mock weather server                               |
-| Testing      | Failure injection and recovery                    |
-| Testing      | Long-running stability and heap monitoring        |
-| Networking   | Multiple known Wi-Fi networks                     |
-| Networking   | HTTPS client with certificate validation          |
-| Networking   | HTTPS server                                      |
-| Networking   | ESP-NOW communication                             |
-| Security     | Authentication and authorisation                  |
-| Security     | Request limits and defensive validation           |
-| Security     | Network isolation and VPN access                  |
-| Hardware     | Sensor rediscovery and recovery                   |
-| Deployment   | Firmware and LittleFS update workflow             |
-| NoisyDisplay | Integrate reusable networking and status services |
-| WiFi         | Boot with the access point unavailable.           |
-| WiFi         | Access point becomes available after boot.        |
-| WiFi         | Connection lost during normal operation.          |
-| WiFi         | Automatic reconnection.                           |
-| WiFi         | Repeated connection losses.                       |
-| WiFi         | Web server and mDNS availability after reconnection.|           
-| WiFi         | Continued sensor measurements while disconnected. |      
-| Weather      | Display windspeed (beaufort) and direction (icon?)|      
+See backlog.md
+
+|   | Area         | Future experiment                                 |
+| --| ------------ | ------------------------------------------------- |
+| ✅| Architecture | Extract BoardStatus into a standalone application |
+|   | Architecture | Colocate .cpp and .h files?                       |
+|   | Testing      | Mock weather server                               |
+|   | Testing      | Failure injection and recovery                    |
+|   | Testing      | Long-running stability and heap monitoring        |
+|   | Networking   | Multiple known Wi-Fi networks                     |
+|   | Networking   | HTTPS client with certificate validation          |
+|   | Networking   | HTTPS server                                      |
+|   | Networking   | ESP-NOW communication                             |
+|   | Security     | Authentication and authorisation                  |
+|   | Security     | Request limits and defensive validation           |
+|   | Security     | Network isolation and VPN access                  |
+|   | Hardware     | Sensor rediscovery and recovery                   |
+|   | Deployment   | Firmware and LittleFS update workflow             |
+|   | NoisyDisplay | Integrate reusable networking and status services |
+|   | WiFi         | Boot with the access point unavailable.           |
+|   | WiFi         | Access point becomes available after boot.        |
+|   | WiFi         | Connection lost during normal operation.          |
+|   | WiFi         | Automatic reconnection.                           |
+|   | WiFi         | Repeated connection losses.                       |
+|   | WiFi         | Web server and mDNS availability after reconnection.|           
+|   | WiFi         | Continued sensor measurements while disconnected. |      
+|   | Weather      | Display windspeed (beaufort) and direction (icon?)|      
 
 ### eod
 
@@ -1387,6 +1390,23 @@ The distinction I'd make is:
 | Starting the server                  | Generic web server     |
 | Handling incoming requests           | Generic web server     |
 | Implementing status and LED handlers | BoardStatus            |
+
+- Extraction complete and merged back to main
+- Another side, but very useful experiment, is to fool around with data logging, using the aht20, probably need a new workflow....
+
+- grunt, fair bit of work, maybe something a bit more digestible to start again. 
+- add extra diagnostics first
+```
+    "memory": {
+        "flash_bytes": 33554432,
+        "heap_free_bytes": 210432,
+        "heap_min_free_bytes": 185216,
+        "heap_largest_free_block_bytes": 163840,
+        "psram_total_bytes": 16777216,
+        "psram_free_bytes": 16515072
+    }
+}
+```
 
 
 # ===> I AM HERE MARKER HERE AM I <===

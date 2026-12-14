@@ -60,6 +60,20 @@ static void handle_uptime() {
 }
 
 
+static void parse_memory(JsonDocument& doc) {
+    JsonObject memory = doc["memory"].to<JsonObject>();
+
+    // uint64_t bytes = ESP.getFlashChipSize();
+    // uint32_t ESP.getFreeHeap();
+    memory["flash_bytes"] = ESP.getFlashChipSize();
+    memory["heap_free_bytes"] = ESP.getFreeHeap();
+    memory["heap_min_free_bytes"] = ESP.getMinFreeHeap();
+    memory["heap_largest_free_block_bytes"] = ESP.getMaxAllocHeap();
+    memory["psram_total_bytes"] = ESP.getPsramSize();
+    memory["psram_free_bytes"] = ESP.getFreePsram();
+}
+
+
 static void parse_weather(JsonDocument& doc) {
     CurrentWeather result = {};
     if (get_current_weather(result)) {
@@ -112,9 +126,10 @@ static void handle_status() {
     wifi["auto_reconnect"] = WiFi.getAutoReconnect();
 
     // Memory
-    uint64_t bytes = ESP.getFlashChipSize();
-    JsonObject memory = doc["memory"].to<JsonObject>();
-    memory["flash_bytes"] = bytes;
+    parse_memory(doc);
+    // uint64_t bytes = ESP.getFlashChipSize();
+    // JsonObject memory = doc["memory"].to<JsonObject>();
+    // memory["flash_bytes"] = bytes;
 
     // Weather
     parse_weather(doc);
