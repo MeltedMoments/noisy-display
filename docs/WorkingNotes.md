@@ -1369,6 +1369,25 @@ $ python3 -m http.server 8000 --directory data
 - Realised that openweather was being called too often 
 - Although branch already started, no commits yet, so switch back to main
 
+### notes
+- board-status extraction
+```
+The distinction I'd make is:
+- boardstatus.cpp — application orchestration, configuration, setup() and loop().
+- web_server.cpp — reusable HTTP server functionality, if and when you extract that responsibility into a separate module.
+```
+
+
+| Responsibility                       | Belongs in             |
+| ------------------------------------ | ---------------------- |
+| Mounting LittleFS                    | Generic infrastructure |
+| Registering application endpoints    | BoardStatus            |
+| Serving static resources             | Generic web server     |
+| Default not-found handling           | Generic web server     |
+| Starting the server                  | Generic web server     |
+| Handling incoming requests           | Generic web server     |
+| Implementing status and LED handlers | BoardStatus            |
+
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

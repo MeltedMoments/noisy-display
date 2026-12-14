@@ -1,0 +1,253 @@
+// boardstatus.cpp
+
+#include <Arduino.h>
+#include <Adafruit_NeoPixel.h>
+#include <ArduinoJson.h>
+#include <WiFi.h>
+#include <WebServer.h>
+#include <ESPmDNS.h>
+#include <LittleFS.h>
+#include "secrets.h"
+#include "heartbeat.h"
+#include "web_server.h"
+#include "wifi_connection.h"
+#include "mdns_connection.h"
+#include "time_service.h"
+#include "openweather.h"
+#include "climate.h"
+
+constexpr uint32_t OPENWEATHER_REQUEST_INTERVAL_MS = 10UL * 60 * 1000;
+constexpr float AMSTERDAM_LATITUDE = 52.37;
+constexpr float AMSTERDAM_LONGITUDE = 4.9;
+// See https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv#L318
+constexpr char LOCAL_TIMEZONE[] = "CET-1CEST,M3.5.0,M10.5.0/3";
+
+constexpr unsigned long HEARTBEAT_INTERVAL_MS = 2000;
+constexpr uint8_t pixel_pin = BOARD_LED_PIN;
+
+constexpr uint8_t sda_pin = BOARD_SDA_PIN;
+constexpr uint8_t scl_pin = BOARD_SCL_PIN;
+
+static bool services_started = false;
+static bool led_state = false;
+static bool climate_sensor_available = false;
+
+static Adafruit_NeoPixel pixel(
+    1, pixel_pin, NEO_GRB + NEO_KHZ800
+);
+static uint32_t ColorBlack = pixel.Color(0, 0, 0);
+static uint32_t ColorRed = pixel.Color(255, 0, 0);
+static uint32_t ColorPurple = pixel.Color(255, 0, 255);
+
+static const char* board_name() {
+    return BOARD_NAME;
+}
+
+
+static void set_pixel(bool led_on) {
+    if (led_on) {
+        pixel.setPixelColor(0, ColorPurple);
+    } else {
+        pixel.setPixelColor(0, ColorBlack);
+    }
+    pixel.show();
+}
+
+
+static void handle_uptime() {
+    Serial.println("GET /uptime");
+    get_web_server().send(200, "text/plain", String(millis()));
+}
+
+
+static void parse_weather(JsonDocument& doc) {
+    CurrentWeather result = {};
+    if (get_current_weather(result)) {
+        JsonObject weather = doc["weather"].to<JsonObject>();
+        weather["timezone"] = result.timezone;
+        weather["temperature"] = result.temperature;
+        weather["feels_like"] = result.feels_like;
+        weather["condition"] = result.condition;
+        weather["description"] = result.description;
+        weather["icon"] = result.icon;
+        if (result.last_retrieved != 0) {
+            weather["last_retrieved"] = result.last_retrieved;
+        } else {
+            weather["last_retrieved"] = nullptr;
+        }
+    }
+}
+
+
+static void parse_climate(JsonDocument& doc) {
+    CurrentClimate result = {};
+    bool available = get_current_climate(result);
+    JsonObject climate = doc["climate"].to<JsonObject>();
+    climate["available"] = result.available;
+    if (available) {
+        climate["sensor"] = result.sensor;
+        climate["temperature"] = result.temperature;
+        climate["humidity"] = result.humidity;
+        climate["last_retrieved"] = result.last_retrieved;
+    }
+}
+
+
+static void handle_status() {
+    Serial.println("GET /api/status");
+    JsonDocument doc;
+
+    // Board
+    JsonObject board = doc["board"].to<JsonObject>();
+    board["name"] = board_name();
+    board["uptime_ms"] = millis();
+    board["led_on"] = led_state; 
+
+    // WiFi
+    JsonObject wifi = doc["wifi"].to<JsonObject>();
+    wifi["wifi_connected"] = WiFi.isConnected();
+    wifi["ssid"] = WiFi.SSID();
+    wifi["rssi"] = WiFi.RSSI();
+    wifi["ip"] = WiFi.localIP().toString(); 
+    wifi["auto_reconnect"] = WiFi.getAutoReconnect();
+
+    // Memory
+    uint64_t bytes = ESP.getFlashChipSize();
+    JsonObject memory = doc["memory"].to<JsonObject>();
+    memory["flash_bytes"] = bytes;
+
+    // Weather
+    parse_weather(doc);
+
+    // Climate
+    parse_climate(doc);
+
+    doc.shrinkToFit();
+    send_json(doc);
+}
+
+
+static void handle_led() {
+    Serial.println("POST /api/led");
+
+    JsonDocument request;
+    DeserializationError error = 
+        deserializeJson(request, get_web_server().arg("plain"));
+    if (error) {
+        handle_bad_request("invalid JSON");
+        return;
+    }
+
+    if (! request["on"].is<bool>()) {
+        handle_bad_request("missing or invalid parameter: 'on'");
+        return;
+    }
+
+    led_state = request["on"].as<bool>();
+    set_pixel(led_state);
+
+    JsonDocument doc;
+    doc["led_on"] = led_state;
+
+    send_json(doc);
+}
+
+
+static void register_routes() {
+    auto& server = get_web_server();
+
+    server.on("/uptime", HTTP_GET, handle_uptime);
+    server.on("/api/status", HTTP_GET, handle_status);
+    server.on("/api/led", HTTP_POST, handle_led);
+}
+
+
+static bool setup_server() {
+    if (! setup_web_server()) {
+        return false;
+    }
+
+    // app-specific endpoints
+    register_routes();
+    start_web_server();
+    return true;
+}
+
+
+static void setup_climate() {
+    static ClimateSensorConfig climate_config {
+        "aht20",
+        sda_pin,
+        scl_pin
+    };
+    climate_sensor_available = setup_climate_sensor(climate_config);
+}
+
+
+static void setup_sensors() {
+    setup_climate();
+}
+
+
+static void setup_onboard_led() {
+    pixel.begin();
+    pixel.setBrightness(20);
+    pixel.clear();
+    pixel.show();
+    led_state = false;
+    set_pixel(led_state);
+}
+
+
+void setup() {
+    Serial.begin(115200);
+    setup_heartbeat();
+    setup_wifi();
+    setup_server();
+    setup_sensors();
+    setup_onboard_led();
+}
+
+
+static void heartbeat() {
+    if (update_heartbeat()) {
+        Serial.println("Heartbeat");
+    }
+}
+
+
+static void setup_weather_retrieval() {
+    static WeatherTaskConfig weather_config {
+        build_weather_url(
+            AMSTERDAM_LATITUDE, 
+            AMSTERDAM_LONGITUDE, 
+            OPENWEATHER_API_KEY
+        ),
+        OPENWEATHER_REQUEST_INTERVAL_MS
+    };
+    setup_weather(weather_config);
+}
+    
+
+static void handle_network_services() {
+    if (! is_network_ready()) {
+        return;
+    }
+    
+    if (! services_started) {
+        start_web_server();
+        setup_mdns(board_name());
+        setup_time(LOCAL_TIMEZONE);
+        setup_weather_retrieval();
+        services_started = true;
+    }
+
+    update_web_server();
+}
+
+
+void loop() {
+    heartbeat();
+    update_climate();
+    handle_network_services();
+}

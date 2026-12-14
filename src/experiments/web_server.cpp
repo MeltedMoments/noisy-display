@@ -1,4 +1,4 @@
-// web_server.cpp
+// web_server.cpp  - standalone experiment, precursor to boardstatus. 
 
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
