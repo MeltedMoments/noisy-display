@@ -28,9 +28,12 @@ static void assert_value(
 }
 
 
-static void fill_buffer(CircularBuffer<int, 5>& buffer) {
-    for (int i=0, value=10; i < buffer.capacity(); i++, value += 10) {
+template <std::size_t Capacity>
+static void fill_buffer(CircularBuffer<int, Capacity>& buffer) {
+    int value = 10;
+    for (std::size_t i=0; i < buffer.capacity(); i++) {
         buffer.push(value);
+        value += 10;
     }
 }
 
