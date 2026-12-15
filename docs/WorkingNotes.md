@@ -1302,7 +1302,7 @@ See backlog.md
 |   | Testing      | Failure injection and recovery                    |
 |   | Testing      | Long-running stability and heap monitoring        |
 |   | Networking   | Multiple known Wi-Fi networks                     |
-|   | Networking   | HTTPS client with certificate validation          |
+| ✅| Networking   | HTTPS client with certificate validation          |
 |   | Networking   | HTTPS server                                      |
 |   | Networking   | ESP-NOW communication                             |
 |   | Security     | Authentication and authorisation                  |
@@ -1408,6 +1408,65 @@ The distinction I'd make is:
 }
 ```
 
+### eod
+- not bad for a nothing-sorta day
+- extracted boardstatus into its own app
+- added extra memory stats to boardstatus
+- now using https for openweather client, was fairly painless
+- figured out how to colocate .h and .cpp files, only for openweather at the moment. Do it bit by bit
+
+### what to do about noisy? 
+- demo has been postponed yet again, probably until next month
+- possible workflow
+    - [] Integrating the reusable networking and web server modules.
+    - [] Exposing current noise measurements through a status API.
+    - [] Developing the data logging infrastructure.
+    - [] Making noise thresholds configurable.
+    - [] Improving diagnostics and unattended operation.
+    - [] Experimenting with ESP-NOW for a separate sensor and display.
+
+```
+Week	Focus
+1	BoardStatus diagnostics, circular buffer and AHT20 logging
+2	HTTPS client and Wi-Fi resilience
+3	ESP-NOW experiments using Swift and, if needed, another development board
+4	Begin integrating proven services into NoisyDisplay
+```
+
+### next time
+- start looking at logging/saving the aht20 data
+- implement a circular buffer, ugh templates...
+
+## 20261215
+- Okay let's tackle the circ buffer. chat is encouraging me:
+    - implement it as simply as poss first, without template, just ints to start with
+    - has given me the .h, I have to figure out the implementation
+    - we're going to do it TDD, 
+
+### Circular Buffer
+#### Contract
+
+| Operation                  | Behaviour                          |
+| -------------------------- | ---------------------------------- |
+| `push(value)`              | Append a new value                 |
+| `push()` when full         | Overwrite the oldest value         |
+| `get(0, value)`            | Retrieve the oldest retained value |
+| `get(size() - 1, value)`   | Retrieve the newest value          |
+| `get()` with invalid index | Return false                       |
+| `size()`                   | Number of retained values          |
+| `capacity()`               | Maximum number of values           |
+| `clear()`                  | Reset to an empty state            |
+
+Reading a value does not remove it. That's an important distinction from a conventional FIFO queue.
+
+
+### notes
+- c++ overloading of const, yet again: This declaration
+```std::size_t size() const; ``` 
+says that the size() function will not change any of the data members of the class.
+
+- unity testing
+```$ pio test -e native -f test_circular_buffer```
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

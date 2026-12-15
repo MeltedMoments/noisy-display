@@ -1,0 +1,60 @@
+// test_circular_buffer.cpp
+
+#include <unity.h>
+#include <cstddef>
+#include <limits>
+#include "utilities/circular_buffer.h"
+
+void setUp() {}
+void tearDown() {}
+
+// --------------------------------
+// Test helpers
+// --------------------------------
+
+// --------------------------------
+// Initial state
+// --------------------------------
+
+void test_initial_state() {
+    CircularBuffer buffer;
+
+    TEST_ASSERT_EQUAL_UINT(0, buffer.size());
+    // TEST_ASSERT_EQUAL_UINT(5, buffer.capacity());
+    // TEST_ASSERT_TRUE(buffer.empty());
+    // TEST_ASSERT_FALSE(buffer.full());
+}
+
+// --------------------------------------------------
+// Test runner
+// --------------------------------------------------
+
+int main() {
+    UNITY_BEGIN();
+
+    RUN_TEST(test_initial_state);
+
+    // RUN_TEST(test_push_single_value);
+    // RUN_TEST(test_push_multiple_values);
+    // RUN_TEST(test_read_does_not_remove_value);
+    // RUN_TEST(test_zero_and_negative_values);
+
+    // RUN_TEST(test_fill_to_capacity);
+    // RUN_TEST(test_overwrite_oldest_value);
+    // RUN_TEST(test_multiple_wraparounds);
+
+    // RUN_TEST(test_get_from_empty_buffer);
+    // RUN_TEST(test_get_invalid_index_partially_full);
+    // RUN_TEST(test_get_invalid_index_full);
+    // RUN_TEST(test_get_extreme_index);
+    // RUN_TEST(test_failed_get_preserves_output_value);
+
+    // RUN_TEST(test_clear_empty_buffer);
+    // RUN_TEST(test_clear_partially_full_buffer);
+    // RUN_TEST(test_clear_full_buffer);
+    // RUN_TEST(test_reuse_after_clear_and_wraparound);
+
+    // RUN_TEST(test_independent_buffers);
+
+    return UNITY_END();
+}

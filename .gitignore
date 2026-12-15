@@ -6,6 +6,7 @@ __pycache__/
 secrets.h
 wifi_config.h
 platformio-local.ini
+scratch
 
 # Don't track wokwi.toml as it is generated
 wokwi.toml
