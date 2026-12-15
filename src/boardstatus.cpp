@@ -10,7 +10,7 @@
 #include "mdns_connection.h"
 #include "time_service.h"
 #include "clients/openweather.h"
-#include "climate.h"
+#include "sensors/climate.h"
 
 constexpr uint32_t OPENWEATHER_REQUEST_INTERVAL_MS = 10UL * 60 * 1000;
 constexpr float AMSTERDAM_LATITUDE = 52.37;
