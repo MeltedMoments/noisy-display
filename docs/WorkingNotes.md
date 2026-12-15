@@ -1484,6 +1484,17 @@ says that the size() function will not change any of the data members of the cla
 - [] Eventually investigate persistent storage in LittleFS.
 
 
+### eod
+- okay, pretty successful. circular buffer implemented as template class, and tested
+- started working on climate-history implementation
+- values are being stored
+
+### next time
+- continue working on climate-history
+- finish implementing the api endpoint
+- work on get_climate_sample()
+
+
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

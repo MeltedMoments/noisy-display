@@ -13,11 +13,16 @@ void clear_climate_history() {
 }
 
 
-void update_climate_history(CurrentClimate& climate) {
-    ClimateSample sample {};
-    sample.timestamp = climate.last_retrieved;
-    sample.temperature = climate.temperature;
-    sample.humidity = climate.humidity;
+std::size_t climate_history_size() {
+    return history.size();
+}
+
+
+void record_climate_sample(const ClimateSample& sample) {
+    // ClimateSample sample {};
+    // sample.timestamp = climate.last_retrieved;
+    // sample.temperature = climate.temperature;
+    // sample.humidity = climate.humidity;
     history.push(sample);
 }
 

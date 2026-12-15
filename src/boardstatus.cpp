@@ -159,6 +159,15 @@ static void handle_led() {
     send_json(doc);
 }
 
+static ClimateSample get_latest_climate_sample() {
+    CurrentClimate climate {};
+    get_current_climate(climate);
+    ClimateSample sample {};
+    sample.timestamp = climate.last_retrieved;
+    sample.temperature = climate.temperature;
+    sample.humidity = climate.humidity;
+    return sample;
+}
 
 // static void handle_climate_history() {
 //     Serial.println("GET /api/climate/history");
@@ -271,10 +280,8 @@ static void handle_network_services() {
 void loop() {
     heartbeat();
     if (update_climate()) {
-        CurrentClimate current {};
-        get_current_climate(current);
-        update_climate_history(current);
-        print_climate_history();
+        record_climate_sample(get_latest_climate_sample());
+        // print_climate_history();
     }
     handle_network_services();
 }
