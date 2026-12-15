@@ -326,6 +326,93 @@ void test_independent_buffers() {
     assert_value(second, 1, 30);
 }
 
+
+// --------------------------------------------------
+// Different capacities
+// --------------------------------------------------
+
+void test_capacity_one() {
+    CircularBuffer<int, 1> buffer;
+
+    TEST_ASSERT_EQUAL_UINT(1, buffer.capacity());
+    TEST_ASSERT_TRUE(buffer.empty());
+    TEST_ASSERT_FALSE(buffer.full());
+
+    buffer.push(42);
+
+    TEST_ASSERT_EQUAL_UINT(1, buffer.size());
+    TEST_ASSERT_TRUE(buffer.full());
+    TEST_ASSERT_FALSE(buffer.empty());
+
+    assert_value(buffer, 0, 42);
+}
+
+
+void test_capacity_one_overwrite() {
+    CircularBuffer<int, 1> buffer;
+
+    buffer.push(10);
+    buffer.push(20);
+    buffer.push(30);
+
+    TEST_ASSERT_EQUAL_UINT(1, buffer.size());
+    TEST_ASSERT_TRUE(buffer.full());
+
+    assert_value(buffer, 0, 30);
+
+    int value = 0;
+    TEST_ASSERT_FALSE(buffer.get(1, value));
+}
+
+
+void test_capacity_one_clear_and_reuse() {
+    CircularBuffer<int, 1> buffer;
+
+    buffer.push(10);
+    buffer.push(20);
+    buffer.clear();
+
+    TEST_ASSERT_TRUE(buffer.empty());
+    TEST_ASSERT_FALSE(buffer.full());
+
+    buffer.push(30);
+
+    TEST_ASSERT_TRUE(buffer.full());
+    assert_value(buffer, 0, 30);
+}
+
+
+void test_capacity_two_wraparound() {
+    CircularBuffer<int, 2> buffer;
+
+    for (int i = 1; i <= 7; ++i) {
+        buffer.push(i);
+    }
+
+    TEST_ASSERT_EQUAL_UINT(2, buffer.size());
+    TEST_ASSERT_TRUE(buffer.full());
+
+    assert_value(buffer, 0, 6);
+    assert_value(buffer, 1, 7);
+}
+
+
+void test_large_capacity_wraparound() {
+    CircularBuffer<int, 100> buffer;
+
+    for (int i = 1; i <= 350; ++i) {
+        buffer.push(i);
+    }
+
+    TEST_ASSERT_EQUAL_UINT(100, buffer.capacity());
+    TEST_ASSERT_EQUAL_UINT(100, buffer.size());
+    TEST_ASSERT_TRUE(buffer.full());
+
+    for (std::size_t i = 0; i < 100; ++i) {
+        assert_value(buffer, i, 251 + static_cast<int>(i));
+    }
+}
+
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -356,6 +443,12 @@ int main() {
     RUN_TEST(test_reuse_after_clear_and_wraparound);
 
     RUN_TEST(test_independent_buffers);
+
+    RUN_TEST(test_capacity_one);
+    RUN_TEST(test_capacity_one_overwrite);
+    RUN_TEST(test_capacity_one_clear_and_reuse);
+    RUN_TEST(test_capacity_two_wraparound);
+    RUN_TEST(test_large_capacity_wraparound);
 
     return UNITY_END();
 }
