@@ -6,7 +6,7 @@
 class CircularBuffer {
 
 public:
-    void push(int value);
+    bool push(int value);
     bool get(std::size_t index, int& value) const;
 
     std::size_t size() const;
@@ -21,6 +21,9 @@ private:
     static constexpr std::size_t CAPACITY = 5;
 
     int buffer[CAPACITY] {};
-    std::size_t next_write = 0;
+    // std::size_t head = 0;    
+    std::size_t next_write = 0;         // tail
+    // std::size_t next_write = 0;     // tail
+    // std::size_t next_read = 0;      // head; not essential, but see if it helps
     std::size_t count = 0;
 };

@@ -6,20 +6,26 @@
 #include "circular_buffer.h"
 
 
-void CircularBuffer::push(int value) {
+// write to the next_write/end
+bool CircularBuffer::push(int value) {
     buffer[next_write] = value;
     next_write = (next_write + 1) % CAPACITY;
     count++;
     count = std::min(count, CAPACITY);   
-    printf("Hello count: %ld next: %ld\n", count, next_write);
+    // printf("Hello size: %ld next: %ld\n", size, head);
 }
 
 
 bool CircularBuffer::get(std::size_t index, int& value) const {
-    if (index < 0 || index > CAPACITY) {
+    if (index >= count) {
         return false;
     }
-    value = buffer[index];
+    // translate logical index (param) to physical index
+    // - When the buffer is partially filled, the oldest value is at physical index 0.
+    // - When the buffer is full, the oldest value is at next_write.   
+    const std::size_t oldest = this->full() ? next_write : 0;
+    const std::size_t physical = (oldest + index) % CAPACITY;
+    value = buffer[physical];
     return true;
 }
 
@@ -48,6 +54,6 @@ bool CircularBuffer::empty() const {
 //     static constexpr std::size_t CAPACITY = 5;
 
 //     int buffer[CAPACITY] {};
-//     std::size_t next_write = 0;
-//     std::size_t count = 0;
+//     std::size_t head = 0;
+//     std::size_t size = 0;
 // };
