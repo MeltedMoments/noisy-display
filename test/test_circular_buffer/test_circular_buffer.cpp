@@ -26,7 +26,7 @@ static void assert_value(
 
 
 static void fill_buffer(CircularBuffer& buffer) {
-    for (int value = 10; value <= 50; value += 10) {
+    for (int i=0, value=10; i < buffer.capacity(); i++, value += 10) {
         buffer.push(value);
     }
 }
@@ -134,10 +134,10 @@ void test_overwrite_oldest_value() {
     CircularBuffer buffer;
 
     fill_buffer(buffer);
-    print_buffer(buffer);
+    // print_buffer(buffer);
     
     buffer.push(60);
-    print_buffer(buffer);
+    // print_buffer(buffer);
 
     TEST_ASSERT_EQUAL_UINT(5, buffer.size());
     TEST_ASSERT_TRUE(buffer.full());
@@ -147,6 +147,182 @@ void test_overwrite_oldest_value() {
     assert_value(buffer, 2, 40);
     assert_value(buffer, 3, 50);
     assert_value(buffer, 4, 60);
+}
+
+
+void test_multiple_wraparounds() {
+    CircularBuffer buffer;
+
+    for (int value = 1; value <= 17; ++value) {
+        buffer.push(value);
+    }
+
+    TEST_ASSERT_EQUAL_UINT(5, buffer.size());
+    TEST_ASSERT_TRUE(buffer.full());
+
+    assert_value(buffer, 0, 13);
+    assert_value(buffer, 1, 14);
+    assert_value(buffer, 2, 15);
+    assert_value(buffer, 3, 16);
+    assert_value(buffer, 4, 17);
+}
+
+
+// --------------------------------------------------
+// Invalid indices
+// --------------------------------------------------
+
+void test_get_from_empty_buffer() {
+    CircularBuffer buffer;
+    int value = 0;
+
+    TEST_ASSERT_FALSE(buffer.get(0, value));
+}
+
+
+void test_get_invalid_index_partially_full() {
+    CircularBuffer buffer;
+    int value = 0;
+
+    buffer.push(10);
+    buffer.push(20);
+
+    TEST_ASSERT_FALSE(buffer.get(2, value));
+    TEST_ASSERT_FALSE(buffer.get(4, value));
+}
+
+
+void test_get_invalid_index_full() {
+    CircularBuffer buffer;
+    int value = 0;
+
+    fill_buffer(buffer);
+
+    TEST_ASSERT_FALSE(buffer.get(5, value));
+    TEST_ASSERT_FALSE(buffer.get(100, value));
+}
+
+
+void test_get_extreme_index() {
+    CircularBuffer buffer;
+    int value = 0;
+
+    fill_buffer(buffer);
+
+    TEST_ASSERT_FALSE(
+        buffer.get(
+            std::numeric_limits<std::size_t>::max(),
+            value
+        )
+    );
+}
+
+
+void test_failed_get_preserves_output_value() {
+    CircularBuffer buffer;
+    int value = 99;
+
+    buffer.push(10);
+
+    TEST_ASSERT_FALSE(buffer.get(1, value));
+    TEST_ASSERT_EQUAL_INT(99, value);
+}
+
+// --------------------------------------------------
+// Clear and reuse
+// --------------------------------------------------
+
+void test_clear_empty_buffer() {
+    CircularBuffer buffer;
+
+    buffer.clear();
+
+    TEST_ASSERT_EQUAL_UINT(0, buffer.size());
+    TEST_ASSERT_TRUE(buffer.empty());
+    TEST_ASSERT_FALSE(buffer.full());
+}
+
+
+void test_clear_partially_full_buffer() {
+    CircularBuffer buffer;
+    int value = 0;
+
+    buffer.push(10);
+    buffer.push(20);
+
+    buffer.clear();
+
+    TEST_ASSERT_EQUAL_UINT(0, buffer.size());
+    TEST_ASSERT_TRUE(buffer.empty());
+    TEST_ASSERT_FALSE(buffer.full());
+    TEST_ASSERT_FALSE(buffer.get(0, value));
+}
+
+
+void test_clear_full_buffer() {
+    CircularBuffer buffer;
+
+    fill_buffer(buffer);
+
+    buffer.clear();
+
+    TEST_ASSERT_EQUAL_UINT(0, buffer.size());
+    TEST_ASSERT_EQUAL_UINT(5, buffer.capacity());
+    TEST_ASSERT_TRUE(buffer.empty());
+    TEST_ASSERT_FALSE(buffer.full());
+}
+
+
+void test_reuse_after_clear_and_wraparound() {
+    CircularBuffer buffer;
+
+    fill_buffer(buffer);
+    buffer.push(60);
+    buffer.push(70);
+
+    buffer.clear();
+
+    buffer.push(100);
+    buffer.push(200);
+
+    TEST_ASSERT_EQUAL_UINT(2, buffer.size());
+
+    assert_value(buffer, 0, 100);
+    assert_value(buffer, 1, 200);
+
+    buffer.push(300);
+    buffer.push(400);
+    buffer.push(500);
+    buffer.push(600);
+
+    TEST_ASSERT_TRUE(buffer.full());
+
+    assert_value(buffer, 0, 200);
+    assert_value(buffer, 1, 300);
+    assert_value(buffer, 2, 400);
+    assert_value(buffer, 3, 500);
+    assert_value(buffer, 4, 600);
+}
+
+
+// --------------------------------------------------
+// Instance independence
+// --------------------------------------------------
+
+void test_independent_buffers() {
+    CircularBuffer first;
+    CircularBuffer second;
+
+    first.push(10);
+    second.push(20);
+    second.push(30);
+
+    TEST_ASSERT_EQUAL_UINT(1, first.size());
+    TEST_ASSERT_EQUAL_UINT(2, second.size());
+
+    assert_value(first, 0, 10);
+    assert_value(second, 0, 20);
+    assert_value(second, 1, 30);
 }
 
 // --------------------------------------------------
@@ -165,20 +341,20 @@ int main() {
 
     RUN_TEST(test_fill_to_capacity);
     RUN_TEST(test_overwrite_oldest_value);
-    // RUN_TEST(test_multiple_wraparounds);
+    RUN_TEST(test_multiple_wraparounds);
 
-    // RUN_TEST(test_get_from_empty_buffer);
-    // RUN_TEST(test_get_invalid_index_partially_full);
-    // RUN_TEST(test_get_invalid_index_full);
-    // RUN_TEST(test_get_extreme_index);
-    // RUN_TEST(test_failed_get_preserves_output_value);
+    RUN_TEST(test_get_from_empty_buffer);
+    RUN_TEST(test_get_invalid_index_partially_full);
+    RUN_TEST(test_get_invalid_index_full);
+    RUN_TEST(test_get_extreme_index);
+    RUN_TEST(test_failed_get_preserves_output_value);
 
-    // RUN_TEST(test_clear_empty_buffer);
-    // RUN_TEST(test_clear_partially_full_buffer);
-    // RUN_TEST(test_clear_full_buffer);
-    // RUN_TEST(test_reuse_after_clear_and_wraparound);
+    RUN_TEST(test_clear_empty_buffer);
+    RUN_TEST(test_clear_partially_full_buffer);
+    RUN_TEST(test_clear_full_buffer);
+    RUN_TEST(test_reuse_after_clear_and_wraparound);
 
-    // RUN_TEST(test_independent_buffers);
+    RUN_TEST(test_independent_buffers);
 
     return UNITY_END();
 }

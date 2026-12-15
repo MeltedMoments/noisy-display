@@ -7,7 +7,7 @@
 
 
 // write to the next_write/end
-bool CircularBuffer::push(int value) {
+void CircularBuffer::push(int value) {
     buffer[next_write] = value;
     next_write = (next_write + 1) % CAPACITY;
     count++;
@@ -23,7 +23,7 @@ bool CircularBuffer::get(std::size_t index, int& value) const {
     // translate logical index (param) to physical index
     // - When the buffer is partially filled, the oldest value is at physical index 0.
     // - When the buffer is full, the oldest value is at next_write.   
-    const std::size_t oldest = this->full() ? next_write : 0;
+    const std::size_t oldest = full() ? next_write : 0;
     const std::size_t physical = (oldest + index) % CAPACITY;
     value = buffer[physical];
     return true;
@@ -48,7 +48,10 @@ bool CircularBuffer::empty() const {
     return count == 0;
 }
 
-//     void clear();
+void CircularBuffer::clear() {
+    next_write = 0;
+    count = 0;
+}
 
 // private:
 //     static constexpr std::size_t CAPACITY = 5;
