@@ -11,6 +11,16 @@ void tearDown() {}
 // --------------------------------
 // Test helpers
 // --------------------------------
+static void assert_value(
+    const CircularBuffer& buffer,
+    std::size_t index,
+    int expected
+) {
+    int actual = 0;
+
+    TEST_ASSERT_TRUE(buffer.get(index, actual));
+    TEST_ASSERT_EQUAL_INT(expected, actual);
+}
 
 // --------------------------------
 // Initial state
@@ -26,6 +36,22 @@ void test_initial_state() {
 }
 
 // --------------------------------------------------
+// Push and retrieve
+// --------------------------------------------------
+
+void test_push_single_value() {
+    CircularBuffer buffer;
+
+    buffer.push(42);
+
+    TEST_ASSERT_EQUAL_UINT(1, buffer.size());
+    TEST_ASSERT_FALSE(buffer.empty());
+    TEST_ASSERT_FALSE(buffer.full());
+
+    assert_value(buffer, 0, 42);
+}
+
+// --------------------------------------------------
 // Test runner
 // --------------------------------------------------
 
@@ -34,7 +60,7 @@ int main() {
 
     RUN_TEST(test_initial_state);
 
-    // RUN_TEST(test_push_single_value);
+    RUN_TEST(test_push_single_value);
     // RUN_TEST(test_push_multiple_values);
     // RUN_TEST(test_read_does_not_remove_value);
     // RUN_TEST(test_zero_and_negative_values);
