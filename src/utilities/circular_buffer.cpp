@@ -1,18 +1,14 @@
 // circular_buffer.h
 
-#include <cstddef>
-#include <stdio.h>
-#include <algorithm>
 #include "circular_buffer.h"
-
 
 // write to the next_write/end
 void CircularBuffer::push(int value) {
     buffer[next_write] = value;
     next_write = (next_write + 1) % CAPACITY;
-    count++;
-    count = std::min(count, CAPACITY);   
-    // printf("Hello size: %ld next: %ld\n", size, head);
+    if (count < CAPACITY) {
+        count++;
+    }
 }
 
 
@@ -44,19 +40,13 @@ bool CircularBuffer::full() const {
     return count == CAPACITY;
 }
 
+
 bool CircularBuffer::empty() const {
     return count == 0;
 }
+
 
 void CircularBuffer::clear() {
     next_write = 0;
     count = 0;
 }
-
-// private:
-//     static constexpr std::size_t CAPACITY = 5;
-
-//     int buffer[CAPACITY] {};
-//     std::size_t head = 0;
-//     std::size_t size = 0;
-// };
