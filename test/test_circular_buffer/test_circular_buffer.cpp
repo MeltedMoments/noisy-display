@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <limits>
 #include <stdio.h>
+#include <string>
 
 #include "utilities/circular_buffer.h"
 
@@ -553,6 +554,82 @@ void test_struct_copy_semantics() {
     TEST_ASSERT_TRUE(buffer.get(0, actual));
     assert_sample(original, actual);
 }
+
+
+void test_string_overwrite() {
+    CircularBuffer<std::string, 3> buffer;
+
+    buffer.push("first");
+    buffer.push("second");
+    buffer.push("third");
+    buffer.push("fourth");
+
+    TEST_ASSERT_EQUAL_UINT(3, buffer.size());
+    TEST_ASSERT_TRUE(buffer.full());
+
+    std::string actual;
+
+    TEST_ASSERT_TRUE(buffer.get(0, actual));
+    TEST_ASSERT_EQUAL_STRING("second", actual.c_str());
+
+    TEST_ASSERT_TRUE(buffer.get(1, actual));
+    TEST_ASSERT_EQUAL_STRING("third", actual.c_str());
+
+    TEST_ASSERT_TRUE(buffer.get(2, actual));
+    TEST_ASSERT_EQUAL_STRING("fourth", actual.c_str());
+}
+// --------------------------------------------------
+// Non-trivial object storage
+// --------------------------------------------------
+
+void test_string_storage() {
+    CircularBuffer<std::string, 3> buffer;
+
+    buffer.push("Amsterdam");
+    buffer.push("Canberra");
+
+    TEST_ASSERT_EQUAL_UINT(2, buffer.size());
+
+    std::string actual;
+
+    TEST_ASSERT_TRUE(buffer.get(0, actual));
+    TEST_ASSERT_EQUAL_STRING("Amsterdam", actual.c_str());
+
+    TEST_ASSERT_TRUE(buffer.get(1, actual));
+    TEST_ASSERT_EQUAL_STRING("Canberra", actual.c_str());
+}
+
+
+void test_different_template_instances() {
+    CircularBuffer<int, 2> small;
+    CircularBuffer<int, 5> large;
+    CircularBuffer<float, 3> floats;
+
+    small.push(10);
+    small.push(20);
+    small.push(30);
+
+    large.push(100);
+
+    floats.push(21.5f);
+
+    TEST_ASSERT_EQUAL_UINT(2, small.size());
+    TEST_ASSERT_EQUAL_UINT(1, large.size());
+    TEST_ASSERT_EQUAL_UINT(1, floats.size());
+
+    TEST_ASSERT_EQUAL_UINT(2, small.capacity());
+    TEST_ASSERT_EQUAL_UINT(5, large.capacity());
+    TEST_ASSERT_EQUAL_UINT(3, floats.capacity());
+
+    assert_value(small, 0, 20);
+    assert_value(small, 1, 30);
+    assert_value(large, 0, 100);
+
+    float value = 0.0f;
+
+    TEST_ASSERT_TRUE(floats.get(0, value));
+    TEST_ASSERT_FLOAT_WITHIN(0.0001f, 21.5f, value);
+}
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -596,6 +673,11 @@ int main() {
     RUN_TEST(test_struct_storage);
     RUN_TEST(test_struct_overwrite);
     RUN_TEST(test_struct_copy_semantics);
+
+    RUN_TEST(test_string_storage);
+    RUN_TEST(test_string_overwrite);
+
+    RUN_TEST(test_different_template_instances);
 
     return UNITY_END();
 }
