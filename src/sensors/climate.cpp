@@ -69,15 +69,15 @@ static bool retrieve_climate_reading(CurrentClimate& result) {
     return true;
 }
 
-void update_climate() {
-    if (! climate_ready) {
-        return;
+bool update_climate() {
+    if (! climate_ready || ! is_time_valid()) {
+        return false;
     }
 
     const uint32_t now = millis();
     if (retrieval_attempted &&
         now - last_climate_attempt_ms < CLIMATE_INTERVAL_MS) {
-        return;
+        return false;
     }
 
     retrieval_attempted = true;
@@ -88,7 +88,7 @@ void update_climate() {
 
     if (! aht.getEvent(&humidity, &temperature)) {
         Serial.println("Climate retrieval failed");
-        return;
+        return false;
     }
 
     CurrentClimate reading {};
@@ -102,6 +102,7 @@ void update_climate() {
 
     current_climate = reading;
     have_climate_reading = true;
+    return true;
 }
 
 bool get_current_climate(CurrentClimate& result) {

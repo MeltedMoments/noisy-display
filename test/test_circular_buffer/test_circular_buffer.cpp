@@ -38,14 +38,6 @@ static void fill_buffer(CircularBuffer<int, Capacity>& buffer) {
 }
 
 
-static void print_buffer(CircularBuffer<int, 5>& buffer) {
-    int actual = 0;
-    for (int i=0; i < buffer.capacity(); i++) {
-        buffer.get(i, actual);
-        printf("[%d]: %d\n", i, actual);
-    }
-}
-
 // --------------------------------
 // Initial state
 // --------------------------------
@@ -140,10 +132,8 @@ void test_overwrite_oldest_value() {
     CircularBuffer<int, 5> buffer;
 
     fill_buffer(buffer);
-    // print_buffer(buffer);
     
     buffer.push(60);
-    // print_buffer(buffer);
 
     TEST_ASSERT_EQUAL_UINT(5, buffer.size());
     TEST_ASSERT_TRUE(buffer.full());

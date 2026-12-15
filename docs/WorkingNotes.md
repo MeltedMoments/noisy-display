@@ -1474,9 +1474,9 @@ says that the size() function will not change any of the data members of the cla
 
 ### workflow
 - [] Define ClimateSample and the climate history interface.
-- [] Implement the history service using your circular buffer.
-- [] Connect it to successful climate measurements.
-- [] Verify the stored measurements via serial output.
+- [x] Implement the history service using your circular buffer.
+- [x] Connect it to successful climate measurements.
+- [x] Verify the stored measurements via serial output.
 - [] Add the history API endpoint.
 - [] Write Python integration tests.
 - [] Display the history graph in BoardStatus.

@@ -11,6 +11,7 @@
 #include "time_service.h"
 #include "clients/openweather.h"
 #include "sensors/climate.h"
+#include "logging/climate_history.h"
 
 constexpr uint32_t OPENWEATHER_REQUEST_INTERVAL_MS = 10UL * 60 * 1000;
 constexpr float AMSTERDAM_LATITUDE = 52.37;
@@ -159,12 +160,27 @@ static void handle_led() {
 }
 
 
+// static void handle_climate_history() {
+//     Serial.println("GET /api/climate/history");
+//     JsonDocument doc;
+
+//     // Board
+// // JsonArray data = doc["data"].to<JsonArray>();    
+//     JsonArray climate = doc["climate_history"].to<JsonArray>();
+
+//     board["name"] = board_name();
+//     board["uptime_ms"] = millis();
+//     board["led_on"] = led_state; 
+
+// }
+
 static void register_routes() {
     auto& server = get_web_server();
 
     server.on("/uptime", HTTP_GET, handle_uptime);
     server.on("/api/status", HTTP_GET, handle_status);
     server.on("/api/led", HTTP_POST, handle_led);
+    // server.on("/api/climate/history", HTTP_GET, handle_climate_history);
 }
 
 
@@ -254,6 +270,11 @@ static void handle_network_services() {
 
 void loop() {
     heartbeat();
-    update_climate();
+    if (update_climate()) {
+        CurrentClimate current {};
+        get_current_climate(current);
+        update_climate_history(current);
+        print_climate_history();
+    }
     handle_network_services();
 }
