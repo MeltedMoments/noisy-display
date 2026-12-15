@@ -20,9 +20,9 @@ void test_initial_state() {
     CircularBuffer buffer;
 
     TEST_ASSERT_EQUAL_UINT(0, buffer.size());
-    // TEST_ASSERT_EQUAL_UINT(5, buffer.capacity());
-    // TEST_ASSERT_TRUE(buffer.empty());
-    // TEST_ASSERT_FALSE(buffer.full());
+    TEST_ASSERT_EQUAL_UINT(5, buffer.capacity());
+    TEST_ASSERT_TRUE(buffer.empty());
+    TEST_ASSERT_FALSE(buffer.full());
 }
 
 // --------------------------------------------------

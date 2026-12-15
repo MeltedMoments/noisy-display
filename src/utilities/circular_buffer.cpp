@@ -1,5 +1,4 @@
 // circular_buffer.h
-#pragma once
 
 #include <cstddef>
 #include "circular_buffer.h"
@@ -9,12 +8,22 @@
 //     bool get(std::size_t index, int& value) const;
 
 std::size_t CircularBuffer::size() const {
+    return count;
+}
+
+
+std::size_t CircularBuffer::capacity() const {
     return CAPACITY;
 }
-//     std::size_t capacity() const;
 
-//     bool full() const;
-//     bool empty() const;
+
+bool CircularBuffer::full() const {
+    return count == CAPACITY;
+}
+
+bool CircularBuffer::empty() const {
+    return count == 0;
+}
 
 //     void clear();
 
