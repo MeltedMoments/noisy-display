@@ -13,12 +13,13 @@ void tearDown() {}
 // --------------------------------
 // Test helpers
 // --------------------------------
+template <typename T, std::size_t Capacity>
 static void assert_value(
-    const CircularBuffer<int, 5>& buffer,
+    const CircularBuffer<T, Capacity>& buffer,
     std::size_t index,
-    int expected
+    const T& expected
 ) {
-    int actual = 0;
+    T actual {};
 
     TEST_ASSERT_TRUE(buffer.get(index, actual));
     TEST_ASSERT_EQUAL_INT(expected, actual);
