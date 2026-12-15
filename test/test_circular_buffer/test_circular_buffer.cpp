@@ -2,6 +2,7 @@
 
 #include <unity.h>
 #include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <stdio.h>
 
@@ -413,6 +414,145 @@ void test_large_capacity_wraparound() {
     }
 }
 
+
+// --------------------------------------------------
+// Different primitive types
+// --------------------------------------------------
+
+void test_float_values() {
+    CircularBuffer<float, 3> buffer;
+
+    buffer.push(20.5f);
+    buffer.push(21.3f);
+    buffer.push(-5.2f);
+    buffer.push(18.7f);
+
+    TEST_ASSERT_EQUAL_UINT(3, buffer.size());
+
+    float value = 0.0f;
+
+    TEST_ASSERT_TRUE(buffer.get(0, value));
+    TEST_ASSERT_FLOAT_WITHIN(0.0001f, 21.3f, value);
+
+    TEST_ASSERT_TRUE(buffer.get(1, value));
+    TEST_ASSERT_FLOAT_WITHIN(0.0001f, -5.2f, value);
+
+    TEST_ASSERT_TRUE(buffer.get(2, value));
+    TEST_ASSERT_FLOAT_WITHIN(0.0001f, 18.7f, value);
+}
+
+
+void test_bool_values() {
+    CircularBuffer<bool, 3> buffer;
+
+    buffer.push(true);
+    buffer.push(false);
+    buffer.push(true);
+    buffer.push(false);
+
+    TEST_ASSERT_EQUAL_UINT(3, buffer.size());
+
+    assert_value(buffer, 0, false);
+    assert_value(buffer, 1, true);
+    assert_value(buffer, 2, false);
+}
+
+
+// --------------------------------------------------
+// Struct storage
+// --------------------------------------------------
+
+struct TestSample {
+    std::uint32_t timestamp;
+    float temperature;
+    float humidity;
+};
+
+static void assert_sample(
+    const TestSample& expected,
+    const TestSample& actual
+) {
+    TEST_ASSERT_EQUAL_UINT32(
+        expected.timestamp, actual.timestamp
+    );
+
+    TEST_ASSERT_FLOAT_WITHIN(
+        0.0001f, expected.temperature, actual.temperature
+    );
+
+    TEST_ASSERT_FLOAT_WITHIN(
+        0.0001f, expected.humidity, actual.humidity
+    );
+}
+
+
+void test_struct_storage() {
+    CircularBuffer<TestSample, 3> buffer;
+
+    const TestSample sample{1000, 21.5f, 52.3f};
+
+    buffer.push(sample);
+
+    TestSample actual{};
+
+    TEST_ASSERT_EQUAL_UINT(1, buffer.size());
+    TEST_ASSERT_TRUE(buffer.get(0, actual));
+
+    assert_sample(sample, actual);
+}
+
+
+void test_struct_overwrite() {
+    CircularBuffer<TestSample, 3> buffer;
+
+    const TestSample samples[] = {
+        {1000, 20.0f, 50.0f},
+        {1015, 20.5f, 51.0f},
+        {1030, 21.0f, 52.0f},
+        {1045, 21.5f, 53.0f}
+    };
+
+    for (const auto& sample : samples) {
+        buffer.push(sample);
+    }
+
+    TEST_ASSERT_EQUAL_UINT(3, buffer.size());
+    TEST_ASSERT_TRUE(buffer.full());
+
+    for (std::size_t i = 0; i < 3; ++i) {
+        TestSample actual{};
+
+        TEST_ASSERT_TRUE(buffer.get(i, actual));
+        assert_sample(samples[i + 1], actual);
+    }
+}
+
+
+void test_struct_copy_semantics() {
+    CircularBuffer<TestSample, 3> buffer;
+
+    TestSample sample{1000, 21.5f, 52.3f};
+    const TestSample original = sample;
+
+    buffer.push(sample);
+
+    // Modify the original after pushing.
+    sample.timestamp = 2000;
+    sample.temperature = 99.0f;
+    sample.humidity = 0.0f;
+
+    TestSample actual{};
+
+    TEST_ASSERT_TRUE(buffer.get(0, actual));
+    assert_sample(original, actual);
+
+    // Modify the retrieved copy.
+    actual.temperature = -10.0f;
+
+    // The stored value should remain unchanged.
+    TEST_ASSERT_TRUE(buffer.get(0, actual));
+    assert_sample(original, actual);
+}
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -449,6 +589,13 @@ int main() {
     RUN_TEST(test_capacity_one_clear_and_reuse);
     RUN_TEST(test_capacity_two_wraparound);
     RUN_TEST(test_large_capacity_wraparound);
+
+    RUN_TEST(test_float_values);
+    RUN_TEST(test_bool_values);
+    
+    RUN_TEST(test_struct_storage);
+    RUN_TEST(test_struct_overwrite);
+    RUN_TEST(test_struct_copy_semantics);
 
     return UNITY_END();
 }
