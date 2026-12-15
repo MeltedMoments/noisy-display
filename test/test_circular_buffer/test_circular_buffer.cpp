@@ -14,7 +14,7 @@ void tearDown() {}
 // Test helpers
 // --------------------------------
 static void assert_value(
-    const CircularBuffer<int>& buffer,
+    const CircularBuffer<int, 5>& buffer,
     std::size_t index,
     int expected
 ) {
@@ -25,14 +25,14 @@ static void assert_value(
 }
 
 
-static void fill_buffer(CircularBuffer<int>& buffer) {
+static void fill_buffer(CircularBuffer<int, 5>& buffer) {
     for (int i=0, value=10; i < buffer.capacity(); i++, value += 10) {
         buffer.push(value);
     }
 }
 
 
-static void print_buffer(CircularBuffer<int>& buffer) {
+static void print_buffer(CircularBuffer<int, 5>& buffer) {
     int actual = 0;
     for (int i=0; i < buffer.capacity(); i++) {
         buffer.get(i, actual);
@@ -45,7 +45,7 @@ static void print_buffer(CircularBuffer<int>& buffer) {
 // --------------------------------
 
 void test_initial_state() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
 
     TEST_ASSERT_EQUAL_UINT(0, buffer.size());
     TEST_ASSERT_EQUAL_UINT(5, buffer.capacity());
@@ -58,7 +58,7 @@ void test_initial_state() {
 // --------------------------------------------------
 
 void test_push_single_value() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
 
     buffer.push(42);
 
@@ -71,7 +71,7 @@ void test_push_single_value() {
 
 
 void test_push_multiple_values() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
 
     buffer.push(10);
     buffer.push(20);
@@ -86,7 +86,7 @@ void test_push_multiple_values() {
 
 
 void test_read_does_not_remove_value() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
 
     buffer.push(42);
 
@@ -98,7 +98,7 @@ void test_read_does_not_remove_value() {
 
 
 void test_zero_and_negative_values() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
 
     buffer.push(0);
     buffer.push(-42);
@@ -113,7 +113,7 @@ void test_zero_and_negative_values() {
 // --------------------------------------------------
 
 void test_fill_to_capacity() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
 
     fill_buffer(buffer);
 
@@ -131,7 +131,7 @@ void test_fill_to_capacity() {
 
 
 void test_overwrite_oldest_value() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
 
     fill_buffer(buffer);
     // print_buffer(buffer);
@@ -151,7 +151,7 @@ void test_overwrite_oldest_value() {
 
 
 void test_multiple_wraparounds() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
 
     for (int value = 1; value <= 17; ++value) {
         buffer.push(value);
@@ -173,7 +173,7 @@ void test_multiple_wraparounds() {
 // --------------------------------------------------
 
 void test_get_from_empty_buffer() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
     int value = 0;
 
     TEST_ASSERT_FALSE(buffer.get(0, value));
@@ -181,7 +181,7 @@ void test_get_from_empty_buffer() {
 
 
 void test_get_invalid_index_partially_full() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
     int value = 0;
 
     buffer.push(10);
@@ -193,7 +193,7 @@ void test_get_invalid_index_partially_full() {
 
 
 void test_get_invalid_index_full() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
     int value = 0;
 
     fill_buffer(buffer);
@@ -204,7 +204,7 @@ void test_get_invalid_index_full() {
 
 
 void test_get_extreme_index() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
     int value = 0;
 
     fill_buffer(buffer);
@@ -219,7 +219,7 @@ void test_get_extreme_index() {
 
 
 void test_failed_get_preserves_output_value() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
     int value = 99;
 
     buffer.push(10);
@@ -233,7 +233,7 @@ void test_failed_get_preserves_output_value() {
 // --------------------------------------------------
 
 void test_clear_empty_buffer() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
 
     buffer.clear();
 
@@ -244,7 +244,7 @@ void test_clear_empty_buffer() {
 
 
 void test_clear_partially_full_buffer() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
     int value = 0;
 
     buffer.push(10);
@@ -260,7 +260,7 @@ void test_clear_partially_full_buffer() {
 
 
 void test_clear_full_buffer() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
 
     fill_buffer(buffer);
 
@@ -274,7 +274,7 @@ void test_clear_full_buffer() {
 
 
 void test_reuse_after_clear_and_wraparound() {
-    CircularBuffer<int> buffer;
+    CircularBuffer<int, 5> buffer;
 
     fill_buffer(buffer);
     buffer.push(60);
@@ -310,8 +310,8 @@ void test_reuse_after_clear_and_wraparound() {
 // --------------------------------------------------
 
 void test_independent_buffers() {
-    CircularBuffer<int> first;
-    CircularBuffer<int> second;
+    CircularBuffer<int, 5> first;
+    CircularBuffer<int, 5> second;
 
     first.push(10);
     second.push(20);

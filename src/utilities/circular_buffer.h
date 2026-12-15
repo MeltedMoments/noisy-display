@@ -3,7 +3,7 @@
 
 #include <cstddef>
 
-template <typename T>
+template <typename T, std::size_t Capacity>
 class CircularBuffer {
 
 public:
@@ -19,27 +19,29 @@ public:
     void clear();
 
 private:
-    static constexpr std::size_t CAPACITY = 5;
+    static_assert(Capacity > 0, "Capacity must be positive");
 
-    T buffer[CAPACITY] {};
+    // static constexpr std::size_t Capacity = Capacity;
+
+    T buffer[Capacity] {};
     std::size_t next_write = 0;      
     std::size_t count = 0;
 };
 
 
 // write to the next_write/end
-template <typename T>
-void CircularBuffer<T>::push(const T& value) {
+template <typename T, std::size_t Capacity>
+void CircularBuffer<T, Capacity>::push(const T& value) {
     buffer[next_write] = value;
-    next_write = (next_write + 1) % CAPACITY;
-    if (count < CAPACITY) {
+    next_write = (next_write + 1) % Capacity;
+    if (count < Capacity) {
         count++;
     }
 }
 
 
-template <typename T>
-bool CircularBuffer<T>::get(std::size_t index, T& value) const {
+template <typename T, std::size_t Capacity>
+bool CircularBuffer<T, Capacity>::get(std::size_t index, T& value) const {
     if (index >= count) {
         return false;
     }
@@ -47,38 +49,37 @@ bool CircularBuffer<T>::get(std::size_t index, T& value) const {
     // - When the buffer is partially filled, the oldest value is at physical index 0.
     // - When the buffer is full, the oldest value is at next_write.   
     const std::size_t oldest = full() ? next_write : 0;
-    const std::size_t physical = (oldest + index) % CAPACITY;
+    const std::size_t physical = (oldest + index) % Capacity;
     value = buffer[physical];
     return true;
 }
 
-template <typename T>
-
-std::size_t CircularBuffer<T>::size() const {
+template <typename T, std::size_t Capacity>
+std::size_t CircularBuffer<T, Capacity>::size() const {
     return count;
 }
 
 
-template <typename T>
-std::size_t CircularBuffer<T>::capacity() const {
-    return CAPACITY;
+template <typename T, std::size_t Capacity>
+std::size_t CircularBuffer<T, Capacity>::capacity() const {
+    return Capacity;
 }
 
 
-template <typename T>
-bool CircularBuffer<T>::full() const {
-    return count == CAPACITY;
+template <typename T, std::size_t Capacity>
+bool CircularBuffer<T, Capacity>::full() const {
+    return count == Capacity;
 }
 
 
-template <typename T>
-bool CircularBuffer<T>::empty() const {
+template <typename T, std::size_t Capacity>
+bool CircularBuffer<T, Capacity>::empty() const {
     return count == 0;
 }
 
 
-template <typename T>
-void CircularBuffer<T>::clear() {
+template <typename T, std::size_t Capacity>
+void CircularBuffer<T, Capacity>::clear() {
     next_write = 0;
     count = 0;
 }    
