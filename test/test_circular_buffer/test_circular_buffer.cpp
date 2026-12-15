@@ -51,6 +51,43 @@ void test_push_single_value() {
     assert_value(buffer, 0, 42);
 }
 
+
+void test_push_multiple_values() {
+    CircularBuffer buffer;
+
+    buffer.push(10);
+    buffer.push(20);
+    buffer.push(30);
+
+    TEST_ASSERT_EQUAL_UINT(3, buffer.size());
+
+    assert_value(buffer, 0, 10);
+    assert_value(buffer, 1, 20);
+    assert_value(buffer, 2, 30);
+}
+
+
+void test_read_does_not_remove_value() {
+    CircularBuffer buffer;
+
+    buffer.push(42);
+
+    assert_value(buffer, 0, 42);
+    assert_value(buffer, 0, 42);
+
+    TEST_ASSERT_EQUAL_UINT(1, buffer.size());
+}
+
+
+void test_zero_and_negative_values() {
+    CircularBuffer buffer;
+
+    buffer.push(0);
+    buffer.push(-42);
+
+    assert_value(buffer, 0, 0);
+    assert_value(buffer, 1, -42);
+}
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -61,9 +98,9 @@ int main() {
     RUN_TEST(test_initial_state);
 
     RUN_TEST(test_push_single_value);
-    // RUN_TEST(test_push_multiple_values);
-    // RUN_TEST(test_read_does_not_remove_value);
-    // RUN_TEST(test_zero_and_negative_values);
+    RUN_TEST(test_push_multiple_values);
+    RUN_TEST(test_read_does_not_remove_value);
+    RUN_TEST(test_zero_and_negative_values);
 
     // RUN_TEST(test_fill_to_capacity);
     // RUN_TEST(test_overwrite_oldest_value);
