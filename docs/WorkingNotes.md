@@ -1468,6 +1468,22 @@ says that the size() function will not change any of the data members of the cla
 - unity testing
 ```$ pio test -e native -f test_circular_buffer```
 
+- Okay, circbuff successfully implemented, also with templates. all tests green.
+
+- Moving on to actually using it:
+
+### workflow
+- [] Define ClimateSample and the climate history interface.
+- [] Implement the history service using your circular buffer.
+- [] Connect it to successful climate measurements.
+- [] Verify the stored measurements via serial output.
+- [] Add the history API endpoint.
+- [] Write Python integration tests.
+- [] Display the history graph in BoardStatus.
+- [] Experiment with larger buffers and PSRAM.
+- [] Eventually investigate persistent storage in LittleFS.
+
+
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
