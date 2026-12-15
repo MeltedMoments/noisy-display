@@ -21,8 +21,6 @@ public:
 private:
     static_assert(Capacity > 0, "Capacity must be positive");
 
-    // static constexpr std::size_t Capacity = Capacity;
-
     T buffer[Capacity] {};
     std::size_t next_write = 0;      
     std::size_t count = 0;
@@ -53,6 +51,7 @@ bool CircularBuffer<T, Capacity>::get(std::size_t index, T& value) const {
     value = buffer[physical];
     return true;
 }
+
 
 template <typename T, std::size_t Capacity>
 std::size_t CircularBuffer<T, Capacity>::size() const {
