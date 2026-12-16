@@ -25,16 +25,6 @@ function readableBytes(bytes) {
     return (bytes / Math.pow(1024, i)).toFixed(2) * 1 + ' ' + sizes[i];
 }
 
-
-function destoryCanvas(canvasName) {
-    // Destroy any existing canvases
-    let chartStatus = Chart.getChart(canvasName); 
-    if (chartStatus != undefined) {
-        chartStatus.destroy();
-    }
-}
-
-
 /**
  * Convert milliseconds to a duration object
  * @param {number} milliseconds - The number of milliseconds
@@ -246,45 +236,34 @@ function updateClimate(climate) {
 
 function parseClimateTimestamps(climate_data){
     if (climate_data == null) {
-        return;
+        return [];
     }
 
-    const count = climate_data.meta.returned_samples;
-    var timestamps = [];
-    for (let i = 0; i < count ; i++) {
-        const timestamp = formatTimestamp(
-            climate_data.climate_history[i].timestamp, false);
-        timestamps.push(timestamp);
-    }
-
-    console.log(timestamps);
-    return timestamps;
+    return climate_data.climate_history.map(
+        sample => formatTimestamp(sample.timestamp, false)
+    );
 }
 
 
-function updateTemperatureGraph(climate_data) {
-    var count;
+function updateTemperatureGraph(climate_data, timestamps) {
     if (climate_data == null) {
         return;
     }
 
-    count = climate_data.meta.returned_samples;
-    const temperatures = [];
-    for (let i = 0; i < count ; i++) {
-        temperatures.push(climate_data.climate_history[i].temperature)
-    }
+    // map the temperatures into an array
+    const temperatures = climate_data.climate_history.map(
+        sample => sample.temperature
+    );
 
-    console.log(temperatures);
-
-    const timestamps = parseClimateTimestamps(climate_data);
-
-    // Destroy any existing canvases
     const canvasName = "climate-temperature-canvas";
-    destoryCanvas(canvasName);
-    // let chartStatus = Chart.getChart("climate-temperature-canvas"); 
-    // if (chartStatus != undefined) {
-    //     chartStatus.destroy();
-    // }
+    const chart = Chart.getChart(canvasName); 
+
+    if (chart) {
+        chart.data.labels = timestamps;
+        chart.data.datasets[0].data = temperatures;
+        chart.update('none');
+        return;
+    }
 
     new Chart(
         document.getElementById(canvasName),
@@ -322,27 +301,25 @@ function updateHumidityGraph() {
     );
 }
 
-function updateClimateGraphs() {
-    updateTemperatureGraph();
-    updateHumidityGraph();
-}
+// function updateClimateGraphs() {
+//     updateTemperatureGraph();
+//     updateHumidityGraph();
+// }
 
 
 async function retrieveClimateHistory() {
     try {
         const response = await fetch(CLIMATE_URL);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
         const data = await response.json();
 
-        // console.log(data);
-        updateTemperatureGraph(data);
-        // updateHeader(data);
-        // updateNetwork(data.wifi);
-        // updateBoard(data);
-        // updateWeather(data.weather);
-        // updateClimate(data.climate);
+        const timestamps = parseClimateTimestamps(data);
+        updateTemperatureGraph(data, timestamps);
     } catch (error) {
-        setConnectionStatus('unknown');
-        console.error("Status retrieval failed", error);
+        console.error("Climate history retrieval failed", error);
     }
 }   
 
@@ -368,4 +345,3 @@ setInterval(updateStatus, 5000);
 retrieveClimateHistory();
 setInterval(retrieveClimateHistory, 10000);     
 
-// updateClimateGraphs();
