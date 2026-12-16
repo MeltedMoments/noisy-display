@@ -282,6 +282,50 @@ function updateTemperatureGraph(climate_data, timestamps) {
     );
 }
 
+/**
+ * @param string canvasName - The canvas element
+ * @param [string] timestamps - The array of formatted timestamp labels
+ * @param [number] values - The array of values
+ * @param string label - The graph label
+ * @param string colour - The graph colour
+ */
+function updateClimateGraph(canvasName, timestamps, values, label, colour) {
+    // if (climate_data == null) {
+    //     return;
+    // }
+
+    // // map the temperatures into an array
+    // const temperatures = climate_data.climate_history.map(
+    //     sample => sample.temperature
+    // );
+
+    // const canvasName = "climate-temperature-canvas";
+    const chart = Chart.getChart(canvasName); 
+
+    if (chart) {
+        chart.data.labels = timestamps;
+        chart.data.datasets[0].data = values;
+        chart.update('none');
+        return;
+    }
+
+    new Chart(
+        document.getElementById(canvasName),
+        {
+            type: "line",
+            data: {
+                labels: timestamps,
+                datasets: [{
+                    label: label,
+                    data: values,
+                    borderColor: colour,
+                    tension: 0.1
+                }]
+            }
+        }
+    );
+}
+
 
 function updateHumidityGraph() {
     const temperatureChart = new Chart(
@@ -317,7 +361,15 @@ async function retrieveClimateHistory() {
         const data = await response.json();
 
         const timestamps = parseClimateTimestamps(data);
-        updateTemperatureGraph(data, timestamps);
+        const history = data.climate_history;
+        updateClimateGraph(
+            "climate-temperature-canvas",
+            timestamps,
+            history.map(sample => sample.temperature),
+            "Temperature (°C)",
+            "steelblue"
+        );
+        // updateTemperatureGraph(data, timestamps);
     } catch (error) {
         console.error("Climate history retrieval failed", error);
     }
