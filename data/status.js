@@ -266,15 +266,22 @@ function updateClimateGraph(canvasName, timestamps, values, label, colour) {
         document.getElementById(canvasName),
         {
             type: "line",
+            options: {
+                elements: {
+                    point: {
+                        radius: 0
+                    }
+                }
+            },
             data: {
                 labels: timestamps,
                 datasets: [{
                     label: label,
                     data: values,
                     borderColor: colour,
-                    tension: 0.1
+                    tension: 0
                 }]
-            }
+            },
         }
     );
 }
