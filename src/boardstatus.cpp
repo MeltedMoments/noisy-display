@@ -175,9 +175,18 @@ static void handle_climate_history() {
     Serial.println("GET /api/climate/history");
 
     JsonDocument doc;
+
+    JsonObject meta = doc["meta"].to<JsonObject>();
     JsonArray climate_history = doc["climate_history"].to<JsonArray>();
 
     const std::size_t count = climate_history_size();
+    // TBD fix this
+    const std::size_t limit = count;    // TBD change this when limit used
+
+    // Meta data
+    meta["available_samples"] = count;
+    meta["returned_samples"] = limit;  
+
     ClimateSample result {};
 
     for (std::size_t i = 0; i < count ; i++) {

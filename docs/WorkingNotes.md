@@ -1499,6 +1499,16 @@ says that the size() function will not change any of the data members of the cla
 - continue with climate-history: get_climate_sample()
 - figure out how to send as json list of climate-sample objects
 
+### climate-history
+Basic /api/climate/history works:
+- [x] Make the small change to the existing handler.
+- [] Add meta data
+- [] Add the first four integration tests and get them green on Swift.
+- [] Implement and validate the optional limit parameter.
+- [] Add the limit tests.
+- [] Add the sensor-dependent and periodic recording tests.
+- [] Start displaying the history on the BoardStatus web page.
+
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
