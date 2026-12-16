@@ -1502,8 +1502,8 @@ says that the size() function will not change any of the data members of the cla
 ### climate-history
 Basic /api/climate/history works:
 - [x] Make the small change to the existing handler.
-- [] Add meta data
-- [] Add the first four integration tests and get them green on Swift.
+- [x] Add meta data
+- [x] Add the first four integration tests and get them green on Swift.
 - [] Implement and validate the optional limit parameter.
 - [] Add the limit tests.
 - [] Add the sensor-dependent and periodic recording tests.

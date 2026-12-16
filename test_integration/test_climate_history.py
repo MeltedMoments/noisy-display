@@ -74,3 +74,12 @@ def test_climate_history_chronological_order(client, base_url):
     timestamps = [sample["timestamp"] for sample in history]
 
     assert timestamps == sorted(timestamps)
+
+
+@pytest.mark.parametrize("limit", [1, 2, 5, 10])
+def test_climate_history_limit(client, base_url, limit):
+    history = get_climate_history(
+        client, base_url, params={"limit": limit}
+    )
+
+    assert len(history) <= limit

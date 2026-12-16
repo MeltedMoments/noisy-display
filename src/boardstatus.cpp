@@ -171,6 +171,27 @@ static ClimateSample get_latest_climate_sample() {
 }
 
 
+// if param not found, returns default_value
+static bool get_limit_parameter(std::string param, std::size_t& value) {
+    JsonDocument request;
+    DeserializationError error = 
+        deserializeJson(request, get_web_server().arg("plain"));
+    if (error) {
+        Serial.println(error.c_str());
+        return false;
+    }
+
+    if (! request[param].is<int>()) {
+        handle_bad_request("missing or invalid parameter"); // tbd: add param name
+        return false;
+    }
+
+    value = request[param].as<int>();
+    Serial.printf("limit %d\r\n", value);
+    return true;
+}
+
+
 static void handle_climate_history() {
     Serial.println("GET /api/climate/history");
 
@@ -180,8 +201,15 @@ static void handle_climate_history() {
     JsonArray climate_history = doc["climate_history"].to<JsonArray>();
 
     const std::size_t count = climate_history_size();
-    // TBD fix this
-    const std::size_t limit = count;    // TBD change this when limit used
+    // hmm, if bad or no limit request --> unlimited
+    std::size_t limit;    // TBD change this when limit used
+    if (! get_limit_parameter("limit", limit)) {
+        limit = count;
+    }
+
+    // Set the limit selection
+    const std::size_t returned_count = std::min(count, limit);
+    const std::size_t start = count - returned_count;
 
     // Meta data
     meta["available_samples"] = count;
@@ -189,7 +217,7 @@ static void handle_climate_history() {
 
     ClimateSample result {};
 
-    for (std::size_t i = 0; i < count ; i++) {
+    for (std::size_t i = start; i < count ; i++) {
         if (get_climate_sample(i, result)) {
             JsonObject sample = climate_history.add<JsonObject>();
             sample["timestamp"] = result.timestamp;
@@ -200,6 +228,7 @@ static void handle_climate_history() {
 
     send_json(doc);
 }
+
 
 static void register_routes() {
     auto& server = get_web_server();

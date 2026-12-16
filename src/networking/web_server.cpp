@@ -1,5 +1,7 @@
 // web_server.cpp
 
+#include <cstdlib>
+#include <cerrno>
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <WebServer.h>
@@ -10,6 +12,34 @@ static WebServer server(80);
 
 WebServer& get_web_server() {
     return server;
+}
+
+
+bool parse_positive_int(const String& input, long& result) {
+    const char* start = input.c_str();
+    char* end = nullptr;
+
+    // strtol() returns where parsing stopping in end
+    errno = 0;
+    const long value = std::strtol(start, &end, 10);        // base 10
+
+    if (start == end) {
+        // no number found
+        return false;      
+    }
+
+    if (*end != '\0') {
+        // parsing incomplete, bad string (not an int)
+        return false;
+    }
+
+    if (errno == ERANGE || value <=0) {
+        // bad value
+        return false;
+    }
+
+    result = value;
+    return true;
 }
 
 
