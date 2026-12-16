@@ -15,5 +15,6 @@ struct ClimateSample {
 void clear_climate_history();
 std::size_t climate_history_size();
 void record_climate_sample(const ClimateSample& climate);
-void print_climate_history();
 bool get_climate_sample(std::size_t index, ClimateSample& sample);
+
+void print_climate_history();       // temp debugging 

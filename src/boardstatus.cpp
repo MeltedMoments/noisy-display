@@ -159,6 +159,7 @@ static void handle_led() {
     send_json(doc);
 }
 
+
 static ClimateSample get_latest_climate_sample() {
     CurrentClimate climate {};
     get_current_climate(climate);
@@ -169,19 +170,27 @@ static ClimateSample get_latest_climate_sample() {
     return sample;
 }
 
-// static void handle_climate_history() {
-//     Serial.println("GET /api/climate/history");
-//     JsonDocument doc;
 
-//     // Board
-// // JsonArray data = doc["data"].to<JsonArray>();    
-//     JsonArray climate = doc["climate_history"].to<JsonArray>();
+static void handle_climate_history() {
+    Serial.println("GET /api/climate/history");
 
-//     board["name"] = board_name();
-//     board["uptime_ms"] = millis();
-//     board["led_on"] = led_state; 
+    JsonDocument doc;
+    JsonArray climate_history = doc["climate_history"].to<JsonArray>();
 
-// }
+    const std::size_t count = climate_history_size();
+    ClimateSample result {};
+
+    for (std::size_t i = 0; i < count ; i++) {
+        if (get_climate_sample(i, result)) {
+            JsonObject sample = climate_history.add<JsonObject>();
+            sample["timestamp"] = result.timestamp;
+            sample["temperature"] = result.temperature;
+            sample["humidity"] = result.humidity;
+        }
+    }
+
+    send_json(doc);
+}
 
 static void register_routes() {
     auto& server = get_web_server();
@@ -189,7 +198,7 @@ static void register_routes() {
     server.on("/uptime", HTTP_GET, handle_uptime);
     server.on("/api/status", HTTP_GET, handle_status);
     server.on("/api/led", HTTP_POST, handle_led);
-    // server.on("/api/climate/history", HTTP_GET, handle_climate_history);
+    server.on("/api/climate/history", HTTP_GET, handle_climate_history);
 }
 
 

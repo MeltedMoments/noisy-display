@@ -1483,7 +1483,6 @@ says that the size() function will not change any of the data members of the cla
 - [] Experiment with larger buffers and PSRAM.
 - [] Eventually investigate persistent storage in LittleFS.
 
-
 ### eod
 - okay, pretty successful. circular buffer implemented as template class, and tested
 - started working on climate-history implementation
@@ -1494,6 +1493,12 @@ says that the size() function will not change any of the data members of the cla
 - finish implementing the api endpoint
 - work on get_climate_sample()
 
+## 20261216
+- okay, skip the cat shop today, xmas presents are thought of, still to be ordered
+- see how far we get today, graphing would be nice...
+- continue with climate-history: get_climate_sample()
+- figure out how to send as json list of climate-sample objects
+
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
@@ -1501,7 +1506,7 @@ says that the size() function will not change any of the data members of the cla
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
 
-## Useful links
+## Useful linkss
 - Table generator: https://tabletomarkdown.com/generate-markdown-table/
 - Markdown tree structure: https://devtool.tech/en/tree
 

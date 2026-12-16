@@ -27,6 +27,12 @@ void record_climate_sample(const ClimateSample& sample) {
 }
 
 
+bool get_climate_sample(std::size_t index, ClimateSample& sample) {
+    return history.get(index, sample);
+}
+
+
+// Careful prints everything!
 void print_climate_history() {
     ClimateSample actual {};
     for (int i=0; i < history.size(); i++) {
