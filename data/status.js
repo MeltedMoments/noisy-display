@@ -245,43 +245,6 @@ function parseClimateTimestamps(climate_data){
 }
 
 
-function updateTemperatureGraph(climate_data, timestamps) {
-    if (climate_data == null) {
-        return;
-    }
-
-    // map the temperatures into an array
-    const temperatures = climate_data.climate_history.map(
-        sample => sample.temperature
-    );
-
-    const canvasName = "climate-temperature-canvas";
-    const chart = Chart.getChart(canvasName); 
-
-    if (chart) {
-        chart.data.labels = timestamps;
-        chart.data.datasets[0].data = temperatures;
-        chart.update('none');
-        return;
-    }
-
-    new Chart(
-        document.getElementById(canvasName),
-        {
-            type: "line",
-            data: {
-                labels: timestamps,
-                datasets: [{
-                    label: "Temperature (°C)",
-                    data: temperatures,
-                    borderColor: "steelblue",
-                    tension: 0.1
-                }]
-            }
-        }
-    );
-}
-
 /**
  * @param string canvasName - The canvas element
  * @param [string] timestamps - The array of formatted timestamp labels
@@ -290,16 +253,6 @@ function updateTemperatureGraph(climate_data, timestamps) {
  * @param string colour - The graph colour
  */
 function updateClimateGraph(canvasName, timestamps, values, label, colour) {
-    // if (climate_data == null) {
-    //     return;
-    // }
-
-    // // map the temperatures into an array
-    // const temperatures = climate_data.climate_history.map(
-    //     sample => sample.temperature
-    // );
-
-    // const canvasName = "climate-temperature-canvas";
     const chart = Chart.getChart(canvasName); 
 
     if (chart) {
@@ -327,30 +280,6 @@ function updateClimateGraph(canvasName, timestamps, values, label, colour) {
 }
 
 
-function updateHumidityGraph() {
-    const temperatureChart = new Chart(
-        document.getElementById("climate-humidity-canvas"),
-        {
-            type: "line",
-            data: {
-                labels: ["12:00", "12:01", "12:02", "12:03"],
-                datasets: [{
-                    label: "Humidity (%)",
-                    data: [58.5, 58.6, 57.3, 58.1],
-                    borderColor: "mediumvioletred",
-                    tension: 0.1
-                }]
-            }
-        }
-    );
-}
-
-// function updateClimateGraphs() {
-//     updateTemperatureGraph();
-//     updateHumidityGraph();
-// }
-
-
 async function retrieveClimateHistory() {
     try {
         const response = await fetch(CLIMATE_URL);
@@ -362,6 +291,7 @@ async function retrieveClimateHistory() {
 
         const timestamps = parseClimateTimestamps(data);
         const history = data.climate_history;
+
         updateClimateGraph(
             "climate-temperature-canvas",
             timestamps,
@@ -369,7 +299,14 @@ async function retrieveClimateHistory() {
             "Temperature (°C)",
             "steelblue"
         );
-        // updateTemperatureGraph(data, timestamps);
+
+        updateClimateGraph(
+            "climate-humidity-canvas",
+            timestamps,
+            history.map(sample => sample.humidity),
+            "Humidity (%)",
+            "mediumvioletred"
+        );
     } catch (error) {
         console.error("Climate history retrieval failed", error);
     }
