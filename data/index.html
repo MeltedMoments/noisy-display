@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1">
-    <title>Board Status</title>
+    <title>Board Status</title> 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3"></script>
     <script src="/status.js" defer></script>
     <link rel="stylesheet" href="/reset.css"/>    
     <link rel="stylesheet" href="/style.css"/>    
@@ -97,6 +98,24 @@
             </div>
         </section>
 
+        <!-- Local temperature graph -->
+        <section class="card stack" id="climate-temperature-card" hidden>
+            <h2 class="card-title">Temperature</h2>
+
+            <div>
+                <canvas id="climate-temperature-canvas"></canvas>
+            </div>
+
+        </section>
+
+        <!-- Local humidity graph -->
+        <section class="card stack" id="climate-humidity-card" hidden>
+            <h2 class="card-title">Humidity</h2>
+            <div>
+                <canvas id="climate-humidity-canvas"></canvas>
+            </div>
+        </section>
+
         <!-- Network -->
         <section class="card stack">
             <h2 class="card-title">Network</h2>
@@ -141,7 +160,7 @@
                 <span class="text-muted">Free PSRAM</span>
                 <span id="psram_free_bytes">--</span>
             </div>
-            
+
             <div class="spread">
                 <label class="text-muted" for="led">Onboard LED</label>
                 <input type="checkbox" 

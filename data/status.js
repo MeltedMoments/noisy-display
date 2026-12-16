@@ -213,6 +213,8 @@ function updateClimate(climate) {
     }
 
     document.getElementById("climate-card").hidden = ! climate.available;
+    document.getElementById("climate-temperature-card").hidden = ! climate.available;
+    document.getElementById("climate-humidity-card").hidden = ! climate.available;
     document.getElementById("climate_temperature").textContent = 
         Number(climate.temperature).toFixed(1) + "\xB0";
     document.getElementById("climate_humidity").textContent = 
@@ -220,6 +222,50 @@ function updateClimate(climate) {
     document.getElementById("climate_last_retrieved").textContent = 
         formatTimestamp(climate.last_retrieved);
 }
+
+
+function updateTemperatureGraph() {
+    const temperatureChart = new Chart(
+        document.getElementById("climate-temperature-canvas"),
+        {
+            type: "line",
+            data: {
+                labels: ["12:00", "12:01", "12:02", "12:03"],
+                datasets: [{
+                    label: "Temperature (°C)",
+                    data: [21.2, 21.5, 21.3, 21.8],
+                    borderColor: "steelblue",
+                    tension: 0.1
+                }]
+            }
+        }
+    );
+}
+
+
+function updateHumidityGraph() {
+    const temperatureChart = new Chart(
+        document.getElementById("climate-humidity-canvas"),
+        {
+            type: "line",
+            data: {
+                labels: ["12:00", "12:01", "12:02", "12:03"],
+                datasets: [{
+                    label: "Humidity (%)",
+                    data: [58.5, 58.6, 57.3, 58.1],
+                    borderColor: "mediumvioletred",
+                    tension: 0.1
+                }]
+            }
+        }
+    );
+}
+
+function updateClimateGraphs() {
+    updateTemperatureGraph();
+    updateHumidityGraph();
+}
+
 
 async function updateStatus() {
     try {
@@ -240,3 +286,4 @@ async function updateStatus() {
 updateStatus();
 setInterval(updateStatus, 5000);     
 
+updateClimateGraphs();
