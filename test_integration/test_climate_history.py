@@ -83,3 +83,45 @@ def test_climate_history_limit(client, base_url, limit):
     )
 
     assert len(history) <= limit
+
+
+def test_climate_history_limit_returns_latest(client, base_url):
+    before = get_climate_history(client, base_url)
+
+    if len(before) < 3:
+        pytest.skip("Insufficient climate history")
+
+    limited = get_climate_history(
+        client, base_url, params={"limit": 2}
+    )
+
+    after = get_climate_history(client, base_url)
+
+    assert len(limited) == 2
+
+    assert (
+        limited == before[-2:]
+        or limited == after[-2:]
+    )
+
+
+def test_climate_history_large_limit(client, base_url):
+    history = get_climate_history(
+        client, base_url, params={"limit": 1000000}
+    )
+
+    assert len(history) <= 1000000
+
+
+@pytest.mark.parametrize(
+    "limit",
+    ["0", "-1", "abc", "1.5", "10abc", ""],
+)
+def test_climate_history_invalid_limit(client, base_url, limit):
+    response = client.get(
+        f"{base_url}{HISTORY_PATH}",
+        params={"limit": limit},
+        timeout=10,
+    )
+
+    assert response.status_code == 400
