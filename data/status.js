@@ -244,6 +244,24 @@ function updateClimate(climate) {
 }
 
 
+function parseClimateTimestamps(climate_data){
+    if (climate_data == null) {
+        return;
+    }
+
+    const count = climate_data.meta.returned_samples;
+    var timestamps = [];
+    for (let i = 0; i < count ; i++) {
+        const timestamp = formatTimestamp(
+            climate_data.climate_history[i].timestamp, false);
+        timestamps.push(timestamp);
+    }
+
+    console.log(timestamps);
+    return timestamps;
+}
+
+
 function updateTemperatureGraph(climate_data) {
     var count;
     if (climate_data == null) {
@@ -258,6 +276,8 @@ function updateTemperatureGraph(climate_data) {
 
     console.log(temperatures);
 
+    const timestamps = parseClimateTimestamps(climate_data);
+
     // Destroy any existing canvases
     const canvasName = "climate-temperature-canvas";
     destoryCanvas(canvasName);
@@ -271,7 +291,7 @@ function updateTemperatureGraph(climate_data) {
         {
             type: "line",
             data: {
-                labels: ["12:00", "12:01", "12:02", "12:03"],
+                labels: timestamps,
                 datasets: [{
                     label: "Temperature (°C)",
                     data: temperatures,
