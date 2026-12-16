@@ -1504,9 +1504,9 @@ Basic /api/climate/history works:
 - [x] Make the small change to the existing handler.
 - [x] Add meta data
 - [x] Add the first four integration tests and get them green on Swift.
-- [] Implement and validate the optional limit parameter.
-- [] Add the limit tests.
-- [] Add the sensor-dependent and periodic recording tests.
+- [x] Implement and validate the optional limit parameter.
+- [x] Add the limit tests.
+- [x] Add the sensor-dependent and periodic recording tests.
 - [] Start displaying the history on the BoardStatus web page.
 
 

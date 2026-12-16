@@ -1,5 +1,6 @@
 // boardstatus.cpp
 
+#include <cmath>
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
 #include <ArduinoJson.h>
@@ -50,6 +51,10 @@ static void set_pixel(bool led_on) {
     pixel.show();
 }
 
+
+static double round_to_2dp(double value) {
+    return std::round(value * 100.0) / 100.0;
+}
 
 static void handle_uptime() {
     Serial.println("GET /uptime");
@@ -219,8 +224,8 @@ static void handle_climate_history() {
         if (get_climate_sample(i, result)) {
             JsonObject sample = climate_history.add<JsonObject>();
             sample["timestamp"] = result.timestamp;
-            sample["temperature"] = result.temperature;
-            sample["humidity"] = result.humidity;
+            sample["temperature"] = round_to_2dp(result.temperature);
+            sample["humidity"] = round_to_2dp(result.humidity);
         }
     }
 

@@ -7,6 +7,10 @@ const STATUS_URL = DEV_MODE
     ? '/status.json'
     : '/api/status';
 
+const CLIMATE_URL = DEV_MODE 
+    ? '/climate_history.json'
+    : '/api/climate/history';
+
 const OPENWEATHER_ICON_URL = "https://openweathermap.org/payload/api/media/file/";
 
 /**
@@ -20,6 +24,16 @@ function readableBytes(bytes) {
 
     return (bytes / Math.pow(1024, i)).toFixed(2) * 1 + ' ' + sizes[i];
 }
+
+
+function destoryCanvas(canvasName) {
+    // Destroy any existing canvases
+    let chartStatus = Chart.getChart(canvasName); 
+    if (chartStatus != undefined) {
+        chartStatus.destroy();
+    }
+}
+
 
 /**
  * Convert milliseconds to a duration object
@@ -55,25 +69,31 @@ function msToTime(milliseconds) {
 }
 
 /**
- * Return a string containing number of days, hours and minutes  
  * @param {number | null} timestamp - The date
+ * @param bool includeSeconds - whether to include seconds
  */
-function formatTimestamp(timestamp) {
+function formatTimestamp(timestamp, includeSeconds=true) {
     if (timestamp == null || timestamp == 0) {
         return "<retrieval time unavailable>";
     }
 
     // use browser's default locale, but force 24-hour formatting
-    return new Date(timestamp * 1000).toLocaleTimeString(
-        undefined,
-        {
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-            hourCycle: "h23"
-        }
-    );
-
+    const options = {
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+    };
+    if (includeSeconds) {
+        options.second = "2-digit";
+    }
+    return new Date(timestamp * 1000).toLocaleTimeString(undefined, options);
+    //     {
+    //         hour: "2-digit",
+    //         minute: "2-digit",
+    //         second: "2-digit",
+    //         hourCycle: "h23"
+    //     }
+    // );
 }        
 
 /**
@@ -224,16 +244,37 @@ function updateClimate(climate) {
 }
 
 
-function updateTemperatureGraph() {
-    const temperatureChart = new Chart(
-        document.getElementById("climate-temperature-canvas"),
+function updateTemperatureGraph(climate_data) {
+    var count;
+    if (climate_data == null) {
+        return;
+    }
+
+    count = climate_data.meta.returned_samples;
+    const temperatures = [];
+    for (let i = 0; i < count ; i++) {
+        temperatures.push(climate_data.climate_history[i].temperature)
+    }
+
+    console.log(temperatures);
+
+    // Destroy any existing canvases
+    const canvasName = "climate-temperature-canvas";
+    destoryCanvas(canvasName);
+    // let chartStatus = Chart.getChart("climate-temperature-canvas"); 
+    // if (chartStatus != undefined) {
+    //     chartStatus.destroy();
+    // }
+
+    new Chart(
+        document.getElementById(canvasName),
         {
             type: "line",
             data: {
                 labels: ["12:00", "12:01", "12:02", "12:03"],
                 datasets: [{
                     label: "Temperature (°C)",
-                    data: [21.2, 21.5, 21.3, 21.8],
+                    data: temperatures,
                     borderColor: "steelblue",
                     tension: 0.1
                 }]
@@ -267,6 +308,24 @@ function updateClimateGraphs() {
 }
 
 
+async function retrieveClimateHistory() {
+    try {
+        const response = await fetch(CLIMATE_URL);
+        const data = await response.json();
+
+        // console.log(data);
+        updateTemperatureGraph(data);
+        // updateHeader(data);
+        // updateNetwork(data.wifi);
+        // updateBoard(data);
+        // updateWeather(data.weather);
+        // updateClimate(data.climate);
+    } catch (error) {
+        setConnectionStatus('unknown');
+        console.error("Status retrieval failed", error);
+    }
+}   
+
 async function updateStatus() {
     try {
         const response = await fetch(STATUS_URL);
@@ -286,4 +345,7 @@ async function updateStatus() {
 updateStatus();
 setInterval(updateStatus, 5000);     
 
-updateClimateGraphs();
+retrieveClimateHistory();
+setInterval(retrieveClimateHistory, 10000);     
+
+// updateClimateGraphs();
