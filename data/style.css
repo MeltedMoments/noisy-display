@@ -146,6 +146,16 @@ header {
     font-size: var(--fs-lg);
 }
 
+.climate-history-toolbar {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+/* Slider/button toggle */
 .toggle {
     appearance: none;
     position: relative; 
@@ -256,4 +266,42 @@ header {
 /* Weather-card spans the whole width if climate is hidden */
 .dashboard:has(#climate-card[hidden]) #weather-card {
     grid-column: 1 / -1;
+}
+
+/*  */
+#climate-history-range {
+    appearance: none;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--color-text);
+    min-width: 10rem;
+
+    background-color: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    padding: 0.6rem 2.2rem 0.6rem 0.9rem;
+    cursor: pointer;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+
+    transition: border-color 0.15s ease;
+}
+
+/* border-color: #94a3b8; */
+#climate-history-range:hover {
+    border-color: var(--color-border); 
+}
+
+#climate-history-range:focus-visible {
+    outline: 2px solid var(--color-border);
+    outline-offset: 2px;
+}
+
+#climate-history-info {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    margin-top: 0.2rem;
 }

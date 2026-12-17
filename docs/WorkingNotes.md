@@ -1524,6 +1524,11 @@ Further refinements
 ### next time
 - continue refining the graphs (see above)
 
+## 20261217
+- most xmas presents ordered, cat food ordered, contacted stipglas, and made an appt for a haircut. 
+- okay, I'm quite pleased how the last couple of days went. The circular buffer was a nice exercise, and gently coached through by chat. And then yesterday actually using it and producing some very nice graphs with very little effort.
+- right, ever onwards
+- work on the UI: getting a time range --> sample range (limit)
 
 
 

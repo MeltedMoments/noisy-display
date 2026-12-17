@@ -68,53 +68,69 @@
             </div>
         </section>
 
-            <!-- Local climate -->
-            <section class="card stack climate-dependent" id="climate-card" hidden>
-                <h2 class="card-title">Local climate</h2>
-                <div class="columns">
-                    <div>
-                        <div class="cluster cluster-tight text-muted">
-                            <span class="material-symbols-outlined">thermostat</span>
-                            <span>Temperature</span>
-                        </div>
-
-                        <div class="text-xl text-muted"
-                            id="climate_temperature">--</div>
+        <!-- Local climate -->
+        <section class="card stack climate-dependent" id="climate-card">
+            <h2 class="card-title">Local climate</h2>
+            <div class="columns">
+                <div>
+                    <div class="cluster cluster-tight text-muted">
+                        <span class="material-symbols-outlined">thermostat</span>
+                        <span>Temperature</span>
                     </div>
 
-                    <div>
-                        <div class="cluster cluster-tight text-muted">
-                            <span class="material-symbols-outlined">water_drop</span>
-                            <span>Humidity</span>
-                        </div>
+                    <div class="text-xl text-muted"
+                        id="climate_temperature">--</div>
+                </div>
 
-                        <div class="text-xl text-muted"
-                            id="climate_humidity">--</div>
+                <div>
+                    <div class="cluster cluster-tight text-muted">
+                        <span class="material-symbols-outlined">water_drop</span>
+                        <span>Humidity</span>
                     </div>
+
+                    <div class="text-xl text-muted"
+                        id="climate_humidity">--</div>
                 </div>
+            </div>
 
-                <div class="text-muted">Last retrieved at 
-                    <span id="climate_last_retrieved">--</span>
-                </div>
-            </section>
+            <div class="text-muted">Last retrieved at 
+                <span id="climate_last_retrieved">--</span>
+            </div>
+        </section>
 
-            <!-- Local temperature graph -->
-            <section class="card stack climate-dependent" id="climate-temperature-card" hidden>
-                <h2 class="card-title">Temperature (°C)</h2>
+        <!-- Climate history toolbar -->
+        <div class="climate-history-toolbar climate-dependent">
+            <div>
+                <strong>Climate history</strong>
+                <div id="climate-history-info"></div>
+            </div>
 
-                <div>
-                    <canvas id="climate-temperature-canvas"></canvas>
-                </div>
+            <select id="climate-history-range">
+                <option value="5">Last 5 minutes</option>
+                <option value="15">Last 15 minutes</option>
+                <option value="30">Last 30 minutes</option>
+                <option value="60" selected>Last hour</option>
+                <option value="all">All available</option>
+            </select>
+        </div>
 
-            </section>
+        <!-- Local temperature graph -->
+        <section class="card stack climate-dependent" id="climate-temperature-card">
+            <h2 class="card-title">Temperature (°C)</h2>
 
-            <!-- Local humidity graph -->
-            <section class="card stack climate-dependent" id="climate-humidity-card" hidden>
-                <h2 class="card-title">Humidity (%)</h2>
-                <div>
-                    <canvas id="climate-humidity-canvas"></canvas>
-                </div>
-            </section>
+            <div>
+                <canvas id="climate-temperature-canvas"></canvas>
+            </div>
+
+        </section>
+
+        <!-- Local humidity graph -->
+        <section class="card stack climate-dependent" id="climate-humidity-card">
+            <h2 class="card-title">Humidity (%)</h2>
+            <div>
+                <canvas id="climate-humidity-canvas"></canvas>
+            </div>
+        </section>
 
         <!-- Network -->
         <section class="card stack">
