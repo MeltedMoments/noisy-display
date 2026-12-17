@@ -235,6 +235,18 @@ static void handle_climate_history() {
 }
 
 
+static void handle_climate_config() {
+    Serial.println("GET /api/climate/config");
+
+    JsonDocument doc;
+
+    doc["capacity"] = climate_history_capacity();
+    doc["sample_interval_sec"] = climate_sample_interval_ms() / 1000;
+
+    send_json(doc);
+}
+
+
 static void register_routes() {
     auto& server = get_web_server();
 
@@ -242,6 +254,7 @@ static void register_routes() {
     server.on("/api/status", HTTP_GET, handle_status);
     server.on("/api/led", HTTP_POST, handle_led);
     server.on("/api/climate/history", HTTP_GET, handle_climate_history);
+    server.on("/api/climate/config", HTTP_GET, handle_climate_config);
 }
 
 

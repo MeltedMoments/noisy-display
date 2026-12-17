@@ -1477,8 +1477,8 @@ says that the size() function will not change any of the data members of the cla
 - [x] Implement the history service using your circular buffer.
 - [x] Connect it to successful climate measurements.
 - [x] Verify the stored measurements via serial output.
-- [] Add the history API endpoint.
-- [] Write Python integration tests.
+- [x] Add the history API endpoint.
+- [x] Write Python integration tests.
 - [] Display the history graph in BoardStatus.
 - [] Experiment with larger buffers and PSRAM.
 - [] Eventually investigate persistent storage in LittleFS.
@@ -1512,9 +1512,9 @@ Basic /api/climate/history works:
 Further refinements
 - [x] Set pointRadius: 0 to hide individual sample markers.
 - [x] Set tension: 0 if you prefer straight lines between actual measurements rather than interpolated curves.
-- [] Add a history range selector using the limit parameter.
-- [] Display the number of available samples.
-- [] Add an empty-history message.
+- [x] Add a history range selector using the limit parameter.
+- [x] Display the number of available samples.
+- [x] Add an empty-history message.
 - [] Experiment with axis scaling.
 - [] Eventually use a proper time-based x-axis rather than formatted timestamp labels, so missing samples are represented by genuine gaps in time.
 
@@ -1530,11 +1530,16 @@ Further refinements
 - right, ever onwards
 - work on the UI: getting a time range --> sample range (limit)
 
-- possible css bug these don't work the same way:
-```
-<div class="climate-history-toolbar climate-dependent">
-<div class="climate-dependent climate-history-toolbar">
-```
+### axis scaling and time-based axes workflow
+Climate history toolbar now working well (took just about all day)
+
+- [] Experiment with grace and suggested axis limits.
+- [] Change the graph data to x/y coordinate objects.
+- [] Use a linear x-axis.
+- [] Format the axis ticks and tooltips.
+- [] Experiment with spanGaps.
+- [] Verify the graphs still behave nicely on the phone.
+
 
 
 # ===> I AM HERE MARKER HERE AM I <===
