@@ -102,12 +102,24 @@
         <div class="climate-history-toolbar climate-dependent">
             <div>
                 <strong>Climate history</strong>
-                <div id="climate-history-info"></div>
+
+                <div class="climate-history-summary">
+                    <span id="climate-history-info"></span>
+                    <meter id="climate-history-meter"
+                        min="0"
+                        max="100"
+                        value="50">
+                    </meter>            
+                </div>
+
                 <div id="climate-history-warning"></div>
             </div>
 
-            <div class="spread">
-                <span class="text-muted">History range</span>
+            <div class="climate-history-controls">
+                <label for="climate-history-range"
+                       class="text-muted">
+                       History range
+                </label>
 
                 <select id="climate-history-range">
                     <option value="5">Last 5 minutes</option>
@@ -117,12 +129,6 @@
                     <option value="all">All available</option>
                 </select>
             </div>
-
-            <meter id="climate-history-meter"
-                min="0"
-                max="100"
-                value="50">
-            </meter>            
         </div>
 
         <!-- Local temperature graph -->
