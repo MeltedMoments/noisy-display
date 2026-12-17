@@ -215,9 +215,14 @@ function updateClimate(climate) {
         return;
     }
 
-    document.getElementById("climate-card").hidden = ! climate.available;
-    document.getElementById("climate-temperature-card").hidden = ! climate.available;
-    document.getElementById("climate-humidity-card").hidden = ! climate.available;
+    // Show/hide the climate-dependent cards 
+    document.querySelectorAll(".climate-dependent")
+        .forEach(element => {
+            element.hidden = !climate.available;
+        });
+    // document.getElementById("climate-card").hidden = ! climate.available;
+    // document.getElementById("climate-temperature-card").hidden = ! climate.available;
+    // document.getElementById("climate-humidity-card").hidden = ! climate.available;
     document.getElementById("climate_temperature").textContent = 
         Number(climate.temperature).toFixed(1) + "\xB0";
     document.getElementById("climate_humidity").textContent = 
@@ -242,10 +247,9 @@ function parseClimateTimestamps(climate_data){
  * @param string canvasName - The canvas element
  * @param [string] timestamps - The array of formatted timestamp labels
  * @param [number] values - The array of values
- * @param string label - The graph label
  * @param string colour - The graph colour
  */
-function updateClimateGraph(canvasName, timestamps, values, label, colour) {
+function updateClimateGraph(canvasName, timestamps, values, colour) {
     const chart = Chart.getChart(canvasName); 
 
     if (chart) {
@@ -283,7 +287,6 @@ function updateClimateGraph(canvasName, timestamps, values, label, colour) {
             data: {
                 labels: timestamps,
                 datasets: [{
-                    // label: label,
                     data: values,
                     borderColor: colour,
                     tension: 0
@@ -310,7 +313,6 @@ async function retrieveClimateHistory() {
             "climate-temperature-canvas",
             timestamps,
             history.map(sample => sample.temperature),
-            "Temperature (°C)",
             "steelblue"
         );
 
@@ -318,7 +320,6 @@ async function retrieveClimateHistory() {
             "climate-humidity-canvas",
             timestamps,
             history.map(sample => sample.humidity),
-            "Humidity (%)",
             "mediumvioletred"
         );
     } catch (error) {
