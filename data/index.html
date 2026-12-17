@@ -69,7 +69,7 @@
         </section>
 
         <!-- Local climate -->
-        <section class="card stack climate-dependent" id="climate-card">
+        <section class="[ card ] [ stack ] [ climate-dependent ]" id="climate-card">
             <h2 class="card-title">Local climate</h2>
             <div class="columns">
                 <div>
@@ -103,15 +103,20 @@
             <div>
                 <strong>Climate history</strong>
                 <div id="climate-history-info"></div>
+                <div id="climate-history-warning"></div>
             </div>
 
-            <select id="climate-history-range">
-                <option value="5">Last 5 minutes</option>
-                <option value="15">Last 15 minutes</option>
-                <option value="30">Last 30 minutes</option>
-                <option value="60" selected>Last hour</option>
-                <option value="all">All available</option>
-            </select>
+            <div class="spread">
+                <span class="text-muted">History range</span>
+
+                <select id="climate-history-range">
+                    <option value="5">Last 5 minutes</option>
+                    <option value="15">Last 15 minutes</option>
+                    <option value="30">Last 30 minutes</option>
+                    <option value="60" selected>Last hour</option>
+                    <option value="all">All available</option>
+                </select>
+            </div>
 
             <meter id="climate-history-meter"
                 min="0"

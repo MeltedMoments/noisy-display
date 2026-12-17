@@ -296,9 +296,48 @@ function updateClimateGraph(canvasName, timestamps, values, colour) {
     );
 }
 
-function getClimateHistoryUrl() {
 
+const CLIMATE_SAMPLE_INTERVAL = 15;         // REPLACE THIS!!!
+function getClimateSampleInterval() {
+    return CLIMATE_SAMPLE_INTERVAL;
 }
+
+function rangeToSamples() {
+    const range = document.getElementById("climate-history-range").value;
+    if (range == 'all') {
+        return null;
+    }
+
+    const minutes = Number(range);
+    return Math.ceil(minutes * 60 / getClimateSampleInterval());
+}
+
+function samplesToMinutes(samples) {
+    return Math.ceil(samples * getClimateSampleInterval() / 60);
+}
+
+
+function getClimateHistoryUrl() {
+    const limit = rangeToSamples();
+    if (limit == null) {
+        return CLIMATE_URL;
+    }
+console.log("Limit: " + limit);
+    return `${CLIMATE_URL}?limit=${limit}`;
+}
+
+//     const range = document.getElementById("climate-history-range").value;
+
+//     if (range == 'all') {
+//         return CLIMATE_URL;
+//     }
+
+//     const minutes = Number(range);
+//     const limit = Math.ceil(minutes * 60 / CLIMATE_SAMPLE_INTERVAL);
+
+// console.log("Limit: " + limit);
+//     return `${CLIMATE_URL}?limit=${limit}`;
+
 
 function updateClimateHistoryInfo(climate_data) {
     const {available_samples, 
@@ -307,15 +346,31 @@ function updateClimateHistoryInfo(climate_data) {
            sample_interval_sec}
        = climate_data.meta;
     
+    const limit = rangeToSamples();
+    var warning = '';
+    if (limit != null && limit > returned_samples) {
+        const minutes = samplesToMinutes(returned_samples);
+        warning = `Only showing ${minutes} minutes of history available so far.`;
+    }
+
     document.getElementById("climate-history-info").textContent =
         `Showing ${returned_samples} of ` +
-        `${available_samples} samples`;
+        `${available_samples} samples.`;
+    document.getElementById("climate-history-warning").textContent =
+        `${warning}`;
+
+    // Update the meter
+    var value = (returned_samples / available_samples) * 100;
+    document.getElementById("climate-history-meter").value = value;
+    // var min = document.getElementById("climate-history-meter").min;
+    // console.log("min: " + min + " value: " + value);
 }
 
 
 async function retrieveClimateHistory() {
     try {
-        const response = await fetch(CLIMATE_URL);
+        const response = await fetch(getClimateHistoryUrl());
+        // const response = await fetch(CLIMATE_URL);
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
         }
@@ -360,6 +415,9 @@ async function updateStatus() {
         console.error("Status retrieval failed", error);
     }
 }   
+
+document.getElementById("climate-history-range")
+    .addEventListener("change", retrieveClimateHistory);
 
 updateStatus();
 setInterval(updateStatus, 5000);     
