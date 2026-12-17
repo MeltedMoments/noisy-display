@@ -1507,7 +1507,24 @@ Basic /api/climate/history works:
 - [x] Implement and validate the optional limit parameter.
 - [x] Add the limit tests.
 - [x] Add the sensor-dependent and periodic recording tests.
-- [] Start displaying the history on the BoardStatus web page.
+- [x] Start displaying the history on the BoardStatus web page.
+
+Further refinements
+- [x] Set pointRadius: 0 to hide individual sample markers.
+- [x] Set tension: 0 if you prefer straight lines between actual measurements rather than interpolated curves.
+- [] Add a history range selector using the limit parameter.
+- [] Display the number of available samples.
+- [] Add an empty-history message.
+- [] Experiment with axis scaling.
+- [] Eventually use a proper time-based x-axis rather than formatted timestamp labels, so missing samples are represented by genuine gaps in time.
+
+### eod
+- well, that's very satisfying, both graphs are live :)
+
+### next time
+- continue refining the graphs (see above)
+
+
 
 
 # ===> I AM HERE MARKER HERE AM I <===

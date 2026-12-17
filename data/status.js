@@ -77,13 +77,6 @@ function formatTimestamp(timestamp, includeSeconds=true) {
         options.second = "2-digit";
     }
     return new Date(timestamp * 1000).toLocaleTimeString(undefined, options);
-    //     {
-    //         hour: "2-digit",
-    //         minute: "2-digit",
-    //         second: "2-digit",
-    //         hourCycle: "h23"
-    //     }
-    // );
 }        
 
 /**
@@ -94,7 +87,7 @@ function formatIconUrl(icon) {
 }
 
 /**
- * @param {string} timezone - The timezone format "Europe/Amsterdam"
+ * @param {string} timezone - The timezone, eg "Europe/Amsterdam"
  */
 function parseCity(timezone) {
     const location = timezone.split('/')
@@ -266,17 +259,31 @@ function updateClimateGraph(canvasName, timestamps, values, label, colour) {
         document.getElementById(canvasName),
         {
             type: "line",
+            // no points or legends and limit labels on x-axis
             options: {
                 elements: {
                     point: {
                         radius: 0
                     }
-                }
+                },
+                plugins: {      
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            maxTicksLimit: 6,
+                            maxRotations: 0
+                        }
+                    }
+                },
             },
             data: {
                 labels: timestamps,
                 datasets: [{
-                    label: label,
+                    // label: label,
                     data: values,
                     borderColor: colour,
                     tension: 0

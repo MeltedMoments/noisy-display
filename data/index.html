@@ -68,53 +68,53 @@
             </div>
         </section>
 
-        <!-- Local climate -->
-        <section class="card stack" id="climate-card" hidden>
-            <h2 class="card-title">Local climate</h2>
-            <div class="columns">
-                <div>
-                    <div class="cluster cluster-tight text-muted">
-                        <span class="material-symbols-outlined">thermostat</span>
-                        <span>Temperature</span>
+            <!-- Local climate -->
+            <section class="card stack" id="climate-card" hidden>
+                <h2 class="card-title">Local climate</h2>
+                <div class="columns">
+                    <div>
+                        <div class="cluster cluster-tight text-muted">
+                            <span class="material-symbols-outlined">thermostat</span>
+                            <span>Temperature</span>
+                        </div>
+
+                        <div class="text-xl text-muted"
+                            id="climate_temperature">--</div>
                     </div>
 
-                    <div class="text-xl text-muted"
-                        id="climate_temperature">--</div>
+                    <div>
+                        <div class="cluster cluster-tight text-muted">
+                            <span class="material-symbols-outlined">water_drop</span>
+                            <span>Humidity</span>
+                        </div>
+
+                        <div class="text-xl text-muted"
+                            id="climate_humidity">--</div>
+                    </div>
                 </div>
+
+                <div class="text-muted">Last retrieved at 
+                    <span id="climate_last_retrieved">--</span>
+                </div>
+            </section>
+
+            <!-- Local temperature graph -->
+            <section class="card stack" id="climate-temperature-card" hidden>
+                <h2 class="card-title">Temperature (°C)</h2>
 
                 <div>
-                    <div class="cluster cluster-tight text-muted">
-                        <span class="material-symbols-outlined">water_drop</span>
-                        <span>Humidity</span>
-                    </div>
-
-                    <div class="text-xl text-muted"
-                        id="climate_humidity">--</div>
+                    <canvas id="climate-temperature-canvas"></canvas>
                 </div>
-            </div>
 
-            <div class="text-muted">Last retrieved at 
-                <span id="climate_last_retrieved">--</span>
-            </div>
-        </section>
+            </section>
 
-        <!-- Local temperature graph -->
-        <section class="card stack" id="climate-temperature-card" hidden>
-            <h2 class="card-title">Temperature</h2>
-
-            <div>
-                <canvas id="climate-temperature-canvas"></canvas>
-            </div>
-
-        </section>
-
-        <!-- Local humidity graph -->
-        <section class="card stack" id="climate-humidity-card" hidden>
-            <h2 class="card-title">Humidity</h2>
-            <div>
-                <canvas id="climate-humidity-canvas"></canvas>
-            </div>
-        </section>
+            <!-- Local humidity graph -->
+            <section class="card stack" id="climate-humidity-card" hidden>
+                <h2 class="card-title">Humidity (%)</h2>
+                <div>
+                    <canvas id="climate-humidity-canvas"></canvas>
+                </div>
+            </section>
 
         <!-- Network -->
         <section class="card stack">
