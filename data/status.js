@@ -18,14 +18,14 @@ const CLIMATE_CONFIG_URL = DEV_MODE
 
 const TEMPERATURE_GRAPH_CONFIG = {
     colour: "steelblue",
-    suggestedMin: 19,
+    suggestedMin: 20,
     suggestedMax: 22
 };
 
 const HUMIDITy_GRAPH_CONFIG = {
     colour: "mediumvioletred",
-    suggestedMin: 45,
-    suggestedMax: 65
+    suggestedMin: 48,
+    suggestedMax: 54
 };
 
 const OPENWEATHER_ICON_URL = "https://openweathermap.org/payload/api/media/file/";
@@ -247,15 +247,15 @@ function updateClimate(climate) {
 }
 
 
-function parseClimateTimestamps(climate_data){
-    if (climate_data == null) {
-        return [];
-    }
+// function parseClimateTimestamps(climate_data){
+//     if (climate_data == null) {
+//         return [];
+//     }
 
-    return climate_data.climate_history.map(
-        sample => formatTimestamp(sample.timestamp, false)
-    );
-}
+//     return climate_data.climate_history.map(
+//         sample => formatTimestamp(sample.timestamp, false)
+//     );
+// }
 
 function climateGraphOptions(config) {
     return {
@@ -271,15 +271,17 @@ function climateGraphOptions(config) {
         },
         scales: {
             x: {
+                type: 'linear',
                 ticks: {
+                    stepSize: 300,
                     maxTicksLimit: 6,
-                    maxRotation: 0
+                    maxRotation: 0, 
+                    callback: value => formatTimestamp(value, false)
                 }
             },
             y: {
                 suggestedMin: config.suggestedMin,
                 suggestedMax: config.suggestedMax,
-                grace: '10%',
                 ticks: {
                     precision: 1, 
                     maxTicksLimit: 6,
@@ -296,11 +298,10 @@ function climateGraphOptions(config) {
 
 /**
  * @param string canvasName - The canvas element
- * @param [string] timestamps - The array of formatted timestamp labels
  * @param [number] values - The array of values
  * @param {string} config - The graph configuration
  */
-function createClimateGraph(canvasName, timestamps, values, config) {
+function createClimateGraph(canvasName, values, config) {
     return new Chart(
         document.getElementById(canvasName),
         {
@@ -308,7 +309,6 @@ function createClimateGraph(canvasName, timestamps, values, config) {
             // no points or legends and limit labels on x-axis
             options: climateGraphOptions(config),
             data: {
-                labels: timestamps,
                 datasets: [{
                     data: values,
                     borderColor: config.colour,
@@ -319,22 +319,35 @@ function createClimateGraph(canvasName, timestamps, values, config) {
     );
 }
 
+function setClimateGraphXBounds(chart, values) {
+    const x = chart.options.scales.x;
+
+    if (values.length < 2) {
+        delete x.min;
+        delete x.max;
+        return;
+    }
+
+    x.min = values[0].x;
+    x.max = values[values.length - 1].x;
+}
+
 /**
  * @param string canvasName - The canvas element
- * @param [string] timestamps - The array of formatted timestamp labels
- * @param [number] values - The array of values
+ * @param [number] values - The array of values {x: timestamp, y: value}
  * @param {string} config - The graph configuration
  */
-function updateClimateGraph(canvasName, timestamps, values, config) {
-    const chart = Chart.getChart(canvasName); 
+function updateClimateGraph(canvasName, values, config) {
+    let chart = Chart.getChart(canvasName); 
 
     if (chart) {
-        chart.data.labels = timestamps;
         chart.data.datasets[0].data = values;
-        chart.update('none');
     } else {
-        createClimateGraph(canvasName, timestamps, values, config);
+        chart = createClimateGraph(canvasName, values, config);
     }
+
+    setClimateGraphXBounds(chart, values);
+    chart.update('none');
 }
 
 let climateSampleInterval = null;
@@ -431,29 +444,33 @@ async function retrieveClimateHistoryConfig() {
 async function retrieveClimateHistory() {
     try {
         const response = await fetch(getClimateHistoryUrl());
-        // const response = await fetch(CLIMATE_URL);
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
         }
 
         const data = await response.json();
 
-        const timestamps = parseClimateTimestamps(data);
         const history = data.climate_history;
+        const temperatures = history.map(sample => ({
+            x: sample.timestamp,
+            y: sample.temperature
+        }));
+        const humidities = history.map(sample => ({
+            x: sample.timestamp,
+            y: sample.humidity
+        }));
 
         updateClimateHistoryInfo(data);
 
         updateClimateGraph(
             "climate-temperature-canvas",
-            timestamps,
-            history.map(sample => sample.temperature),
+            temperatures,
             TEMPERATURE_GRAPH_CONFIG
         );
 
         updateClimateGraph(
             "climate-humidity-canvas",
-            timestamps,
-            history.map(sample => sample.humidity),
+            humidities,
             HUMIDITy_GRAPH_CONFIG
         );
     } catch (error) {

@@ -78,6 +78,7 @@ header {
 
 @media (max-width: 600px) {
     :root {
+        --space-md: 0.75rem;
         --space-lg: 1rem;
         --space-xl: 1.5rem;
         --fs-xxl: 2rem;

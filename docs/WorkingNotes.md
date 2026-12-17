@@ -1539,7 +1539,7 @@ Climate history toolbar now working well (took just about all day)
 - [] Format the axis ticks and tooltips.
 - [] Experiment with spanGaps.
 - [] Verify the graphs still behave nicely on the phone.
-
+- [] Fix page refresh bug (limit=infinity)
 
 
 # ===> I AM HERE MARKER HERE AM I <===
