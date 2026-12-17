@@ -217,6 +217,8 @@ static void handle_climate_history() {
     // Meta data
     meta["available_samples"] = count;
     meta["returned_samples"] = returned_count;
+    meta["capacity"] = climate_history_capacity();
+    meta["sample_interval_sec"] = climate_sample_interval_ms() / 1000;
 
     // Climate data
     ClimateSample result {};

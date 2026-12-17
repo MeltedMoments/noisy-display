@@ -18,6 +18,11 @@ std::size_t climate_history_size() {
 }
 
 
+std::size_t climate_history_capacity() {
+    return HISTORY_CAPACITY;
+}
+
+
 void record_climate_sample(const ClimateSample& sample) {
     // ClimateSample sample {};
     // sample.timestamp = climate.last_retrieved;

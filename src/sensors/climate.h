@@ -21,3 +21,4 @@ bool setup_climate_sensor(const ClimateSensorConfig& climate_config);
 bool update_climate();
 bool get_current_climate(CurrentClimate& result);
 bool is_climate_ready();
+unsigned long climate_sample_interval_ms();

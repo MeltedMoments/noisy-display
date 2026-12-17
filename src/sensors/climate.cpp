@@ -114,12 +114,8 @@ bool get_current_climate(CurrentClimate& result) {
     result = current_climate;
     return true;
 }
-// bool get_current_climate(CurrentClimate& result) {
-//     if (! climate_ready) {
-//         result.available = false;
-//         return false;
-//     }
 
-//     retrieve_climate_reading(result);
-//     return true;
-// }
+
+unsigned long climate_sample_interval_ms() {
+    return CLIMATE_INTERVAL_MS;
+}

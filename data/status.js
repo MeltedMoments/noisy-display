@@ -296,6 +296,22 @@ function updateClimateGraph(canvasName, timestamps, values, colour) {
     );
 }
 
+function getClimateHistoryUrl() {
+
+}
+
+function updateClimateHistoryInfo(climate_data) {
+    const {available_samples, 
+           returned_samples,
+           capacity,
+           sample_interval_sec}
+       = climate_data.meta;
+    
+    document.getElementById("climate-history-info").textContent =
+        `Showing ${returned_samples} of ` +
+        `${available_samples} samples`;
+}
+
 
 async function retrieveClimateHistory() {
     try {
@@ -308,6 +324,8 @@ async function retrieveClimateHistory() {
 
         const timestamps = parseClimateTimestamps(data);
         const history = data.climate_history;
+
+        updateClimateHistoryInfo(data);
 
         updateClimateGraph(
             "climate-temperature-canvas",
