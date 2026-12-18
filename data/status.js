@@ -19,7 +19,7 @@ const CLIMATE_CONFIG_URL = DEV_MODE
 const TEMPERATURE_GRAPH_CONFIG = {
     colour: "steelblue",
     suggestedMin: 18,
-    suggestedMax: 22
+    suggestedMax: 23
 };
 
 const HUMIDITy_GRAPH_CONFIG = {
