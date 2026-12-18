@@ -1559,12 +1559,41 @@ Climate history toolbar now working well (took just about all day). Further:
 - would like to make a start on persistentent storage
 - ah but prob good time to split off the climate javascript
 
-- [] fix refresh bug
-- [] check the number of x-axis things, seems too small now
-- [] split off javascript files
-- [] tag it: call graphing done for now
+- [x] fix refresh bug
+- [-] check the number of x-axis things, seems too small now
+- [x] tag it: call graphing done for now
+- [] split off javascript files as simple files
+- [] use javascript modules
 - [] start with storage experiments.
 
+### Split status.js
+#### config.js - production vs dev
+- [] DEV_CONFIG
+- [] PRODUCTION_CONFIG
+- [] DEV_MODE
+- [] export const CONFIG
+
+#### boardstatus.js
+- app init
+- board status
+- http handling
+
+#### climate.js
+- [] retrieveClimateHistoryConfig()
+- [] getClimateSampleInterval()
+- [] rangeToSamples()
+- [] getClimateHistoryUrl()
+- [] historyDurationSeconds()
+- [] updateClimateHistoryInfo()
+- [] retrieveClimateHistory()
+
+#### climate-graph.js
+- [] TEMPERATURE_GRAPH_CONFIG
+- [] HUMIDITY_GRAPH_CONFIG
+- [] climateGraphOptions()
+- [] createClimateGraph()
+- [] updateClimateGraph()
+- [] setClimateGraphXBounds()
 
 ### Storage Experiments
 
