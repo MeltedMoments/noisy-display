@@ -16,17 +16,17 @@
 // //     : '/api/climate/config';
 
 
-// // const TEMPERATURE_GRAPH_CONFIG = {
-// //     colour: "steelblue",
-// //     suggestedMin: 18,
-// //     suggestedMax: 23
-// // };
+const TEMPERATURE_GRAPH_CONFIG = {
+    colour: "steelblue",
+    suggestedMin: 18,
+    suggestedMax: 23
+};
 
-// // const HUMIDITY_GRAPH_CONFIG = {
-// //     colour: "mediumvioletred",
-// //     suggestedMin: 52,
-// //     suggestedMax: 63
-// // };
+const HUMIDITY_GRAPH_CONFIG = {
+    colour: "mediumvioletred",
+    suggestedMin: 52,
+    suggestedMax: 63
+};
 
 // // const OPENWEATHER_ICON_URL = "https://openweathermap.org/payload/api/media/file/";
 

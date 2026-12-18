@@ -1588,7 +1588,7 @@ Climate history toolbar now working well (took just about all day). Further:
 - [] updateClimateHistoryInfo()
 - [] retrieveClimateHistory()
 
-#### climate-graph.js
+#### climate-graphs.js
 - [] TEMPERATURE_GRAPH_CONFIG
 - [] HUMIDITY_GRAPH_CONFIG
 - [] climateGraphOptions()
