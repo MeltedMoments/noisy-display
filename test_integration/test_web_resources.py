@@ -6,7 +6,11 @@ import pytest
     "/index.html",
     "/style.css",
     "/reset.css",
-    "/status.js",
+    "/js/boardstatus.js",
+    "/js/climate-graphs.js",
+    "/js/climate.js",
+    "/js/config.js",
+    "/js/datetime.js",
 ])
 
 def test_web_resource_available(client, base_url, path):
@@ -21,7 +25,7 @@ def test_web_resource_available(client, base_url, path):
     ("/index.html", "text/html"),
     ("/style.css", "text/css"),
     ("/reset.css", "text/css"),
-    ("/status.js", "application/javascript"),
+    ("/js/boardstatus.js", "application/javascript"),
 ])
 def test_web_resource_content_type(
     client, base_url, path, expected_type
@@ -41,7 +45,7 @@ def test_web_resource_content_type(
     ("/index.html", "<!DOCTYPE html>"),
     ("/style.css", "--color-background"),
     ("/reset.css", "box-sizing"),
-    ("/status.js", "updateStatus"),
+    ("/js/boardstatus.js", "updateStatus"),
 ])
 def test_web_resource_content(
     client, base_url, path, expected_content
