@@ -1473,7 +1473,7 @@ says that the size() function will not change any of the data members of the cla
 - Moving on to actually using it:
 
 ### workflow
-- [] Define ClimateSample and the climate history interface.
+- [x] Define ClimateSample and the climate history interface.
 - [x] Implement the history service using your circular buffer.
 - [x] Connect it to successful climate measurements.
 - [x] Verify the stored measurements via serial output.
@@ -1515,7 +1515,7 @@ Further refinements
 - [x] Add a history range selector using the limit parameter.
 - [x] Display the number of available samples.
 - [x] Add an empty-history message.
-- [] Experiment with axis scaling.
+- [x] Experiment with axis scaling.
 - [] Eventually use a proper time-based x-axis rather than formatted timestamp labels, so missing samples are represented by genuine gaps in time.
 
 ### eod
@@ -1528,18 +1528,55 @@ Further refinements
 - most xmas presents ordered, cat food ordered, contacted stipglas, and made an appt for a haircut. 
 - okay, I'm quite pleased how the last couple of days went. The circular buffer was a nice exercise, and gently coached through by chat. And then yesterday actually using it and producing some very nice graphs with very little effort.
 - right, ever onwards
-- work on the UI: getting a time range --> sample range (limit)
+- work on the UI. climate history toolbar: getting a time range --> sample range (limit)
 
 ### axis scaling and time-based axes workflow
-Climate history toolbar now working well (took just about all day)
+Climate history toolbar now working well (took just about all day). Further:
 
-- [] Experiment with grace and suggested axis limits.
-- [] Change the graph data to x/y coordinate objects.
-- [] Use a linear x-axis.
+- [x] Experiment with grace and suggested axis limits.
+- [x] Change the graph data to x/y coordinate objects.
+- [x] Use a linear x-axis.
 - [] Format the axis ticks and tooltips.
 - [] Experiment with spanGaps.
 - [] Verify the graphs still behave nicely on the phone.
 - [] Fix page refresh bug (limit=infinity)
+
+### eod
+- so climate history toolbar is working
+- playing around with the x-axis (time)
+- managed to introduce a page refresh bug, but it should be easy to solve (call to getSampleInterval() should check return value before passing to the api)
+
+### next time
+- finish playing with the x-axis
+- wondering about a show/hide button on the whole history?
+- then the graphs are prob good-enough
+- continue on with psram and larger buffers and prob csv files too
+
+## 20261218
+- Bit of time before Berhane kicks me out, then H back this evening.
+- fix page refresh bug
+- maybe skip fooling around with the rest of the graphs for now?
+- would like to make a start on persistentent storage
+- ah but prob good time to split off the climate javascript
+
+- [] fix refresh bug
+- [] check the number of x-axis things, seems too small now
+- [] split off javascript files
+- [] tag it: call graphing done for now
+- [] start with storage experiments.
+
+
+### Storage Experiments
+
+| Stage | Experiment   | What you'll learn   |
+| ----- | ------------ | ------------------- |
+| 1     | NVS / Arduino Preferences   | Persistent key/value storage    |
+| 2     | LittleFS filesystem         | Mounting, partitions, file operations|
+| 3     | Append and retrieve climate records | Serialization and sequential storage|
+| 4     | Buffered writes             | Flash wear and write frequency  |
+| 5     | Restore history after reboot| Initialization and recovery     |
+| 6     | Bounded persistent history  | Retention, file rotation and storage limits |
+| 7     | Integrate into BoardStatus  | Architecture and integration testing |
 
 
 # ===> I AM HERE MARKER HERE AM I <===

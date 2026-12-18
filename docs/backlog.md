@@ -93,7 +93,9 @@ Goal: establish the foundations for Watermill.
 |   | WiFi         | Repeated connection losses.                       |
 |   | WiFi         | Web server and mDNS availability after reconnection.|           
 |   | WiFi         | Continued sensor measurements while disconnected. |      
-|   | Weather      | Display windspeed (beaufort) and direction (icon?)|      
+|   | Weather      | Display windspeed (beaufort) and direction (icon?)|   
+|   | Logging      | Implement a logging system, with debug levels     |   
+   
 
 
 

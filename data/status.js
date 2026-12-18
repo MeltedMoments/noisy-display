@@ -18,17 +18,20 @@ const CLIMATE_CONFIG_URL = DEV_MODE
 
 const TEMPERATURE_GRAPH_CONFIG = {
     colour: "steelblue",
-    suggestedMin: 20,
+    suggestedMin: 18,
     suggestedMax: 22
 };
 
 const HUMIDITy_GRAPH_CONFIG = {
     colour: "mediumvioletred",
-    suggestedMin: 48,
-    suggestedMax: 54
+    suggestedMin: 52,
+    suggestedMax: 63
 };
 
 const OPENWEATHER_ICON_URL = "https://openweathermap.org/payload/api/media/file/";
+
+let climateSampleInterval = null;
+
 
 /**
  * Converts a long string of bytes into a readable format e.g KB, MB, GB, TB, YB
@@ -247,16 +250,6 @@ function updateClimate(climate) {
 }
 
 
-// function parseClimateTimestamps(climate_data){
-//     if (climate_data == null) {
-//         return [];
-//     }
-
-//     return climate_data.climate_history.map(
-//         sample => formatTimestamp(sample.timestamp, false)
-//     );
-// }
-
 function climateGraphOptions(config) {
     return {
         elements: {
@@ -271,9 +264,10 @@ function climateGraphOptions(config) {
         },
         scales: {
             x: {
-                type: 'linear',
+                type: "linear",
+                bounds: "data",
+                beginAtZero: false,
                 ticks: {
-                    stepSize: 300,
                     maxTicksLimit: 6,
                     maxRotation: 0, 
                     callback: value => formatTimestamp(value, false)
@@ -350,20 +344,25 @@ function updateClimateGraph(canvasName, values, config) {
     chart.update('none');
 }
 
-let climateSampleInterval = null;
 function getClimateSampleInterval() {
     return climateSampleInterval;
 }
 
 function rangeToSamples() {
     const range = document.getElementById("climate-history-range").value;
-    if (range == 'all') {
+    if (range === 'all' || range === '') {
         return null;
     }
 
-    const minutes = Number(range);
-    return Math.ceil(minutes * 60 / getClimateSampleInterval());
+    const interval = getClimateSampleInterval();
+
+    if (!Number.isFinite(interval) || interval <= 0) {
+        throw new Error("Climate sample interval unavailable");
+    }
+
+    return Math.ceil(Number(range) * 60 / interval);
 }
+
 
 function historyDurationSeconds(history) {
     if (history.length < 2) {
@@ -372,6 +371,7 @@ function historyDurationSeconds(history) {
     return history[history.length - 1].timestamp
         -  history[0].timestamp;
 }
+
 
 function formatDuration(seconds) {
     const minutes = Math.floor(seconds / 60);
@@ -405,11 +405,14 @@ function updateClimateHistoryInfo(climate_data) {
     document.getElementById("climate-history-summary").hidden = 
         (available_samples === 0);
 
-    const limit = rangeToSamples();
     let warning = '';
-    if (available_samples === 0) {
+    const limit = rangeToSamples();
+    if (limit === null || available_samples === 0) {
         warning = 'No history samples available yet';
-    } else if (limit != null && limit > returned_samples) {
+        return;
+    } 
+    
+    if (limit > returned_samples) {
         const duration = historyDurationSeconds(climate_data.climate_history);
         warning = `${formatDuration(duration)} of history available so far.`;
     }
@@ -427,21 +430,26 @@ function updateClimateHistoryInfo(climate_data) {
 
 
 async function retrieveClimateHistoryConfig() {
-    try {
-        const response = await fetch(CLIMATE_CONFIG_URL);
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-        climateSampleInterval = data.sample_interval_sec;
-    } catch (error) {
-        console.error("Climate configuration retrieval failed", error);
+    const response = await fetch(CLIMATE_CONFIG_URL);
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
     }
+
+    const data = await response.json();
+
+    const interval = data.sample_interval_sec;
+
+    if (!Number.isFinite(interval) || interval <= 0) {
+        throw new Error("Climate sample interval unavailable");
+    }
+
+    climateSampleInterval = interval;
 }
 
 
 async function retrieveClimateHistory() {
+console.log("retrieveClimateHistory()");
+
     try {
         const response = await fetch(getClimateHistoryUrl());
         if (!response.ok) {
@@ -494,14 +502,22 @@ async function updateStatus() {
     }
 }   
 
-document.getElementById("climate-history-range")
-    .addEventListener("change", retrieveClimateHistory);
+async function initialisePage() {
+    // Board status is independent of climate history
+    await updateStatus();
+    setInterval(updateStatus, 5000);     
 
-retrieveClimateHistoryConfig();
+    try {
+        await retrieveClimateHistoryConfig();
+        await retrieveClimateHistory();
 
-updateStatus();
-setInterval(updateStatus, 5000);     
+        document.getElementById("climate-history-range")
+            .addEventListener("change", retrieveClimateHistory);
 
-retrieveClimateHistory();
-setInterval(retrieveClimateHistory, 10000);     
+        setInterval(retrieveClimateHistory, 10000);     
+    } catch (error) {
+        console.error("Climate initialisation failed", error);
+    }
+}
 
+initialisePage();
