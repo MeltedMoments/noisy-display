@@ -1,6 +1,5 @@
 // datatime.js
 
-
 /**
  * @param {number | null} timestamp - The date
  * @param bool includeSeconds - whether to include seconds
@@ -22,3 +21,16 @@ export function formatTimestamp(timestamp, includeSeconds=true) {
     return new Date(timestamp * 1000).toLocaleTimeString(undefined, options);
 }        
 
+
+export function formatDuration(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    if (minutes === 0) {
+        return "Less than a minute";
+    }
+
+    if (minutes === 1) {
+        return "Only 1 minute";
+    }
+
+    return `Only ${minutes} minutes`;
+}

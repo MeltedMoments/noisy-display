@@ -1,18 +1,6 @@
 // climate-graphs.js
 // @ts-nocheck
 
-// const TEMPERATURE_GRAPH_CONFIG = {
-//     colour: "steelblue",
-//     suggestedMin: 18,
-//     suggestedMax: 23
-// };
-
-// const HUMIDITY_GRAPH_CONFIG = {
-//     colour: "mediumvioletred",
-//     suggestedMin: 52,
-//     suggestedMax: 63
-// };
-
 import { formatTimestamp } from "./datetime.js";
 
 function climateGraphOptions(config) {
