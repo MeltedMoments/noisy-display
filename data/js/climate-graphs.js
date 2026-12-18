@@ -1,17 +1,19 @@
 // climate-graphs.js
 // @ts-nocheck
 
-const TEMPERATURE_GRAPH_CONFIG = {
-    colour: "steelblue",
-    suggestedMin: 18,
-    suggestedMax: 23
-};
+// const TEMPERATURE_GRAPH_CONFIG = {
+//     colour: "steelblue",
+//     suggestedMin: 18,
+//     suggestedMax: 23
+// };
 
-const HUMIDITY_GRAPH_CONFIG = {
-    colour: "mediumvioletred",
-    suggestedMin: 52,
-    suggestedMax: 63
-};
+// const HUMIDITY_GRAPH_CONFIG = {
+//     colour: "mediumvioletred",
+//     suggestedMin: 52,
+//     suggestedMax: 63
+// };
+
+import { formatTimestamp } from "./datetime.js";
 
 function climateGraphOptions(config) {
     return {
@@ -94,7 +96,7 @@ function setClimateGraphXBounds(chart, values) {
  * @param [number] values - The array of values {x: timestamp, y: value}
  * @param {string} config - The graph configuration
  */
-function updateClimateGraph(canvasName, values, config) {
+export function updateClimateGraph(canvasName, values, config) {
     let chart = Chart.getChart(canvasName); 
 
     if (chart) {

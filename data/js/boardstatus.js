@@ -1,19 +1,23 @@
 // boardstatus.js
 // @ts-nocheck
 
-// Allows localhost testing of the javascript/css
-const DEV_MODE = window.location.port === '8000';
-const STATUS_URL = DEV_MODE 
-    ? '/status.json'
-    : '/api/status';
+import { CONFIG } from "./config.js";
+import { formatTimestamp } from "./datetime.js";
+import { retrieveClimateHistory, retrieveClimateHistoryConfig } from "./climate.js";
 
-const CLIMATE_URL = DEV_MODE 
-    ? '/climate_history.json'
-    : '/api/climate/history';
+// // Allows localhost testing of the javascript/css
+// const DEV_MODE = window.location.port === '8000';
+// const STATUS_URL = DEV_MODE 
+//     ? '/status.json'
+//     : '/api/status';
 
-const CLIMATE_CONFIG_URL = DEV_MODE 
-    ? '/climate_config.json'
-    : '/api/climate/config';
+// const CLIMATE_URL = DEV_MODE 
+//     ? '/climate_history.json'
+//     : '/api/climate/history';
+
+// const CLIMATE_CONFIG_URL = DEV_MODE 
+//     ? '/climate_config.json'
+//     : '/api/climate/config';
 
 const OPENWEATHER_ICON_URL = "https://openweathermap.org/payload/api/media/file/";
 
@@ -63,26 +67,26 @@ function msToTime(milliseconds) {
     return days + "d " + hours + "h " + minutes + "m " + seconds + "s";
 }
 
-/**
- * @param {number | null} timestamp - The date
- * @param bool includeSeconds - whether to include seconds
- */
-function formatTimestamp(timestamp, includeSeconds=true) {
-    if (timestamp == null || timestamp == 0) {
-        return "<retrieval time unavailable>";
-    }
+// /**
+//  * @param {number | null} timestamp - The date
+//  * @param bool includeSeconds - whether to include seconds
+//  */
+// export function formatTimestamp(timestamp, includeSeconds=true) {
+//     if (timestamp == null || timestamp == 0) {
+//         return "<retrieval time unavailable>";
+//     }
 
-    // use browser's default locale, but force 24-hour formatting
-    const options = {
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23"
-    };
-    if (includeSeconds) {
-        options.second = "2-digit";
-    }
-    return new Date(timestamp * 1000).toLocaleTimeString(undefined, options);
-}        
+//     // use browser's default locale, but force 24-hour formatting
+//     const options = {
+//         hour: "2-digit",
+//         minute: "2-digit",
+//         hourCycle: "h23"
+//     };
+//     if (includeSeconds) {
+//         options.second = "2-digit";
+//     }
+//     return new Date(timestamp * 1000).toLocaleTimeString(undefined, options);
+// }        
 
 /**
  * @param {string} icon - The icon's retrieval code
@@ -259,7 +263,8 @@ function formatDuration(seconds) {
 
 async function updateStatus() {
     try {
-        const response = await fetch(STATUS_URL);
+        const response = await fetch(CONFIG.statusUrl);
+        // const response = await fetch(STATUS_URL);
         const data = await response.json();
 
         updateHeader(data);

@@ -1,6 +1,22 @@
 // climate.js
 // @ts-nocheck
 
+import { CONFIG } from "./config.js";
+import { updateClimateGraph } from "./climate-graphs.js";
+
+const TEMPERATURE_GRAPH_CONFIG = {
+    colour: "steelblue",
+    suggestedMin: 18,
+    suggestedMax: 23
+};
+
+const HUMIDITY_GRAPH_CONFIG = {
+    colour: "mediumvioletred",
+    suggestedMin: 52,
+    suggestedMax: 63
+};
+
+
 let climateSampleInterval = null;
 
 function getClimateSampleInterval() {
@@ -48,10 +64,18 @@ function formatDuration(seconds) {
 function getClimateHistoryUrl() {
     const limit = rangeToSamples();
     if (limit == null) {
-        return CLIMATE_URL;
+        return CONFIG.climateHistoryUrl;
     }
-    return `${CLIMATE_URL}?limit=${limit}`;
+    return `${CONFIG.climateHistoryUrl}?limit=${limit}`;
 }
+
+// function getClimateHistoryUrl() {
+//     const limit = rangeToSamples();
+//     if (limit == null) {
+//         return CLIMATE_URL;
+//     }
+//     return `${CLIMATE_URL}?limit=${limit}`;
+// }
 
 
 function updateClimateHistoryInfo(climate_data) {
@@ -88,8 +112,9 @@ function updateClimateHistoryInfo(climate_data) {
 }
 
 
-async function retrieveClimateHistoryConfig() {
-    const response = await fetch(CLIMATE_CONFIG_URL);
+export async function retrieveClimateHistoryConfig() {
+    const response = await fetch(CONFIG.climateConfigUrl);
+    // const response = await fetch(CLIMATE_CONFIG_URL);
     if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
     }
@@ -106,7 +131,7 @@ async function retrieveClimateHistoryConfig() {
 }
 
 
-async function retrieveClimateHistory() {
+export async function retrieveClimateHistory() {
     try {
         const response = await fetch(getClimateHistoryUrl());
         if (!response.ok) {
