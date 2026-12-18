@@ -1619,8 +1619,11 @@ Climate history toolbar now working well (took just about all day). Further:
 - [] Experiment with persistent climate records.
 - [] Integrate persistent climate history into BoardStatus.
 
-#### Preferences
-- Espressif docs show example of using a special "nvtInit" key to determine if the namespace exists
+### note
+- Preferences: Espressif docs show example of using a special "nvtInit" key to determine if the namespace exists
+- hmm, display bug: if fewer than all, warning displays (only xx mins), but if then select "all" the warning is still left over. Oh, the bug is bigger: "all" isn't working
+
+
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

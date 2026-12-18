@@ -154,7 +154,7 @@ function updateBoard(data) {
         readableBytes(data.memory.psram_total_bytes);
     document.getElementById("psram_free_bytes").textContent = 
         readableBytes(data.memory.psram_free_bytes);
-    document.getElementById("led").checked = 
+    document.getElementById("led-toggle").checked = 
         data.board.led_on;
 }
     
@@ -235,6 +235,13 @@ async function initialisePage() {
     await updateStatus();
     setInterval(updateStatus, 5000);     
 
+    // Event listener for onboard-led button
+    document.getElementById("led-toggle")
+        .addEventListener("change", event => {
+            setLed(event.target.checked);
+        });
+
+    // Initialise climate history
     try {
         await retrieveClimateHistoryConfig();
         await retrieveClimateHistory();
