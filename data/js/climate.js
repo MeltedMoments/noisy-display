@@ -63,19 +63,11 @@ function formatDuration(seconds) {
 
 function getClimateHistoryUrl() {
     const limit = rangeToSamples();
-    if (limit == null) {
+    if (limit === null) {
         return CONFIG.climateHistoryUrl;
     }
     return `${CONFIG.climateHistoryUrl}?limit=${limit}`;
 }
-
-// function getClimateHistoryUrl() {
-//     const limit = rangeToSamples();
-//     if (limit == null) {
-//         return CLIMATE_URL;
-//     }
-//     return `${CLIMATE_URL}?limit=${limit}`;
-// }
 
 
 function updateClimateHistoryInfo(climate_data) {
@@ -90,12 +82,12 @@ function updateClimateHistoryInfo(climate_data) {
 
     let warning = '';
     const limit = rangeToSamples();
-    if (limit === null || available_samples === 0) {
+    if (available_samples === 0) {
         warning = 'No history samples available yet';
         return;
     } 
     
-    if (limit > returned_samples) {
+    if (limit != null && limit > returned_samples) {
         const duration = historyDurationSeconds(climate_data.climate_history);
         warning = `${formatDuration(duration)} of history available so far.`;
     }
