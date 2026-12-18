@@ -1,9 +1,9 @@
 // config.js
 
 const DEV_CONFIG = {
-    statusUrl: "/status.json",
-    climateHistoryUrl: "/climate_history.json",
-    climateConfigUrl: "/climate_config.json"
+    statusUrl: "/test_data/status.json",
+    climateHistoryUrl: "/test_data/climate_history.json",
+    climateConfigUrl: "/test_data/climate_config.json"
 };
 
 const PROD_CONFIG = {
