@@ -1562,17 +1562,17 @@ Climate history toolbar now working well (took just about all day). Further:
 - [x] fix refresh bug
 - [-] check the number of x-axis things, seems too small now
 - [x] tag it: call graphing done for now
-- [] split off javascript files as simple files
-- [] use javascript modules
-- [] add config.js
+- [x] split off javascript files as simple files
+- [x] use javascript modules
+- [x] add config.js
 - [] start with storage experiments.
 
 ### Split status.js
 #### config.js - production vs dev
-- [] DEV_CONFIG
-- [] PRODUCTION_CONFIG
-- [] DEV_MODE
-- [] export const CONFIG
+- DEV_CONFIG
+- PRODUCTION_CONFIG
+- DEV_MODE
+- export const CONFIG
 
 #### boardstatus.js
 - app init
@@ -1580,21 +1580,21 @@ Climate history toolbar now working well (took just about all day). Further:
 - http handling
 
 #### climate.js
-- [] retrieveClimateHistoryConfig()
-- [] getClimateSampleInterval()
-- [] rangeToSamples()
-- [] getClimateHistoryUrl()
-- [] historyDurationSeconds()
-- [] updateClimateHistoryInfo()
-- [] retrieveClimateHistory()
+- retrieveClimateHistoryConfig()
+- getClimateSampleInterval()
+- rangeToSamples()
+- getClimateHistoryUrl()
+- historyDurationSeconds()
+- updateClimateHistoryInfo()
+- retrieveClimateHistory()
 
 #### climate-graphs.js
-- [] TEMPERATURE_GRAPH_CONFIG
-- [] HUMIDITY_GRAPH_CONFIG
-- [] climateGraphOptions()
-- [] createClimateGraph()
-- [] updateClimateGraph()
-- [] setClimateGraphXBounds()
+- TEMPERATURE_GRAPH_CONFIG
+- HUMIDITY_GRAPH_CONFIG
+- climateGraphOptions()
+- createClimateGraph()
+- updateClimateGraph()
+- setClimateGraphXBounds()
 
 ### Storage Experiments
 
@@ -1608,6 +1608,19 @@ Climate history toolbar now working well (took just about all day). Further:
 | 6     | Bounded persistent history  | Retention, file rotation and storage limits |
 | 7     | Integrate into BoardStatus  | Architecture and integration testing |
 
+
+#### storage workflow
+- [x] Inspect Swift's PlatformIO partition configuration.
+- [x] Inspect the actual partitions at runtime.
+- [x] Understand the available storage space.
+- [] Experiment with NVS and Arduino Preferences.
+- [] Experiment with LittleFS.
+- [] Move BoardStatus's web assets into LittleFS.
+- [] Experiment with persistent climate records.
+- [] Integrate persistent climate history into BoardStatus.
+
+#### Preferences
+- Espressif docs show example of using a special "nvtInit" key to determine if the namespace exists
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

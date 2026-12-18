@@ -95,6 +95,7 @@ Goal: establish the foundations for Watermill.
 |   | WiFi         | Continued sensor measurements while disconnected. |      
 |   | Weather      | Display windspeed (beaufort) and direction (icon?)|   
 |   | Logging      | Implement a logging system, with debug levels     |   
+|   | Climate graphs| Fix tooltips (time not timestamp)                |   
    
 
 
