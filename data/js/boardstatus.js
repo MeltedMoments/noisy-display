@@ -22,15 +22,13 @@ const TEMPERATURE_GRAPH_CONFIG = {
     suggestedMax: 23
 };
 
-const HUMIDITy_GRAPH_CONFIG = {
+const HUMIDITY_GRAPH_CONFIG = {
     colour: "mediumvioletred",
     suggestedMin: 52,
     suggestedMax: 63
 };
 
 const OPENWEATHER_ICON_URL = "https://openweathermap.org/payload/api/media/file/";
-
-// let climateSampleInterval = null;
 
 
 /**
@@ -344,25 +342,6 @@ function updateClimateGraph(canvasName, values, config) {
     chart.update('none');
 }
 
-// function getClimateSampleInterval() {
-//     return climateSampleInterval;
-// }
-
-// function rangeToSamples() {
-//     const range = document.getElementById("climate-history-range").value;
-//     if (range === 'all' || range === '') {
-//         return null;
-//     }
-
-//     const interval = getClimateSampleInterval();
-
-//     if (!Number.isFinite(interval) || interval <= 0) {
-//         throw new Error("Climate sample interval unavailable");
-//     }
-
-//     return Math.ceil(Number(range) * 60 / interval);
-// }
-
 
 function historyDurationSeconds(history) {
     if (history.length < 2) {
@@ -385,106 +364,6 @@ function formatDuration(seconds) {
 
     return `Only ${minutes} minutes`;
 }
-
-// function getClimateHistoryUrl() {
-//     const limit = rangeToSamples();
-//     if (limit == null) {
-//         return CLIMATE_URL;
-//     }
-//     return `${CLIMATE_URL}?limit=${limit}`;
-// }
-
-
-// function updateClimateHistoryInfo(climate_data) {
-//     const {available_samples, 
-//            returned_samples,
-//            capacity,
-//            sample_interval_sec}
-//        = climate_data.meta;
-    
-//     document.getElementById("climate-history-summary").hidden = 
-//         (available_samples === 0);
-
-//     let warning = '';
-//     const limit = rangeToSamples();
-//     if (limit === null || available_samples === 0) {
-//         warning = 'No history samples available yet';
-//         return;
-//     } 
-    
-//     if (limit > returned_samples) {
-//         const duration = historyDurationSeconds(climate_data.climate_history);
-//         warning = `${formatDuration(duration)} of history available so far.`;
-//     }
-
-//     document.getElementById("climate-history-info").textContent =
-//         `Showing ${returned_samples} of ` +
-//         `${available_samples} samples.`;
-//     document.getElementById("climate-history-warning").textContent =
-//         `${warning}`;
-
-//     // Update the meter
-//     let value = (returned_samples / available_samples) * 100;
-//     document.getElementById("climate-history-meter").value = value;
-// }
-
-
-// async function retrieveClimateHistoryConfig() {
-//     const response = await fetch(CLIMATE_CONFIG_URL);
-//     if (!response.ok) {
-//         throw new Error(`HTTP ${response.status}`);
-//     }
-
-//     const data = await response.json();
-
-//     const interval = data.sample_interval_sec;
-
-//     if (!Number.isFinite(interval) || interval <= 0) {
-//         throw new Error("Climate sample interval unavailable");
-//     }
-
-//     climateSampleInterval = interval;
-// }
-
-
-// async function retrieveClimateHistory() {
-// console.log("retrieveClimateHistory()");
-
-//     try {
-//         const response = await fetch(getClimateHistoryUrl());
-//         if (!response.ok) {
-//             throw new Error(`HTTP ${response.status}`);
-//         }
-
-//         const data = await response.json();
-
-//         const history = data.climate_history;
-//         const temperatures = history.map(sample => ({
-//             x: sample.timestamp,
-//             y: sample.temperature
-//         }));
-//         const humidities = history.map(sample => ({
-//             x: sample.timestamp,
-//             y: sample.humidity
-//         }));
-
-//         updateClimateHistoryInfo(data);
-
-//         updateClimateGraph(
-//             "climate-temperature-canvas",
-//             temperatures,
-//             TEMPERATURE_GRAPH_CONFIG
-//         );
-
-//         updateClimateGraph(
-//             "climate-humidity-canvas",
-//             humidities,
-//             HUMIDITy_GRAPH_CONFIG
-//         );
-//     } catch (error) {
-//         console.error("Climate history retrieval failed", error);
-//     }
-// }   
 
 async function updateStatus() {
     try {

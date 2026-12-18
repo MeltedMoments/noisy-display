@@ -1564,6 +1564,7 @@ Climate history toolbar now working well (took just about all day). Further:
 - [x] tag it: call graphing done for now
 - [] split off javascript files as simple files
 - [] use javascript modules
+- [] add config.js
 - [] start with storage experiments.
 
 ### Split status.js
