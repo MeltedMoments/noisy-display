@@ -96,6 +96,7 @@ Goal: establish the foundations for Watermill.
 |   | Weather      | Display windspeed (beaufort) and direction (icon?)|   
 |   | Logging      | Implement a logging system, with debug levels     |   
 |   | Climate graphs| Fix tooltips (time not timestamp)                |   
+|   | Climate graphs| Fix x-axis time labels                           |   
    
 
 

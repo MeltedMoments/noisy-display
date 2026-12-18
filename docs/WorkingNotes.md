@@ -1613,15 +1613,25 @@ Climate history toolbar now working well (took just about all day). Further:
 - [x] Inspect Swift's PlatformIO partition configuration.
 - [x] Inspect the actual partitions at runtime.
 - [x] Understand the available storage space.
-- [] Experiment with NVS and Arduino Preferences.
+- [x] Experiment with NVS and Arduino Preferences.
 - [] Experiment with LittleFS.
 - [] Move BoardStatus's web assets into LittleFS.
 - [] Experiment with persistent climate records.
 - [] Integrate persistent climate history into BoardStatus.
 
-### note
-- Preferences: Espressif docs show example of using a special "nvtInit" key to determine if the namespace exists
-- hmm, display bug: if fewer than all, warning displays (only xx mins), but if then select "all" the warning is still left over. Oh, the bug is bigger: "all" isn't working
+### notes
+- Preferences: Espressif docs show example of using a special "nvtInit" key to determine if the namespace exists, not particularly useful for a simple counter, but for future reference...
+
+### eod
+- okay so most display bugs are ironed out. 
+- still to do for graphs
+    - fix tooltips (displays timestamp not time)
+    - tind some sane values (stepSize?) for x-axis
+- fooled around with Preferences
+
+### next time
+- start experiments with LittleFS
+- continue with storage workflow
 
 
 
