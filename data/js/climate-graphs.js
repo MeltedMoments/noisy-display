@@ -7,12 +7,21 @@ function climateGraphOptions(config) {
     return {
         elements: {
             point: {
-                radius: 0
+                radius: 1
             }
         },
         plugins: {      
             legend: {
                 display: false
+            },
+            tooltip: {
+                enabled: true,
+                callbacks: {
+                    title: (tooltipItems) => {
+                        const timestamp = tooltipItems[0].parsed.x;
+                        return formatTimestamp(timestamp, false);
+                    }
+                }
             }
         },
         scales: {
