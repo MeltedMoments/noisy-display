@@ -10,34 +10,33 @@ constexpr char PREFERENCES_NAMESPACE[] = "TestPrefs";
 
 Preferences preferences;
 
-void read_preferences() {
+void delete_preferences() {
+    
+}
 
-    preferences.begin(PREFERENCES_NAMESPACE, RO_MODE);
+void increment_boot_counter() {
+    if (!preferences.begin(PREFERENCES_NAMESPACE, RW_MODE)) {
+        Serial.println("Failed to open preferences");
+        return;
+    }
 
     // Test for the existence of a special "already-initalised" key
     bool init_done = preferences.isKey("nvtInit");
     if (!init_done) {
         // special key doesn't exist, so initialise the namespace
-        preferences.end();
-        preferences.begin(PREFERENCES_NAMESPACE, RW_MODE);
-
-        // Store the first-run settings
-        preferences.putInt("counter", 0);
         preferences.putBool("nvtInit", true);
-
-        // And reopen in read-only mode
-        preferences.end();
-        preferences.begin(PREFERENCES_NAMESPACE, RO_MODE);
     }
 
     // Read the counter, increment and write it back
-    int counter = preferences.getInt("counter");
+    int counter = preferences.getInt("counter", 0);
     counter++;
-    Serial.printf("Counter: %d\r\n", counter);
-    preferences.end();
 
-    preferences.begin(PREFERENCES_NAMESPACE, RW_MODE);
-    preferences.putInt("counter", counter);
+    if (preferences.putInt("counter", counter) == 0) {
+        Serial.println("Failed to store counter");
+    } else {
+        Serial.printf("Boot counter: %d\r\n", counter);
+    }
+    
     preferences.end();
 
 }
@@ -46,7 +45,7 @@ void setup() {
   Serial.begin(115200);
   setup_heartbeat();
   delay(5000);
-  read_preferences();
+  increment_boot_counter();
 }
  
 void heartbeat() {
