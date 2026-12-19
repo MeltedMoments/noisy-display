@@ -2,8 +2,6 @@
 
 #define LOG_LOCAL_LEVEL ESP_LOG_VERBOSE
 
-// #include <Arduino.h>
-// #include <esp_log.h>
 #include "heartbeat.h"
 #include "utilities/logger_esp32.h"
 
@@ -27,18 +25,18 @@ void test_arduino_logging() {
     log_v("Arduino Verbose message");
 }
 
+void test_homegrown_logging(LogLevel level, const char* name) {
+    set_log_level(level);
+    Serial.printf("Runtime log level (%s): %d\n",
+                name,
+                get_log_level());
 
-void test_homegrown_logging_trace() {
-    setup_logging(LogLevel::TRACE);
-    Serial.printf("Runtime log level: %d\n",
-              get_log_level());
-
-    log_error("Homegrown Error message");
-    log_warning("Homegrown Warning message");
-    log_info("Homegrown Info message");
-    log_debug("Homegrown Debug message");
-    log_verbose("Homegrown Verbose message");
-    log_trace("Homegrown Trace message");
+    log_error  (TAG, "Homegrown Error message");
+    log_warning(TAG, "Homegrown Warning message");
+    log_info   (TAG, "Homegrown Info message");
+    log_debug  (TAG, "Homegrown Debug message");
+    log_verbose(TAG, "Homegrown Verbose message");
+    log_trace  (TAG, "Homegrown Trace message");
 }
 
 void setup() {
@@ -57,7 +55,23 @@ void setup() {
                 CONFIG_LOG_DEFAULT_LEVEL);    
 // 
     // test_arduino_logging();
-    test_homegrown_logging_trace();
+    test_homegrown_logging(LogLevel::TRACE, "trace");
+    test_homegrown_logging(LogLevel::INFO, "info");
+    test_homegrown_logging(LogLevel::NONE, "none");
+
+    // set_log_level(LogLevel::DEBUG);
+    test_homegrown_logging(LogLevel::DEBUG, "debug");
+
+    // check that arguments not evaluated
+    int counter = 0;
+    set_log_level(LogLevel::INFO);
+    log_debug(TAG, "Counter: %d", ++counter);
+    Serial.printf("Counter is %d\n", counter);
+
+    set_log_level(LogLevel::DEBUG);
+    log_debug(TAG, "Counter: %d", ++counter);
+    Serial.printf("Counter is %d\n", counter);
+
 }
  
  
