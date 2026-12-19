@@ -135,6 +135,9 @@ void test_trace_filtering() {
 }
 
 
+// --------------------------------
+// Runtime change
+// --------------------------------
 void test_runtime_level_change() {
     set_log_level(LogLevel::INFO);
     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::DEBUG));
@@ -144,6 +147,42 @@ void test_runtime_level_change() {
 
     set_log_level(LogLevel::WARNING);
     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::DEBUG));
+}
+
+
+// --------------------------------
+// State-management
+// --------------------------------
+void test_reinitialisation_restores_default() {
+    set_log_level(LogLevel::TRACE);
+
+    setup_logging();
+
+    TEST_ASSERT_EQUAL(
+        DEFAULT_LOG_LEVEL,
+        get_log_level()
+    );
+}
+
+
+void test_reinitialisation_with_explicit_level() {
+    set_log_level(LogLevel::TRACE);
+
+    setup_logging(LogLevel::ERROR);
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::ERROR,
+        get_log_level()
+    );
+}
+
+
+void test_all_levels_can_be_set() {
+    for (LogLevel level : LOG_LEVELS) {
+        set_log_level(level);
+
+        TEST_ASSERT_EQUAL(level, get_log_level());
+    }
 }
 // --------------------------------------------------
 // Test runner
@@ -164,6 +203,10 @@ int main() {
     RUN_TEST(test_debug_filtering);
     RUN_TEST(test_verbose_filtering);
     RUN_TEST(test_trace_filtering);
+
+    RUN_TEST(test_reinitialisation_restores_default);
+    RUN_TEST(test_reinitialisation_with_explicit_level);
+    RUN_TEST(test_all_levels_can_be_set);
 
     return UNITY_END();
 }
