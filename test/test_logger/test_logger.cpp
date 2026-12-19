@@ -134,45 +134,6 @@ void test_trace_filtering() {
     assert_filtering_for_level(6);
 }
 
-// old tests
-// void test_info_level_filtering() {
-//     set_log_level(LogLevel::INFO);
-
-//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::ERROR));
-//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::WARNING));
-//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::INFO));
-
-//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::DEBUG));
-//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::VERBOSE));
-// }
-
-// void test_none_disables_all_logging() {
-//     set_log_level(LogLevel::NONE);
-
-//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::ERROR));
-//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::WARNING));
-//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::INFO));
-//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::DEBUG));
-//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::VERBOSE));
-// }
-
-// void test_verbose_enables_all_levels() {
-//     set_log_level(LogLevel::VERBOSE);
-
-//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::ERROR));
-//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::WARNING));
-//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::INFO));
-//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::DEBUG));
-//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::VERBOSE));
-// }
-
-// void test_none_message_is_never_enabled() {
-//     set_log_level(LogLevel::VERBOSE);
-
-//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::NONE));
-// }
-
-
 
 void test_runtime_level_change() {
     set_log_level(LogLevel::INFO);
@@ -194,11 +155,6 @@ int main() {
     RUN_TEST(test_default_log_level);
     RUN_TEST(test_setup_with_explicit_level);
     RUN_TEST(test_set_log_level);
-    // RUN_TEST(test_info_level_filtering);
-    // RUN_TEST(test_none_disables_all_logging);
-    // RUN_TEST(test_verbose_enables_all_levels);
-    // RUN_TEST(test_verbose_enables_all_levels);
-    // RUN_TEST(test_none_message_is_never_enabled);
     RUN_TEST(test_runtime_level_change);
 
     RUN_TEST(test_none_filtering);
