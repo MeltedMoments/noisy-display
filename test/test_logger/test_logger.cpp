@@ -1,13 +1,41 @@
 // test_logger.cpp
 
 #include <unity.h>
-// #include <cstddef>
-// #include <cstdint>
-// #include <limits>
-// #include <stdio.h>
-// #include <string>
+#include <cstddef>
+#include <cstdio>
 
 #include "utilities/logger.h"
+
+static constexpr LogLevel LOG_LEVELS[] = {
+    LogLevel::NONE,
+    LogLevel::ERROR,
+    LogLevel::WARNING,
+    LogLevel::INFO,
+    LogLevel::DEBUG,
+    LogLevel::VERBOSE,
+    LogLevel::TRACE
+};
+
+static constexpr const char* LOG_LEVEL_NAMES[] = {
+    "NONE",
+    "ERROR",
+    "WARNING",
+    "INFO",
+    "DEBUG",
+    "VERBOSE",
+    "TRACE"
+};
+
+static constexpr bool FILTERING_MATRIX[][7] = {
+    // NONE   ERROR  WARN   INFO   DEBUG  VERB   TRACE
+    { false, false, false, false, false, false, false }, // NONE
+    { false, true,  false, false, false, false, false }, // ERROR
+    { false, true,  true,  false, false, false, false }, // WARNING
+    { false, true,  true,  true,  false, false, false }, // INFO
+    { false, true,  true,  true,  true,  false, false }, // DEBUG
+    { false, true,  true,  true,  true,  true,  false }, // VERBOSE
+    { false, true,  true,  true,  true,  true,  true  }  // TRACE
+};
 
 void setUp() {
     setup_logging();
@@ -17,7 +45,30 @@ void tearDown() {}
 // --------------------------------
 // Test helpers
 // --------------------------------
+static void assert_filtering_for_level(std::size_t row) {
+    set_log_level(LOG_LEVELS[row]);
 
+    for (std::size_t col = 0;
+         col < sizeof(LOG_LEVELS) / sizeof(LOG_LEVELS[0]);
+         ++col) {
+
+        char message[100];
+
+        snprintf(
+            message,
+            sizeof(message),
+            "Configured level: %s, message level: %s",
+            LOG_LEVEL_NAMES[row],
+            LOG_LEVEL_NAMES[col]
+        );
+
+        TEST_ASSERT_EQUAL_MESSAGE(
+            FILTERING_MATRIX[row][col],
+            is_log_enabled(LOG_LEVELS[col]),
+            message
+        );
+    }
+}
 
 // --------------------------------
 // Initial state
@@ -54,42 +105,73 @@ void test_set_log_level() {
 // --------------------------------
 // Level filtering
 // --------------------------------
-void test_info_level_filtering() {
-    set_log_level(LogLevel::INFO);
 
-    TEST_ASSERT_TRUE(is_log_enabled(LogLevel::ERROR));
-    TEST_ASSERT_TRUE(is_log_enabled(LogLevel::WARNING));
-    TEST_ASSERT_TRUE(is_log_enabled(LogLevel::INFO));
-
-    TEST_ASSERT_FALSE(is_log_enabled(LogLevel::DEBUG));
-    TEST_ASSERT_FALSE(is_log_enabled(LogLevel::VERBOSE));
+void test_none_filtering() {
+    assert_filtering_for_level(0);
 }
 
-void test_none_disables_all_logging() {
-    set_log_level(LogLevel::NONE);
-
-    TEST_ASSERT_FALSE(is_log_enabled(LogLevel::ERROR));
-    TEST_ASSERT_FALSE(is_log_enabled(LogLevel::WARNING));
-    TEST_ASSERT_FALSE(is_log_enabled(LogLevel::INFO));
-    TEST_ASSERT_FALSE(is_log_enabled(LogLevel::DEBUG));
-    TEST_ASSERT_FALSE(is_log_enabled(LogLevel::VERBOSE));
+void test_error_filtering() {
+    assert_filtering_for_level(1);
 }
 
-void test_verbose_enables_all_levels() {
-    set_log_level(LogLevel::VERBOSE);
-
-    TEST_ASSERT_TRUE(is_log_enabled(LogLevel::ERROR));
-    TEST_ASSERT_TRUE(is_log_enabled(LogLevel::WARNING));
-    TEST_ASSERT_TRUE(is_log_enabled(LogLevel::INFO));
-    TEST_ASSERT_TRUE(is_log_enabled(LogLevel::DEBUG));
-    TEST_ASSERT_TRUE(is_log_enabled(LogLevel::VERBOSE));
+void test_warning_filtering() {
+    assert_filtering_for_level(2);
 }
 
-void test_none_message_is_never_enabled() {
-    set_log_level(LogLevel::VERBOSE);
-
-    TEST_ASSERT_FALSE(is_log_enabled(LogLevel::NONE));
+void test_info_filtering() {
+    assert_filtering_for_level(3);
 }
+
+void test_debug_filtering() {
+    assert_filtering_for_level(4);
+}
+
+void test_verbose_filtering() {
+    assert_filtering_for_level(5);
+}
+
+void test_trace_filtering() {
+    assert_filtering_for_level(6);
+}
+
+// old tests
+// void test_info_level_filtering() {
+//     set_log_level(LogLevel::INFO);
+
+//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::ERROR));
+//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::WARNING));
+//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::INFO));
+
+//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::DEBUG));
+//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::VERBOSE));
+// }
+
+// void test_none_disables_all_logging() {
+//     set_log_level(LogLevel::NONE);
+
+//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::ERROR));
+//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::WARNING));
+//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::INFO));
+//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::DEBUG));
+//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::VERBOSE));
+// }
+
+// void test_verbose_enables_all_levels() {
+//     set_log_level(LogLevel::VERBOSE);
+
+//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::ERROR));
+//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::WARNING));
+//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::INFO));
+//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::DEBUG));
+//     TEST_ASSERT_TRUE(is_log_enabled(LogLevel::VERBOSE));
+// }
+
+// void test_none_message_is_never_enabled() {
+//     set_log_level(LogLevel::VERBOSE);
+
+//     TEST_ASSERT_FALSE(is_log_enabled(LogLevel::NONE));
+// }
+
 
 
 void test_runtime_level_change() {
@@ -112,12 +194,20 @@ int main() {
     RUN_TEST(test_default_log_level);
     RUN_TEST(test_setup_with_explicit_level);
     RUN_TEST(test_set_log_level);
-    RUN_TEST(test_info_level_filtering);
-    RUN_TEST(test_none_disables_all_logging);
-    RUN_TEST(test_verbose_enables_all_levels);
-    RUN_TEST(test_verbose_enables_all_levels);
-    RUN_TEST(test_none_message_is_never_enabled);
+    // RUN_TEST(test_info_level_filtering);
+    // RUN_TEST(test_none_disables_all_logging);
+    // RUN_TEST(test_verbose_enables_all_levels);
+    // RUN_TEST(test_verbose_enables_all_levels);
+    // RUN_TEST(test_none_message_is_never_enabled);
     RUN_TEST(test_runtime_level_change);
+
+    RUN_TEST(test_none_filtering);
+    RUN_TEST(test_error_filtering);
+    RUN_TEST(test_warning_filtering);
+    RUN_TEST(test_info_filtering);
+    RUN_TEST(test_debug_filtering);
+    RUN_TEST(test_verbose_filtering);
+    RUN_TEST(test_trace_filtering);
 
     return UNITY_END();
 }
