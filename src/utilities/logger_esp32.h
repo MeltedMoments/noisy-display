@@ -1,0 +1,34 @@
+// logger_esp32.h
+#pragma once
+
+#include <Arduino.h>
+#include <esp_log.h>
+#include "logger.h"
+
+
+#define LOG_IMPL(level, backend, tag, ...)  \
+    do {                                    \
+        if (is_log_enabled(level)) {        \
+            backend(tag, __VA_ARGS__);      \
+        }                                   \
+    } while (0);
+
+
+// Somewhat unconventional, but use lowercase for our logging macros
+#define log_error(tag, ...)                 \
+    LOG_IMPL(LogLevel::ERROR, ESP_LOGE, tag, __VA_ARGS__)
+
+#define log_warning(tag, ...)                 \
+    LOG_IMPL(LogLevel::WARNING, ESP_LOGW, tag, __VA_ARGS__)
+
+#define log_info(tag, ...)                 \
+    LOG_IMPL(LogLevel::INFO, ESP_LOGI, tag, __VA_ARGS__)
+
+#define log_debug(tag, ...)                 \
+    LOG_IMPL(LogLevel::DEBUG, ESP_LOGD, tag, __VA_ARGS__)
+
+#define log_verbose(tag, ...)                 \
+    LOG_IMPL(LogLevel::VERBOSE, ESP_LOGV, tag, __VA_ARGS__)
+
+#define log_trace(tag, ...)                 \
+    LOG_IMPL(LogLevel::TRACE, ESP_LOGV, tag, __VA_ARGS__)

@@ -1644,9 +1644,9 @@ Climate history toolbar now working well (took just about all day). Further:
 - [x] Investigate native ESP-IDF logging.
 - [x] Establish compile-time filtering behaviour.
 - [x] Establish runtime filtering behaviour.
-- [] Implement platform-independent logging level management.
-- [] Pass the eight initial unit tests.
-- [] Expand tests to cover the complete filtering matrix.
+- [x] Implement platform-independent logging level management.
+- [x] Pass the eight initial unit tests.
+- [x] Expand tests to cover the complete filtering matrix.
 - [] Implement convenience macros.
 - [] Test runtime filtering on Swift.
 - [] Investigate component-specific filtering.
