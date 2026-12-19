@@ -72,7 +72,7 @@ Goal: establish the foundations for Watermill.
 |   | Area         | Future experiment                                 |
 | --| ------------ | ------------------------------------------------- |
 | ✅| Architecture | Extract BoardStatus into a standalone application |
-|   | Architecture | Colocate .cpp and .h files?                       |
+|   | Architecture | Colocate .cpp and .h files                       |
 |   | Testing      | Mock weather server                               |
 |   | Testing      | Failure injection and recovery                    |
 |   | Testing      | Long-running stability and heap monitoring        |
@@ -80,6 +80,7 @@ Goal: establish the foundations for Watermill.
 |   | Networking   | HTTPS client with certificate validation          |
 |   | Networking   | HTTPS server                                      |
 |   | Networking   | ESP-NOW communication                             |
+|   | Networking   | MQTT                                              |
 |   | Security     | Authentication and authorisation                  |
 |   | Security     | Request limits and defensive validation           |
 |   | Security     | Network isolation and VPN access                  |

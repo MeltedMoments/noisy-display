@@ -1633,6 +1633,27 @@ Climate history toolbar now working well (took just about all day). Further:
 - start experiments with LittleFS
 - continue with storage workflow
 
+## 20261219
+- Hmm maybe a few hours. 
+- Have been mulling how boardstatus currently works. Not particularly efficient, as devices have to poll the server. But most of the time it's just a few measurements that have changed.
+- Have decided to implement logging before doing storage. 
+- After storage next topic is mqtt
+
+### Logging
+
+- [x] Investigate native ESP-IDF logging.
+- [x] Establish compile-time filtering behaviour.
+- [x] Establish runtime filtering behaviour.
+- [] Implement platform-independent logging level management.
+- [] Pass the eight initial unit tests.
+- [] Expand tests to cover the complete filtering matrix.
+- [] Implement convenience macros.
+- [] Test runtime filtering on Swift.
+- [] Investigate component-specific filtering.
+- [] Integrate logging into BoardStatus.
+- [] Persistent log output                        
+- [] Remote logging via MQTT                      
+
 
 
 # ===> I AM HERE MARKER HERE AM I <===
