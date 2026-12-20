@@ -112,3 +112,27 @@ Goal: establish the foundations for Watermill.
 | Data logging | Power-loss and storage-full recovery   |
 | Frontend     | Historical measurement graphs          |
 | Testing      | Circular buffer and logging unit tests |
+
+
+## Roadmap http, storage, logging, mqtt
+
+| Milestone                            | Status                |
+| ------------------------------------ | --------------------- |
+| HTTP server and client               | Done                  |
+| Climate history and circular buffer  | Done                  |
+| Live graphs                          | Done                  |
+| JavaScript modularisation            | Done                  |
+| Partition inspection                 | Done                  |
+| NVS / Preferences                    | Basic experiment done |
+| LittleFS experiments                 | Next                  |
+| Persistent climate history           | Planned               |
+| Structured logging                   | Planned               |
+| Persistent and rotating logs         | Planned               |
+| MQTT experiments                     | Planned               |
+| MQTT integration                     | Planned               |
+| Multi-device communication           | Planned               |
+| Remote logging                       | Planned               |
+| OpenHAB integration                  | Future                |
+| Network failure and recovery testing | Future                |
+| OTA firmware updates                 | Future                |
+| Performance instrumentation          | Future                |

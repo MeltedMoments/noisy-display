@@ -1647,13 +1647,22 @@ Climate history toolbar now working well (took just about all day). Further:
 - [x] Implement platform-independent logging level management.
 - [x] Pass the eight initial unit tests.
 - [x] Expand tests to cover the complete filtering matrix.
-- [] Implement convenience macros.
+- [x] Implement convenience macros.
 - [] Test runtime filtering on Swift.
 - [] Investigate component-specific filtering.
 - [] Integrate logging into BoardStatus.
 - [] Persistent log output                        
 - [] Remote logging via MQTT                      
 
+### eod
+- okay logging is almost implemented
+- works in logging_test
+- next is to get more unit tests for the macros
+
+### next time
+- ask chat for the next set of tests (macros)
+- conponent-specific filtering
+- storage
 
 
 # ===> I AM HERE MARKER HERE AM I <===

@@ -7,6 +7,7 @@
 
 static constexpr char TAG[] = "LogTest";
 
+// -- Logging experiments
 void test_arduino_logging() {
     esp_log_level_set(TAG, ESP_LOG_NONE);
     Serial.printf("Runtime log level: %d\n",
@@ -39,11 +40,29 @@ void test_homegrown_logging(LogLevel level, const char* name) {
     log_trace  (TAG, "Homegrown Trace message");
 }
 
-void setup() {
-    Serial.begin(115200);
-    setup_heartbeat();
-    delay(5000);
 
+void logging_experiments() {
+    // test_arduino_logging();
+    test_homegrown_logging(LogLevel::TRACE, "trace");
+    test_homegrown_logging(LogLevel::INFO, "info");
+    test_homegrown_logging(LogLevel::NONE, "none");
+
+    test_homegrown_logging(LogLevel::DEBUG, "debug");
+
+    // check that arguments not evaluated
+    int counter = 0;
+    set_log_level(LogLevel::INFO);
+    log_debug(TAG, "Counter: %d", ++counter);
+    Serial.printf("Counter is %d\n", counter);
+
+    // check that arguments is evaluated
+    set_log_level(LogLevel::DEBUG);
+    log_debug(TAG, "Counter: %d", ++counter);
+    Serial.printf("Counter is %d\n", counter);
+}
+
+
+void show_core_log_levels() {
     Serial.printf("ESP-IDF version: %d.%d\r\n",
         ESP_IDF_VERSION_MAJOR, 
         ESP_IDF_VERSION_MINOR
@@ -53,25 +72,13 @@ void setup() {
     Serial.printf("LOG_LOCAL_LEVEL: %d\n", LOG_LOCAL_LEVEL);
     Serial.printf("CONFIG_LOG_DEFAULT_LEVEL: %d\n",
                 CONFIG_LOG_DEFAULT_LEVEL);    
-// 
-    // test_arduino_logging();
-    test_homegrown_logging(LogLevel::TRACE, "trace");
-    test_homegrown_logging(LogLevel::INFO, "info");
-    test_homegrown_logging(LogLevel::NONE, "none");
+}
 
-    // set_log_level(LogLevel::DEBUG);
-    test_homegrown_logging(LogLevel::DEBUG, "debug");
 
-    // check that arguments not evaluated
-    int counter = 0;
-    set_log_level(LogLevel::INFO);
-    log_debug(TAG, "Counter: %d", ++counter);
-    Serial.printf("Counter is %d\n", counter);
-
-    set_log_level(LogLevel::DEBUG);
-    log_debug(TAG, "Counter: %d", ++counter);
-    Serial.printf("Counter is %d\n", counter);
-
+void setup() {
+    Serial.begin(115200);
+    setup_heartbeat();
+    delay(5000);
 }
  
  

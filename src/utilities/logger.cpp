@@ -11,16 +11,16 @@ void setup_logging(LogLevel level) {
 
 
 void set_log_level(LogLevel level) {
-    current_log_level = level;
+    current_log_level.store(level);
 }
 
 
 LogLevel get_log_level() {
-    return current_log_level;
+    return current_log_level.load();
 }
 
 
 bool is_log_enabled(LogLevel level) {
     return level > LogLevel::NONE 
-        && level <= current_log_level;
+        && level <= get_log_level();
 }
