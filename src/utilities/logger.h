@@ -13,6 +13,7 @@ enum class LogLevel : uint8_t {
     TRACE
 };
 
+// Application-wide configuration
 constexpr LogLevel  DEFAULT_LOG_LEVEL = LogLevel::INFO;
 
 void setup_logging(LogLevel level = DEFAULT_LOG_LEVEL);
@@ -21,3 +22,12 @@ void set_log_level(LogLevel level);
 LogLevel get_log_level();
 
 bool is_log_enabled(LogLevel level);
+
+// Component-specific configurataion
+bool set_log_level(const char *tag, LogLevel level);
+LogLevel get_log_level(const char *tag);
+
+bool is_log_enabled(const char *tag, LogLevel level);
+
+bool reset_log_level(const char *tag);
+void reset_component_log_levels();

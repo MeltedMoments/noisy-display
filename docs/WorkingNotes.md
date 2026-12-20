@@ -1671,15 +1671,27 @@ Climate history toolbar now working well (took just about all day). Further:
 ### Runtime filtering on swift
 |  | Runtime level | Expected log messages |
 |--| ------------- | --------------------- |
-|✅| NONE          | 0                     |
-|✅| ERROR         | 1                     |
-|✅| WARNING       | 2                     |
-|✅| INFO          | 3                     |
-|✅| DEBUG         | 4                     |
-|✅| VERBOSE       | 5                     |
-|✅| TRACE         | 6                     |
-|✅| WARNING       | 2                     |
-|✅| NONE          | 0                     |
+|☑️| NONE          | 0                     |
+|☑️| ERROR         | 1                     |
+|☑️| WARNING       | 2                     |
+|☑️| INFO          | 3                     |
+|☑️| DEBUG         | 4                     |
+|☑️| VERBOSE       | 5                     |
+|☑️| TRACE         | 6                     |
+|☑️| WARNING       | 2                     |
+|☑️| NONE          | 0                     |
+
+### Component-level filtering
+- [] Extend the public interface and define its semantics.
+- [] Write the basic component-specific unit tests.
+- [] Implement the storage and lookup mechanism.
+- [] Implement updating and removing overrides.
+- [] Test capacity limits and invalid tags.
+- [] Test tag comparison and string ownership.
+- [] Introduce thread safety.
+- [] Expand the filtering matrix to cover component overrides.
+- [] Update the logging macros.
+- [] Test component-specific filtering on Swift.
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
