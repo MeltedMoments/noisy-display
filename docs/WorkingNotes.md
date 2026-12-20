@@ -1648,7 +1648,7 @@ Climate history toolbar now working well (took just about all day). Further:
 - [x] Pass the eight initial unit tests.
 - [x] Expand tests to cover the complete filtering matrix.
 - [x] Implement convenience macros.
-- [] Test runtime filtering on Swift.
+- [x] Test runtime filtering on Swift.
 - [] Investigate component-specific filtering.
 - [] Integrate logging into BoardStatus.
 - [] Persistent log output                        
@@ -1664,6 +1664,22 @@ Climate history toolbar now working well (took just about all day). Further:
 - conponent-specific filtering
 - storage
 
+## 20261220
+- a bit of time. gotta clean up the lounge room
+- next step is more runtime testing on Swift, change logging_test
+
+### Runtime filtering on swift
+|  | Runtime level | Expected log messages |
+|--| ------------- | --------------------- |
+|✅| NONE          | 0                     |
+|✅| ERROR         | 1                     |
+|✅| WARNING       | 2                     |
+|✅| INFO          | 3                     |
+|✅| DEBUG         | 4                     |
+|✅| VERBOSE       | 5                     |
+|✅| TRACE         | 6                     |
+|✅| WARNING       | 2                     |
+|✅| NONE          | 0                     |
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

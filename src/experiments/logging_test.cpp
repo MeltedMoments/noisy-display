@@ -8,7 +8,7 @@
 static constexpr char TAG[] = "LogTest";
 
 // -- Logging experiments
-void test_arduino_logging() {
+static void test_arduino_logging() {
     esp_log_level_set(TAG, ESP_LOG_NONE);
     Serial.printf("Runtime log level: %d\n",
               esp_log_level_get(TAG));
@@ -26,7 +26,7 @@ void test_arduino_logging() {
     log_v("Arduino Verbose message");
 }
 
-void test_homegrown_logging(LogLevel level, const char* name) {
+static void test_homegrown_logging(LogLevel level, const char* name) {
     set_log_level(level);
     Serial.printf("Runtime log level (%s): %d\n",
                 name,
@@ -41,7 +41,7 @@ void test_homegrown_logging(LogLevel level, const char* name) {
 }
 
 
-void logging_experiments() {
+static void logging_experiments() {
     // test_arduino_logging();
     test_homegrown_logging(LogLevel::TRACE, "trace");
     test_homegrown_logging(LogLevel::INFO, "info");
@@ -62,7 +62,7 @@ void logging_experiments() {
 }
 
 
-void show_core_log_levels() {
+static void show_core_log_levels() {
     Serial.printf("ESP-IDF version: %d.%d\r\n",
         ESP_IDF_VERSION_MAJOR, 
         ESP_IDF_VERSION_MINOR
@@ -75,10 +75,65 @@ void show_core_log_levels() {
 }
 
 
+// -- Runtime filtering tests
+static void emit_all_levels() {
+    log_error  (TAG, "ERROR message");
+    log_warning(TAG, "WARNING message");
+    log_info   (TAG, "INFO message");
+    log_debug  (TAG, "DEBUG message");
+    log_verbose(TAG, "VERBOSE message");
+    log_trace  (TAG, "TRACE message");
+}
+
+
+static void test_runtime_level(LogLevel level, const char* name) {
+    Serial.printf("\n --- Runtime level: %s ---\n", name);
+    set_log_level(level);
+    emit_all_levels();
+}
+
+
+static void test_argument_evaluation() {
+    // check that arguments not evaluated
+    int counter = 0;
+    set_log_level(LogLevel::INFO);
+    log_debug(TAG, "Counter: %d", ++counter);
+    Serial.printf(
+        "DEBUG disabled: %s\n",
+        counter == 0 ? "PASS" : "FAIL"
+    );
+
+    // check that arguments is evaluated
+    set_log_level(LogLevel::DEBUG);
+    log_debug(TAG, "Counter: %d", ++counter);
+    Serial.printf(
+        "DEBUG enabled: %s\n",
+        counter == 1 ? "PASS" : "FAIL"
+    );
+}
+
+
 void setup() {
     Serial.begin(115200);
     setup_heartbeat();
     delay(5000);
+
+    show_core_log_levels();
+
+    setup_logging();
+    test_runtime_level(LogLevel::NONE,    "NONE");
+    test_runtime_level(LogLevel::ERROR,   "ERROR");
+    test_runtime_level(LogLevel::WARNING, "WARNING");
+    test_runtime_level(LogLevel::INFO,    "INFO");
+    test_runtime_level(LogLevel::DEBUG,   "DEBUG");
+    test_runtime_level(LogLevel::VERBOSE, "VERBOSE");
+    test_runtime_level(LogLevel::TRACE,   "TRACE");
+
+    // Check reducing verbosity works
+    test_runtime_level(LogLevel::WARNING, "WARNING");
+    test_runtime_level(LogLevel::NONE,    "NONE");
+
+    test_argument_evaluation();
 }
  
  
@@ -87,6 +142,7 @@ void heartbeat() {
         Serial.println("Heartbeat");
     }
 }
+
 
 void loop() {
     heartbeat();
