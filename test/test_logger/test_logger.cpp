@@ -287,7 +287,6 @@ void test_component_override_increases_verbosity() {
     );
 }
 
-
 void test_component_override_decreases_verbosity() {
     set_log_level(LogLevel::DEBUG);
 
@@ -336,6 +335,15 @@ void test_component_override_none() {
     );
 }
 
+void test_component_none_message_never_enabled() {
+    TEST_ASSERT_TRUE(
+        set_log_level(CLIMATE_TAG, LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_FALSE(
+        is_log_enabled(CLIMATE_TAG, LogLevel::NONE)
+    );
+}
 // --------------------------------------------------
 // Component-specific: lifecycle tests
 // --------------------------------------------------
@@ -542,6 +550,7 @@ int main() {
     RUN_TEST(test_component_override_increases_verbosity);
     RUN_TEST(test_component_override_decreases_verbosity);
     RUN_TEST(test_component_override_none);
+    RUN_TEST(test_component_none_message_never_enabled);
 
     // lifecycle
     RUN_TEST(test_change_default_preserves_overrides);

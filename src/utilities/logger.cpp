@@ -209,12 +209,11 @@ bool is_log_enabled(const char *tag, LogLevel level) {
         return is_log_enabled(level);
     }
 
-    // found, now check the componentlevel
-    LogLevel tag_level = get_log_level(tag);
-    // printf("checking %s level %d, tag_level %d\n", tag, level, tag_level);
-    if (tag_level > LogLevel::NONE && level <= tag_level) {
+    // found, now check against the component level
+    if (level > LogLevel::NONE && level <= get_log_level(tag)) {
         return true;
     }    
+    
     return false;
 }
 
