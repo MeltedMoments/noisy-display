@@ -166,6 +166,7 @@ void reset_all() {
 //--------------------------------
 void setup_logging(LogLevel level) {
     set_log_level(level);
+    reset_component_log_levels();
 }
 
 
@@ -222,7 +223,7 @@ bool is_log_enabled(const char *tag, LogLevel level) {
 
 // Renove an override
 bool reset_log_level(const char *tag) {
-    return false;
+    return remove_tag(tag);
 }
 
 // Removes all overrides 

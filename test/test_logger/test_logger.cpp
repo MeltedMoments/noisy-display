@@ -44,7 +44,6 @@ static constexpr char WIFI_TAG[] = "WiFi";
 
 void setUp() {
     setup_logging();
-    reset_component_log_levels();
 }
 
 void tearDown() {}
@@ -338,6 +337,136 @@ void test_component_override_none() {
 }
 
 // --------------------------------------------------
+// Component-specific: lifecycle tests
+// --------------------------------------------------
+void test_change_default_preserves_overrides() {
+    set_log_level(LogLevel::INFO);
+
+    TEST_ASSERT_TRUE(
+        set_log_level(CLIMATE_TAG, LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_TRUE(
+        set_log_level(STORAGE_TAG, LogLevel::NONE)
+    );
+
+    set_log_level(LogLevel::WARNING);
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::DEBUG,
+        get_log_level(CLIMATE_TAG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::NONE,
+        get_log_level(STORAGE_TAG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::WARNING,
+        get_log_level(WIFI_TAG)
+    );
+}
+
+void test_reset_component_override() {
+    set_log_level(LogLevel::INFO);
+
+    TEST_ASSERT_TRUE(
+        set_log_level(CLIMATE_TAG, LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_TRUE(
+        set_log_level(STORAGE_TAG, LogLevel::TRACE)
+    );
+
+    TEST_ASSERT_TRUE(
+        reset_log_level(CLIMATE_TAG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::INFO,
+        get_log_level(CLIMATE_TAG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::TRACE,
+        get_log_level(STORAGE_TAG)
+    );
+
+    // Confirm inheritance rather than a copied default
+    set_log_level(LogLevel::WARNING);
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::WARNING,
+        get_log_level(CLIMATE_TAG)
+    );
+}
+
+void test_reset_all_component_overrides() {
+    set_log_level(LogLevel::WARNING);
+
+    TEST_ASSERT_TRUE(
+        set_log_level(CLIMATE_TAG, LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_TRUE(
+        set_log_level(STORAGE_TAG, LogLevel::TRACE)
+    );
+
+    TEST_ASSERT_TRUE(
+        set_log_level(WIFI_TAG, LogLevel::NONE)
+    );
+
+    reset_component_log_levels();
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::WARNING,
+        get_log_level(CLIMATE_TAG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::WARNING,
+        get_log_level(STORAGE_TAG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::WARNING,
+        get_log_level(WIFI_TAG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::WARNING,
+        get_log_level()
+    );
+}
+
+void test_setup_logging_clears_overrides() {
+    TEST_ASSERT_TRUE(
+        set_log_level(CLIMATE_TAG, LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_TRUE(
+        set_log_level(STORAGE_TAG, LogLevel::NONE)
+    );
+
+    setup_logging(LogLevel::ERROR);
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::ERROR,
+        get_log_level()
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::ERROR,
+        get_log_level(CLIMATE_TAG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::ERROR,
+        get_log_level(STORAGE_TAG)
+    );
+}
+// --------------------------------------------------
 // Test runner
 // --------------------------------------------------
 
@@ -366,9 +495,16 @@ int main() {
     RUN_TEST(test_update_component_override);
     RUN_TEST(test_component_levels_are_independent);
 
+    // filtering
     RUN_TEST(test_component_override_increases_verbosity);
     RUN_TEST(test_component_override_decreases_verbosity);
     RUN_TEST(test_component_override_none);
+
+    // lifecycle
+    RUN_TEST(test_change_default_preserves_overrides);
+    RUN_TEST(test_reset_component_override);
+    RUN_TEST(test_reset_all_component_overrides);
+    RUN_TEST(test_setup_logging_clears_overrides);
 
     return UNITY_END();
 }
