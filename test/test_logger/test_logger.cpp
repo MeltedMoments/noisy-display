@@ -44,7 +44,9 @@ static constexpr char WIFI_TAG[] = "WiFi";
 
 void setUp() {
     setup_logging();
+    reset_component_log_levels();
 }
+
 void tearDown() {}
 
 // --------------------------------
@@ -258,6 +260,34 @@ void test_component_levels_are_independent() {
         get_log_level(WIFI_TAG)
     );
 }
+
+// --------------------------------------------------
+// Filtering tests
+// --------------------------------------------------
+void test_component_override_increases_verbosity() {
+    set_log_level(LogLevel::WARNING);
+
+    TEST_ASSERT_TRUE(
+        set_log_level(CLIMATE_TAG, LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_TRUE(
+        is_log_enabled(CLIMATE_TAG, LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_FALSE(
+        is_log_enabled(CLIMATE_TAG, LogLevel::VERBOSE)
+    );
+
+    TEST_ASSERT_FALSE(
+        is_log_enabled(STORAGE_TAG, LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_FALSE(
+        is_log_enabled(LogLevel::DEBUG)
+    );
+}
+
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -286,6 +316,8 @@ int main() {
     RUN_TEST(test_set_component_override);
     RUN_TEST(test_update_component_override);
     RUN_TEST(test_component_levels_are_independent);
+
+    RUN_TEST(test_component_override_increases_verbosity);
 
     return UNITY_END();
 }

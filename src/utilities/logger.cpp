@@ -1,5 +1,7 @@
 // logger.cpp
 
+// #include <Arduino.h>  // temp
+
 #include <atomic>
 #include <array>
 #include <cstring>
@@ -56,6 +58,14 @@ static bool empty_index(std::size_t& index) {
     return false;
 }
 
+static void dump(ComponentLogLevel component) {
+    printf("Tag: %s Level: %d, Used: %d\n", 
+        component.tag,
+        component.level,
+        component.in_use
+    );
+}
+
 // Search for an existing tag, return true if found and the index
 bool tag_index(const char* tag, std::size_t& index) {
     if (is_empty()) {
@@ -63,8 +73,10 @@ bool tag_index(const char* tag, std::size_t& index) {
     }
 
     // Note: We want the index, so an iterator is not useful
-    for (std::size_t i = 0; i < size(); i++) {
-        if (strcmp(component_levels[i].tag, tag) == 0) {
+    for (std::size_t i = 0; i < capacity(); i++) {
+        // dump(component_levels[i]);
+        if (component_levels[i].in_use 
+          && strcmp(component_levels[i].tag, tag) == 0) {
             index = i;
             return true;
         }
@@ -145,7 +157,7 @@ bool remove_tag(const char* tag) {
 
 // Mark all entries as unused
 void reset_all() {
-    for (std::size_t i = 0; i < size(); i++) {
+    for (std::size_t i = 0; i < capacity(); i++) {
         component_levels[i].in_use = false;
     }
 }
@@ -186,14 +198,31 @@ LogLevel get_log_level(const char *tag) {
     if (tag_index(tag, index)) {
         return component_levels[index].level;
     }
-    
+
     return get_log_level();
 }
 
 // Filters using the effective level
 bool is_log_enabled(const char *tag, LogLevel level) {
+    std::size_t index {};
+    // printf("Looking for %s, level %d\n", tag, level);
+    if (tag_index(tag, index)) {
+        // printf("Found? index: %d", index);
+        // found, now check the level
+        // std::size_t level = component_levels[index].level;
+        LogLevel tag_level = get_log_level(tag);
+        // printf("checking %s level %d, tag_level %d\n", tag, level, tag_level);
+        if (tag_level > LogLevel::NONE
+            && level <= tag_level) {
+                return true;
+        }    
+    }
     return false;
 }
+
+//     return level > LogLevel::NONE 
+//         && level <= get_log_level();
+// }
 
 // Renove an override
 bool reset_log_level(const char *tag) {
@@ -202,6 +231,6 @@ bool reset_log_level(const char *tag) {
 
 // Removes all overrides 
 void reset_component_log_levels() {
-
+    reset_all();
 }
 
