@@ -24,7 +24,6 @@ static std::array<ComponentLogLevel, MAX_COMPONENTS> component_levels {};
 //--------------------------------
 // Maximum number of overrides
 std::size_t capacity() {
-    // return MAX_COMPONENTS;
     return component_levels.size();
 }
 
@@ -55,18 +54,17 @@ static bool empty_index(std::size_t& index) {
     return false;
 }
 
-static void dump(ComponentLogLevel component) {
-    printf("Tag: %s Level: %u, Used: %d\n", 
-        component.tag,
-        component.level,
-        component.in_use
-    );
-}
+// static void dump(ComponentLogLevel component) {
+//     printf("Tag: %s Level: %u, Used: %d\n", 
+//         component.tag,
+//         component.level,
+//         component.in_use
+//     );
+// }
 
 // Search for an existing tag, return true if found and the index
 bool tag_index(const char* tag, std::size_t& index) {
     for (std::size_t i = 0; i < capacity(); i++) {
-        // dump(component_levels[i]);
         if (component_levels[i].in_use 
           && strcmp(component_levels[i].tag, tag) == 0) {
             index = i;
@@ -111,16 +109,6 @@ bool put(const char* tag, LogLevel level) {
     // otherwise create a new entry
     return add(tag, level);
 }
-    // if (size() < capacity()) {
-    //     if (add(tag, level)) {
-    //         return true;
-    //     } 
-    //     // Error msg: couldn't add new tag
-    //     return false;
-    // }
-    
-    // // Error msg: no more entries available
-    // return false;
 
 
 // Return the log level of a tag, or false if it doesn't exist
@@ -130,27 +118,9 @@ bool log_level(const char* tag, LogLevel& level) {
         level = component_levels[index].level;
         return true;
     }
-
     // Tag not found
     return false;
 }
-
-// // Return the log level of a tag, or false if it doesn't exist
-// bool log_level(const char* tag, LogLevel& level) {
-//     std::size_t index {};
-//     if (tag_index(tag, index)) {
-//         // found it, and in-use
-//         if (component_levels[index].in_use) {
-//             level = component_levels[index].level;
-//             return true;
-//         } 
-//         // found it, but not in-use
-//         return false;
-//     }
-
-//     // Tag not found
-//     return false;
-// }
 
 // Mark an entry as unused
 bool remove_tag(const char* tag) {
