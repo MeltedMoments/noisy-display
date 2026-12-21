@@ -1,6 +1,5 @@
 // component_log_levels.cpp
 
-#include <array>
 #include "component_log_levels.h"
 
 //--------------------------------
@@ -81,14 +80,6 @@ bool ComponentLogLevels::empty_index(std::size_t& index) {
     return false;
 }
 
-// static void dump(ComponentLogLevel component) {
-//     printf("Tag: %s Level: %u, Used: %d\n", 
-//         component.tag,
-//         component.level,
-//         component.in_use
-//     );
-// }
-
 // Search for an existing tag, return true if found and the index
 bool ComponentLogLevels::tag_index(const char* tag, std::size_t& index) const {
     for (std::size_t i = 0; i < capacity(); i++) {
@@ -101,6 +92,7 @@ bool ComponentLogLevels::tag_index(const char* tag, std::size_t& index) const {
     return false;
 }
 
+// Check the validity of the tag name
 bool ComponentLogLevels::is_tag_valid(const char* tag) {
     return (tag != nullptr
         && strlen(tag) > 0
@@ -108,6 +100,7 @@ bool ComponentLogLevels::is_tag_valid(const char* tag) {
     );
 }
 
+// Add a new entry to the array
 bool ComponentLogLevels::add(const char* tag, LogLevel level) {
     // Look for the first empty slot
     std::size_t index {};
@@ -124,34 +117,3 @@ bool ComponentLogLevels::add(const char* tag, LogLevel level) {
     component_levels.at(index) = component;
     return true;
 }
-
-
-// // Return the log level of a tag, or false if it doesn't exist
-// bool log_level(const char* tag, LogLevel& level) {
-//     std::size_t index {};
-//     if (tag_index(tag, index)) {
-//         level = component_levels[index].level;
-//         return true;
-//     }
-//     // Tag not found
-//     return false;
-// }
-
-// // Mark an entry as unused
-// bool remove_tag(const char* tag) {
-//     std::size_t index {};
-//     if (tag_index(tag, index)) {
-//         component_levels[index].in_use = false;
-//         return true;
-//     }
-//     // Couldn't find the tag
-//     return false;
-// }
-
-
-// // Mark all entries as unused
-// void reset_all() {
-//     for (std::size_t i = 0; i < capacity(); i++) {
-//         component_levels[i].in_use = false;
-//     }
-// }

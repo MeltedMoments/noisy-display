@@ -1,6 +1,7 @@
 // component_log_levels.h
 
 #include <cstring>
+#include <array>
 #include "logger.h"
 
 class ComponentLogLevels {
