@@ -1,7 +1,5 @@
 // logger.cpp
 
-// #include <Arduino.h>  // temp
-
 #include <atomic>
 #include <array>
 #include <cstring>
@@ -46,7 +44,6 @@ bool is_empty() {
     return size() == 0;
 }
 
-
 // Find the first empty slot
 static bool empty_index(std::size_t& index) {
     for (std::size_t i = 0; i < capacity(); i++) {
@@ -59,7 +56,7 @@ static bool empty_index(std::size_t& index) {
 }
 
 static void dump(ComponentLogLevel component) {
-    printf("Tag: %s Level: %d, Used: %d\n", 
+    printf("Tag: %s Level: %u, Used: %d\n", 
         component.tag,
         component.level,
         component.in_use

@@ -466,6 +466,49 @@ void test_setup_logging_clears_overrides() {
         get_log_level(STORAGE_TAG)
     );
 }
+
+// --------------------------------------------------
+// Edge cases
+// --------------------------------------------------
+void test_override_equal_to_default_is_preserved() {
+    set_log_level(LogLevel::INFO);
+
+    TEST_ASSERT_TRUE(
+        set_log_level(CLIMATE_TAG, LogLevel::INFO)
+    );
+
+    set_log_level(LogLevel::WARNING);
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::INFO,
+        get_log_level(CLIMATE_TAG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::WARNING,
+        get_log_level(STORAGE_TAG)
+    );
+}
+
+void test_reset_nonexistent_override() {
+    TEST_ASSERT_TRUE(
+        set_log_level(STORAGE_TAG, LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_FALSE(
+        reset_log_level(CLIMATE_TAG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        DEFAULT_LOG_LEVEL,
+        get_log_level(CLIMATE_TAG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::DEBUG,
+        get_log_level(STORAGE_TAG)
+    );
+}
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -505,6 +548,10 @@ int main() {
     RUN_TEST(test_reset_component_override);
     RUN_TEST(test_reset_all_component_overrides);
     RUN_TEST(test_setup_logging_clears_overrides);
-
+    
+    // Edge cases
+    RUN_TEST(test_override_equal_to_default_is_preserved);
+    RUN_TEST(test_reset_nonexistent_override);
+    
     return UNITY_END();
 }
