@@ -2,6 +2,7 @@
 
 #include <unity.h>
 #include <cstdio>
+#include <cstring>
 #include "utilities/component_log_levels.h"
 
 static ComponentLogLevels components;
@@ -463,6 +464,246 @@ void test_clear_restores_full_capacity() {
     // All slots should be available again
     fill_to_capacity();
 }
+
+// --------------------------------------------------
+// Tag comparison
+// --------------------------------------------------
+void test_tags_compared_by_content() {
+    char tag1[] = "Climate";
+    char tag2[] = "Climate";
+
+    TEST_ASSERT_TRUE(
+        components.put(tag1, LogLevel::INFO)
+    );
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_TRUE(components.get(tag2, level));
+    TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+
+    // Updating via a different string should update
+    // the existing entry, not create another one.
+    TEST_ASSERT_TRUE(
+        components.put(tag2, LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_EQUAL(1, components.size());
+
+    TEST_ASSERT_TRUE(components.get(tag1, level));
+    TEST_ASSERT_EQUAL(LogLevel::DEBUG, level);
+
+    TEST_ASSERT_TRUE(components.remove(tag2));
+    TEST_ASSERT_TRUE(components.is_empty());
+}
+
+void test_tags_are_case_sensitive() {
+    TEST_ASSERT_TRUE(
+        components.put("Climate", LogLevel::INFO)
+    );
+
+    TEST_ASSERT_TRUE(
+        components.put("climate", LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_EQUAL(2, components.size());
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_TRUE(components.get("Climate", level));
+    TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+
+    TEST_ASSERT_TRUE(components.get("climate", level));
+    TEST_ASSERT_EQUAL(LogLevel::DEBUG, level);
+
+    TEST_ASSERT_FALSE(components.get("CLIMATE", level));
+}
+
+void test_tags_with_common_prefix() {
+    TEST_ASSERT_TRUE(
+        components.put("Climate", LogLevel::INFO)
+    );
+
+    TEST_ASSERT_TRUE(
+        components.put("ClimateHistory", LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_TRUE(
+        components.put("ClimateConfig", LogLevel::WARNING)
+    );
+
+    TEST_ASSERT_EQUAL(3, components.size());
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_TRUE(components.get("Climate", level));
+    TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+
+    TEST_ASSERT_TRUE(components.get("ClimateHistory", level));
+    TEST_ASSERT_EQUAL(LogLevel::DEBUG, level);
+
+    TEST_ASSERT_TRUE(components.get("ClimateConfig", level));
+    TEST_ASSERT_EQUAL(LogLevel::WARNING, level);
+
+    TEST_ASSERT_FALSE(components.get("Clim", level));
+}
+
+// --------------------------------------------------
+// string ownership
+// --------------------------------------------------
+void test_tag_string_is_copied() {
+    char tag[] = "Climate";
+
+    TEST_ASSERT_TRUE(
+        components.put(tag, LogLevel::DEBUG)
+    );
+
+    // Modify the caller's original string.
+    tag[0] = 'X';
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_TRUE(
+        components.get("Climate", level)
+    );
+
+    TEST_ASSERT_EQUAL(LogLevel::DEBUG, level);
+
+    TEST_ASSERT_FALSE(
+        components.get("Xlimate", level)
+    );
+
+    TEST_ASSERT_EQUAL(1, components.size());
+}
+
+
+void test_reuse_of_caller_tag_buffer() {
+    char tag[25];
+
+    std::strcpy(tag, "Climate");
+
+    TEST_ASSERT_TRUE(
+        components.put(tag, LogLevel::INFO)
+    );
+
+    std::strcpy(tag, "Storage");
+
+    TEST_ASSERT_TRUE(
+        components.put(tag, LogLevel::DEBUG)
+    );
+
+    std::strcpy(tag, "WiFi");
+
+    TEST_ASSERT_TRUE(
+        components.put(tag, LogLevel::WARNING)
+    );
+
+    // Overwrite the original buffer again.
+    std::strcpy(tag, "Unused");
+
+    TEST_ASSERT_EQUAL(3, components.size());
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_TRUE(components.get("Climate", level));
+    TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+
+    TEST_ASSERT_TRUE(components.get("Storage", level));
+    TEST_ASSERT_EQUAL(LogLevel::DEBUG, level);
+
+    TEST_ASSERT_TRUE(components.get("WiFi", level));
+    TEST_ASSERT_EQUAL(LogLevel::WARNING, level);
+
+    TEST_ASSERT_FALSE(components.get("Unused", level));
+}
+
+void test_reused_slot_with_shorter_tag() {
+    TEST_ASSERT_TRUE(
+        components.put("ClimateHistory", LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_TRUE(
+        components.remove("ClimateHistory")
+    );
+
+    TEST_ASSERT_TRUE(
+        components.put("WiFi", LogLevel::INFO)
+    );
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_TRUE(components.get("WiFi", level));
+    TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+
+    TEST_ASSERT_FALSE(
+        components.get("ClimateHistory", level)
+    );
+
+    TEST_ASSERT_EQUAL(1, components.size());
+}
+
+// --------------------------------------------------
+// independent instances
+// --------------------------------------------------
+void test_new_instance_is_empty() {
+    ComponentLogLevels other;
+
+    TEST_ASSERT_TRUE(other.is_empty());
+    TEST_ASSERT_EQUAL(0, other.size());
+
+    TEST_ASSERT_EQUAL(
+        components.capacity(),
+        other.capacity()
+    );
+}
+
+void test_instances_are_independent() {
+    ComponentLogLevels first;
+    ComponentLogLevels second;
+
+    TEST_ASSERT_TRUE(
+        first.put("Climate", LogLevel::INFO)
+    );
+
+    TEST_ASSERT_TRUE(second.is_empty());
+
+    TEST_ASSERT_TRUE(
+        second.put("Climate", LogLevel::TRACE)
+    );
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_TRUE(first.get("Climate", level));
+    TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+
+    TEST_ASSERT_TRUE(second.get("Climate", level));
+    TEST_ASSERT_EQUAL(LogLevel::TRACE, level);
+
+    TEST_ASSERT_EQUAL(1, first.size());
+    TEST_ASSERT_EQUAL(1, second.size());
+}
+
+void test_clear_does_not_affect_other_instance() {
+    ComponentLogLevels first;
+    ComponentLogLevels second;
+
+    TEST_ASSERT_TRUE(
+        first.put("Climate", LogLevel::INFO)
+    );
+
+    TEST_ASSERT_TRUE(
+        second.put("Storage", LogLevel::DEBUG)
+    );
+
+    first.clear();
+
+    TEST_ASSERT_TRUE(first.is_empty());
+    TEST_ASSERT_EQUAL(1, second.size());
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_TRUE(second.get("Storage", level));
+    TEST_ASSERT_EQUAL(LogLevel::DEBUG, level);
+}
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -491,6 +732,21 @@ int main() {
     RUN_TEST(test_lookup_across_unused_slots);
     RUN_TEST(test_repeated_slot_reuse);
     RUN_TEST(test_clear_restores_full_capacity);
+
+    // tag comparison
+    RUN_TEST(test_tags_compared_by_content);
+    RUN_TEST(test_tags_are_case_sensitive);
+    RUN_TEST(test_tags_with_common_prefix);
+
+    // string ownership
+    RUN_TEST(test_tag_string_is_copied);
+    RUN_TEST(test_reuse_of_caller_tag_buffer);
+    RUN_TEST(test_reused_slot_with_shorter_tag);
+
+    // independent instances
+    RUN_TEST(test_new_instance_is_empty);
+    RUN_TEST(test_instances_are_independent);
+    RUN_TEST(test_clear_does_not_affect_other_instance);
 
     return UNITY_END();
 }

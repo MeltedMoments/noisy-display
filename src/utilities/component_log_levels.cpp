@@ -70,7 +70,7 @@ void ComponentLogLevels::clear() {
 }
 
 // Find the first empty slot
-bool ComponentLogLevels::empty_index(std::size_t& index) {
+bool ComponentLogLevels::empty_index(std::size_t& index) const {
     for (std::size_t i = 0; i < capacity(); i++) {
         if ( !component_levels[i].in_use) {
             index = i;
