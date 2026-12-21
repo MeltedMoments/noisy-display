@@ -8,7 +8,7 @@
 
 #define LOG_IMPL(level, backend, tag, ...)  \
     do {                                    \
-        if (is_log_enabled(level)) {        \
+        if (is_log_enabled(tag, level)) {        \
             backend(tag, __VA_ARGS__);      \
         }                                   \
     } while (0);

@@ -37,6 +37,11 @@ static constexpr bool FILTERING_MATRIX[][7] = {
     { false, true,  true,  true,  true,  true,  true  }  // TRACE
 };
 
+// Component-specific testing
+static constexpr char CLIMATE_TAG[] = "Climate";
+static constexpr char STORAGE_TAG[] = "Storage";
+static constexpr char WIFI_TAG[] = "WiFi";
+
 void setUp() {
     setup_logging();
 }
@@ -184,6 +189,19 @@ void test_all_levels_can_be_set() {
         TEST_ASSERT_EQUAL(level, get_log_level());
     }
 }
+
+// --------------------------------------------------
+// Component-specific: basic configuration
+// --------------------------------------------------
+void test_unknown_component_inherits_default() {
+    set_log_level(LogLevel::WARNING);
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::WARNING,
+        get_log_level(CLIMATE_TAG)
+    );
+}
+
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -207,6 +225,8 @@ int main() {
     RUN_TEST(test_reinitialisation_restores_default);
     RUN_TEST(test_reinitialisation_with_explicit_level);
     RUN_TEST(test_all_levels_can_be_set);
+
+    RUN_TEST(test_unknown_component_inherits_default);
 
     return UNITY_END();
 }

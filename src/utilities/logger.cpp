@@ -1,10 +1,154 @@
 // logger.cpp
 
 #include <atomic>
+#include <array>
+#include <cstring>
 #include "logger.h"
 
 static std::atomic<LogLevel> current_log_level = DEFAULT_LOG_LEVEL;
+static constexpr std::size_t MAX_COMPONENTS = 16;
+static constexpr std::size_t MAX_TAG_LENGTH = 24;
 
+// Component override (note we own a copy of the tag)
+struct ComponentLogLevel {
+    char tag[MAX_TAG_LENGTH + 1];
+    LogLevel level;
+    bool in_use;
+};
+
+// Internally maintained fixed-capacity storage of component overrides
+static std::array<ComponentLogLevel, MAX_COMPONENTS> component_levels {};
+
+//--------------------------------
+// Component override 
+//--------------------------------
+// Maximum number of overrides
+std::size_t capacity() {
+    // return MAX_COMPONENTS;
+    return component_levels.size();
+}
+
+// Number of occupied entries
+std::size_t size() {
+    std::size_t count = 0;
+    for (std::size_t i = 0; i < capacity(); i++) {
+        if (component_levels[i].in_use) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// Whether there are any overrides
+bool is_empty() {
+    return size() == 0;
+}
+
+
+// Find the first empty slot
+static bool empty_index(std::size_t& index) {
+    for (std::size_t i = 0; i < capacity(); i++) {
+        if ( !component_levels[i].in_use) {
+            index = i;
+            return true;
+        }
+    }
+    return false;
+}
+
+// Search for an existing tag, return true if found and the index
+bool tag_index(const char* tag, std::size_t& index) {
+    if (is_empty()) {
+        return false;
+    }
+
+    // Note: We want the index, so an iterator is not useful
+    for (std::size_t i = 0; i < size(); i++) {
+        if (strcmp(component_levels[i].tag, tag) == 0) {
+            index = i;
+            return true;
+        }
+    }
+    return false;
+}
+
+
+static bool add(const char* tag, LogLevel level) {
+    // new component
+    ComponentLogLevel component {};
+    strcpy(component.tag, tag);      
+    component.level = level;
+    component.in_use = true;
+
+    // Look for the first empty slot
+    std::size_t index {};
+    if (empty_index(index)) {
+        component_levels.at(index) = component;
+        return true;
+    }
+
+    return false;
+}
+
+bool put(const char* tag, LogLevel level) {
+    // Does the tag already exist? then reuse it
+    std::size_t index {};
+    if (tag_index(tag, index)) {
+        // found
+        component_levels[index].level = level;
+        component_levels[index].in_use = true;
+        return true;
+    }
+
+    // if it doesn't exist, and there's space, create a new entry
+    if (size() < capacity()) {
+        if (add(tag, level)) {
+            return true;
+        } 
+        // Error msg: couldn't add new tag
+        return false;
+    }
+    
+    // Error msg: no more entries available
+    return false;
+}
+
+
+// Return the log level of a tag, or false if it doesn't exist
+bool get_log_level(const char* tag, LogLevel& level) {
+    std::size_t index {};
+    if (tag_index(tag, index)) {
+        // found it, and in-use
+        if (component_levels[index].in_use) {
+            level = component_levels[index].level;
+            return true;
+        } 
+        // found it, but not in-use
+        return false;
+    }
+
+    // Tag not found
+    return false;
+}
+
+// Mark an entry as unused
+bool remove_tag(const char* tag) {
+    std::size_t index {};
+    if (tag_index(tag, index)) {
+        component_levels[index].in_use = false;
+        return true;
+    }
+    // Couldn't find the tag
+    return false;
+}
+
+
+// Mark all entries as unused
+void reset_all() {
+    for (std::size_t i = 0; i < size(); i++) {
+        component_levels[i].in_use = false;
+    }
+}
 //--------------------------------
 // Application-wide configuration
 //--------------------------------

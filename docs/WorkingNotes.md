@@ -1682,7 +1682,7 @@ Climate history toolbar now working well (took just about all day). Further:
 |☑️| NONE          | 0                     |
 
 ### Component-level filtering
-- [] Extend the public interface and define its semantics.
+- [x] Extend the public interface and define its semantics.
 - [] Write the basic component-specific unit tests.
 - [] Implement the storage and lookup mechanism.
 - [] Implement updating and removing overrides.
@@ -1692,6 +1692,14 @@ Climate history toolbar now working well (took just about all day). Further:
 - [] Expand the filtering matrix to cover component overrides.
 - [] Update the logging macros.
 - [] Test component-specific filtering on Swift.
+
+## 20261221
+- ugh, stopped in the middle of writing logger_component and can't think of much else.
+- right, I'm a little confused about the implementation
+    - chat seems to imply that I implement my own internal array. 
+    - but I wonder if std::array might be saner
+    - in any case, it's a good exercise, so I'll do it anyway. Sure to be lots of things wrong with it (eyeroll)
+    - anyway I'll put it in logger_component, but there's a couple of confusing things about a sep file? And in reality if I was really doing this I assume it would be with a templated class.
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
