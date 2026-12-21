@@ -82,6 +82,10 @@ bool ComponentLogLevels::empty_index(std::size_t& index) {
 
 // Search for an existing tag, return true if found and the index
 bool ComponentLogLevels::tag_index(const char* tag, std::size_t& index) const {
+    if (! is_tag_valid(tag)) {
+        return false;
+    }
+
     for (std::size_t i = 0; i < capacity(); i++) {
         if (component_levels[i].in_use 
           && strcmp(component_levels[i].tag, tag) == 0) {
@@ -93,10 +97,10 @@ bool ComponentLogLevels::tag_index(const char* tag, std::size_t& index) const {
 }
 
 // Check the validity of the tag name
-bool ComponentLogLevels::is_tag_valid(const char* tag) {
+bool ComponentLogLevels::is_tag_valid(const char* tag) const {
     return (tag != nullptr
-        && strlen(tag) > 0
-        && strlen(tag) <= MAX_TAG_LENGTH
+        && tag[0] != '\0'
+        && std::strlen(tag) <= MAX_TAG_LENGTH
     );
 }
 
@@ -108,12 +112,15 @@ bool ComponentLogLevels::add(const char* tag, LogLevel level) {
         return false;
     }
 
-    // new component
+    // add new component if the tag is valid
+    if (! is_tag_valid(tag)) {
+        return false;
+    }
+
     ComponentLogLevel component {};
     strcpy(component.tag, tag);      
     component.level = level;
     component.in_use = true;
-
     component_levels.at(index) = component;
     return true;
 }

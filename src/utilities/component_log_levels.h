@@ -28,6 +28,6 @@ private:
 
     bool empty_index(std::size_t& index);
     bool tag_index(const char* tag, std::size_t& index) const;
-    bool is_tag_valid(const char* tag);
+    bool is_tag_valid(const char* tag) const;
     bool add(const char* tag, LogLevel level);
 };
