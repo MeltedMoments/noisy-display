@@ -65,11 +65,6 @@ static void dump(ComponentLogLevel component) {
 
 // Search for an existing tag, return true if found and the index
 bool tag_index(const char* tag, std::size_t& index) {
-    if (is_empty()) {
-        return false;
-    }
-
-    // Note: We want the index, so an iterator is not useful
     for (std::size_t i = 0; i < capacity(); i++) {
         // dump(component_levels[i]);
         if (component_levels[i].in_use 
@@ -81,64 +76,81 @@ bool tag_index(const char* tag, std::size_t& index) {
     return false;
 }
 
+static bool is_tag_valid(const char* tag) {
+    return (tag != nullptr
+        && strlen(tag) > 0
+        && strlen(tag) <= MAX_TAG_LENGTH
+    );
+}
 
 static bool add(const char* tag, LogLevel level) {
+    // Look for the first empty slot
+    std::size_t index {};
+    if (! empty_index(index)) {
+        return false;
+    }
+
     // new component
     ComponentLogLevel component {};
     strcpy(component.tag, tag);      
     component.level = level;
     component.in_use = true;
 
-    // Look for the first empty slot
-    std::size_t index {};
-    if (empty_index(index)) {
-        component_levels.at(index) = component;
-        return true;
-    }
-
-    return false;
+    component_levels.at(index) = component;
+    return true;
 }
 
 bool put(const char* tag, LogLevel level) {
     // Does the tag already exist? then reuse it
     std::size_t index {};
     if (tag_index(tag, index)) {
-        // found
         component_levels[index].level = level;
-        component_levels[index].in_use = true;
         return true;
     }
 
-    // if it doesn't exist, and there's space, create a new entry
-    if (size() < capacity()) {
-        if (add(tag, level)) {
-            return true;
-        } 
-        // Error msg: couldn't add new tag
-        return false;
-    }
-    
-    // Error msg: no more entries available
-    return false;
+    // otherwise create a new entry
+    return add(tag, level);
 }
+    // if (size() < capacity()) {
+    //     if (add(tag, level)) {
+    //         return true;
+    //     } 
+    //     // Error msg: couldn't add new tag
+    //     return false;
+    // }
+    
+    // // Error msg: no more entries available
+    // return false;
 
 
 // Return the log level of a tag, or false if it doesn't exist
 bool log_level(const char* tag, LogLevel& level) {
     std::size_t index {};
     if (tag_index(tag, index)) {
-        // found it, and in-use
-        if (component_levels[index].in_use) {
-            level = component_levels[index].level;
-            return true;
-        } 
-        // found it, but not in-use
-        return false;
+        level = component_levels[index].level;
+        return true;
     }
 
     // Tag not found
     return false;
 }
+
+// // Return the log level of a tag, or false if it doesn't exist
+// bool log_level(const char* tag, LogLevel& level) {
+//     std::size_t index {};
+//     if (tag_index(tag, index)) {
+//         // found it, and in-use
+//         if (component_levels[index].in_use) {
+//             level = component_levels[index].level;
+//             return true;
+//         } 
+//         // found it, but not in-use
+//         return false;
+//     }
+
+//     // Tag not found
+//     return false;
+// }
 
 // Mark an entry as unused
 bool remove_tag(const char* tag) {
@@ -202,19 +214,8 @@ LogLevel get_log_level(const char *tag) {
 
 // Filters using the effective level
 bool is_log_enabled(const char *tag, LogLevel level) {
-    std::size_t index {};
-    // printf("Looking for %s, level %d\n", tag, level);
-    if (! tag_index(tag, index)) {
-        // not found, return default
-        return is_log_enabled(level);
-    }
-
-    // found, now check against the component level
-    if (level > LogLevel::NONE && level <= get_log_level(tag)) {
-        return true;
-    }    
-    
-    return false;
+    return level > LogLevel::NONE 
+        && level <= get_log_level(tag);
 }
 
 // Renove an override
