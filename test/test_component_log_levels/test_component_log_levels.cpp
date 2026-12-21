@@ -1,7 +1,7 @@
 // test_logger.cpp
 
 #include <unity.h>
-
+#include <cstdio>
 #include "utilities/component_log_levels.h"
 
 static ComponentLogLevels components;
@@ -66,23 +66,30 @@ static void assert_invalid_tag_rejected(const char* tag) {
     TEST_ASSERT_EQUAL(LogLevel::INFO, level);
 }
 
-void test_oversized_tag_does_not_overwrite() {
-    TEST_ASSERT_TRUE(
-        components.put(MAX_LENGTH_TAG, LogLevel::INFO)
+static void make_tag(
+    std::size_t index,
+    char* tag,
+    std::size_t buffer_size
+) {
+    std::snprintf(tag, buffer_size, "Component%zu", index);
+}
+
+static void fill_to_capacity() {
+    char tag[25];
+
+    for (std::size_t i = 0; i < components.capacity(); i++) {
+        make_tag(i, tag, sizeof(tag));
+
+        TEST_ASSERT_TRUE_MESSAGE(
+            components.put(tag, LogLevel::INFO),
+            tag
+        );
+    }
+
+    TEST_ASSERT_EQUAL(
+        components.capacity(),
+        components.size()
     );
-
-    TEST_ASSERT_FALSE(
-        components.put(TOO_LONG_TAG, LogLevel::DEBUG)
-    );
-
-    LogLevel level = LogLevel::NONE;
-
-    TEST_ASSERT_TRUE(
-        components.get(MAX_LENGTH_TAG, level)
-    );
-
-    TEST_ASSERT_EQUAL(LogLevel::INFO, level);
-    TEST_ASSERT_EQUAL(1, components.size());
 }
 // --------------------------------------------------
 // Component-specific: basic configuration
@@ -201,6 +208,25 @@ void test_oversized_tag_rejected() {
     assert_invalid_tag_rejected(TOO_LONG_TAG);
 }
 
+void test_oversized_tag_does_not_overwrite() {
+    TEST_ASSERT_TRUE(
+        components.put(MAX_LENGTH_TAG, LogLevel::INFO)
+    );
+
+    TEST_ASSERT_FALSE(
+        components.put(TOO_LONG_TAG, LogLevel::DEBUG)
+    );
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_TRUE(
+        components.get(MAX_LENGTH_TAG, level)
+    );
+
+    TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+    TEST_ASSERT_EQUAL(1, components.size());
+}
+
 void test_invalid_tags_do_not_consume_capacity() {
     TEST_ASSERT_FALSE(
         components.put(nullptr, LogLevel::DEBUG)
@@ -224,9 +250,222 @@ void test_invalid_tags_do_not_consume_capacity() {
     TEST_ASSERT_EQUAL(1, components.size());
 }
 // --------------------------------------------------
+// Capacity tests
+// --------------------------------------------------
+void test_initial_capacity() {
+    TEST_ASSERT_EQUAL(16, components.capacity());
+    TEST_ASSERT_EQUAL(0, components.size());
+    TEST_ASSERT_TRUE(components.is_empty());
+}
+
+void test_fill_to_capacity() {
+    fill_to_capacity();
+
+    TEST_ASSERT_FALSE(components.is_empty());
+
+    char tag[25];
+
+    for (std::size_t i = 0; i < components.capacity(); i++) {
+        make_tag(i, tag, sizeof(tag));
+
+        LogLevel level = LogLevel::NONE;
+
+        TEST_ASSERT_TRUE_MESSAGE(
+            components.get(tag, level),
+            tag
+        );
+
+        TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+    }
+}
+
+void test_insert_when_full() {
+    fill_to_capacity();
+
+    TEST_ASSERT_FALSE(
+        components.put("Overflow", LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        components.capacity(),
+        components.size()
+    );
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_FALSE(
+        components.get("Overflow", level)
+    );
+
+    // Verify that all original entries remain intact
+    char tag[25];
+
+    for (std::size_t i = 0; i < components.capacity(); i++) {
+        make_tag(i, tag, sizeof(tag));
+
+        TEST_ASSERT_TRUE(components.get(tag, level));
+        TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+    }
+}
+
+void test_update_when_full() {
+    fill_to_capacity();
+
+    TEST_ASSERT_TRUE(
+        components.put("Component0", LogLevel::TRACE)
+    );
+
+    TEST_ASSERT_EQUAL(
+        components.capacity(),
+        components.size()
+    );
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_TRUE(
+        components.get("Component0", level)
+    );
+
+    TEST_ASSERT_EQUAL(LogLevel::TRACE, level);
+
+    // Another entry remains unaffected
+    TEST_ASSERT_TRUE(
+        components.get("Component1", level)
+    );
+
+    TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+}
+
+void test_reuse_freed_slot() {
+    fill_to_capacity();
+
+    TEST_ASSERT_TRUE(
+        components.remove("Component5")
+    );
+
+    TEST_ASSERT_EQUAL(
+        components.capacity() - 1,
+        components.size()
+    );
+
+    TEST_ASSERT_TRUE(
+        components.put("Replacement", LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        components.capacity(),
+        components.size()
+    );
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_TRUE(
+        components.get("Replacement", level)
+    );
+
+    TEST_ASSERT_EQUAL(LogLevel::DEBUG, level);
+
+    TEST_ASSERT_FALSE(
+        components.get("Component5", level)
+    );
+}
+
+void test_lookup_across_unused_slots() {
+    fill_to_capacity();
+
+    TEST_ASSERT_TRUE(components.remove("Component0"));
+    TEST_ASSERT_TRUE(components.remove("Component2"));
+    TEST_ASSERT_TRUE(components.remove("Component4"));
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_TRUE(
+        components.get("Component1", level)
+    );
+    TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+
+    TEST_ASSERT_TRUE(
+        components.get("Component3", level)
+    );
+    TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+
+    TEST_ASSERT_TRUE(
+        components.get("Component5", level)
+    );
+    TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+
+    TEST_ASSERT_EQUAL(
+        components.capacity() - 3,
+        components.size()
+    );
+}
+
+void test_repeated_slot_reuse() {
+    fill_to_capacity();
+
+    for (std::size_t i = 0; i < 50; i++) {
+        TEST_ASSERT_TRUE(
+            components.remove("Component0")
+        );
+
+        TEST_ASSERT_EQUAL(
+            components.capacity() - 1,
+            components.size()
+        );
+
+        TEST_ASSERT_TRUE(
+            components.put("Component0", LogLevel::DEBUG)
+        );
+
+        TEST_ASSERT_EQUAL(
+            components.capacity(),
+            components.size()
+        );
+
+        LogLevel level = LogLevel::NONE;
+
+        TEST_ASSERT_TRUE(
+            components.get("Component0", level)
+        );
+
+        TEST_ASSERT_EQUAL(LogLevel::DEBUG, level);
+    }
+}
+
+void test_clear_restores_full_capacity() {
+    fill_to_capacity();
+
+    const std::size_t original_capacity =
+        components.capacity();
+
+    components.clear();
+
+    TEST_ASSERT_TRUE(components.is_empty());
+    TEST_ASSERT_EQUAL(0, components.size());
+
+    TEST_ASSERT_EQUAL(
+        original_capacity,
+        components.capacity()
+    );
+
+    // Previous entries must no longer be accessible
+    char tag[25];
+    LogLevel level = LogLevel::NONE;
+
+    for (std::size_t i = 0; i < original_capacity; i++) {
+        make_tag(i, tag, sizeof(tag));
+
+        TEST_ASSERT_FALSE(
+            components.get(tag, level)
+        );
+    }
+
+    // All slots should be available again
+    fill_to_capacity();
+}
+// --------------------------------------------------
 // Test runner
 // --------------------------------------------------
-
 int main() {
     UNITY_BEGIN();
 
@@ -243,5 +482,15 @@ int main() {
     RUN_TEST(test_oversized_tag_does_not_overwrite);
     RUN_TEST(test_invalid_tags_do_not_consume_capacity);
     
+    // capacity 
+    RUN_TEST(test_initial_capacity);
+    RUN_TEST(test_fill_to_capacity);
+    RUN_TEST(test_insert_when_full);
+    RUN_TEST(test_update_when_full);
+    RUN_TEST(test_reuse_freed_slot);
+    RUN_TEST(test_lookup_across_unused_slots);
+    RUN_TEST(test_repeated_slot_reuse);
+    RUN_TEST(test_clear_restores_full_capacity);
+
     return UNITY_END();
 }

@@ -1,6 +1,6 @@
 // component_log_levels.h
+#pragma once
 
-#include <cstring>
 #include <array>
 #include "logger.h"
 
