@@ -20,7 +20,7 @@ struct ComponentLogLevel {
 static std::array<ComponentLogLevel, MAX_COMPONENTS> component_levels {};
 
 //--------------------------------
-// Component override 
+// Component override (could/should be static if not moved)
 //--------------------------------
 // Maximum number of overrides
 std::size_t capacity() {
@@ -115,7 +115,7 @@ bool put(const char* tag, LogLevel level) {
 
 
 // Return the log level of a tag, or false if it doesn't exist
-bool get_log_level(const char* tag, LogLevel& level) {
+bool log_level(const char* tag, LogLevel& level) {
     std::size_t index {};
     if (tag_index(tag, index)) {
         // found it, and in-use
@@ -177,12 +177,17 @@ bool is_log_enabled(LogLevel level) {
 //--------------------------------
 // Create or update an override
 bool set_log_level(const char *tag, LogLevel level) {
-    return false;
+    return put(tag, level);
 }
 
 // Returns the override, or the default if none exists
 LogLevel get_log_level(const char *tag) {
-    return LogLevel::NONE;
+    std::size_t index {};
+    if (tag_index(tag, index)) {
+        return component_levels[index].level;
+    }
+    
+    return get_log_level();
 }
 
 // Filters using the effective level

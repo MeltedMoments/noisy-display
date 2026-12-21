@@ -202,6 +202,62 @@ void test_unknown_component_inherits_default() {
     );
 }
 
+void test_set_component_override() {
+    TEST_ASSERT_TRUE(
+        set_log_level(CLIMATE_TAG, LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::DEBUG,
+        get_log_level(CLIMATE_TAG)
+    );
+
+    // Application-wide level is unaffected
+    TEST_ASSERT_EQUAL(
+        DEFAULT_LOG_LEVEL,
+        get_log_level()
+    );
+}
+
+void test_update_component_override() {
+    TEST_ASSERT_TRUE(
+        set_log_level(CLIMATE_TAG, LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_TRUE(
+        set_log_level(CLIMATE_TAG, LogLevel::VERBOSE)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::VERBOSE,
+        get_log_level(CLIMATE_TAG)
+    );
+}
+
+void test_component_levels_are_independent() {
+    TEST_ASSERT_TRUE(
+        set_log_level(CLIMATE_TAG, LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_TRUE(
+        set_log_level(STORAGE_TAG, LogLevel::TRACE)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::DEBUG,
+        get_log_level(CLIMATE_TAG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::TRACE,
+        get_log_level(STORAGE_TAG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        DEFAULT_LOG_LEVEL,
+        get_log_level(WIFI_TAG)
+    );
+}
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -227,6 +283,9 @@ int main() {
     RUN_TEST(test_all_levels_can_be_set);
 
     RUN_TEST(test_unknown_component_inherits_default);
+    RUN_TEST(test_set_component_override);
+    RUN_TEST(test_update_component_override);
+    RUN_TEST(test_component_levels_are_independent);
 
     return UNITY_END();
 }
