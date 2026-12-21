@@ -76,6 +76,53 @@ static void assert_filtering_for_level(std::size_t row) {
     }
 }
 
+static void assert_invalid_tag_uses_default(const char* tag) {
+    set_log_level(LogLevel::INFO);
+
+    TEST_ASSERT_TRUE(
+        set_log_level(CLIMATE_TAG, LogLevel::TRACE)
+    );
+
+    TEST_ASSERT_FALSE(
+        set_log_level(tag, LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::INFO,
+        get_log_level(tag)
+    );
+
+    TEST_ASSERT_FALSE(
+        reset_log_level(tag)
+    );
+
+    // Filtering follows the application-wide policy
+    for (LogLevel level : LOG_LEVELS) {
+        TEST_ASSERT_EQUAL(
+            is_log_enabled(level),
+            is_log_enabled(tag, level)
+        );
+    }
+
+    // Existing configuration unaffected
+    TEST_ASSERT_EQUAL(
+        LogLevel::TRACE,
+        get_log_level(CLIMATE_TAG)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::INFO,
+        get_log_level()
+    );
+
+    // Invalid tag continues to inherit the default
+    set_log_level(LogLevel::WARNING);
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::WARNING,
+        get_log_level(tag)
+    );
+}
 // --------------------------------
 // Initial state
 // --------------------------------
@@ -479,9 +526,24 @@ void test_reset_nonexistent_override() {
 }
 
 // --------------------------------------------------
+// Tag validity
+// --------------------------------------------------
+void test_empty_tag_uses_default() {
+    assert_invalid_tag_uses_default("");
+}
+
+void test_null_tag_uses_default() {
+    assert_invalid_tag_uses_default(nullptr);
+}
+
+void test_oversized_tag_uses_default() {
+    assert_invalid_tag_uses_default(
+        "1234567890123456789012345"
+    );
+}
+// --------------------------------------------------
 // Test runner
 // --------------------------------------------------
-
 int main() {
     UNITY_BEGIN();
 
@@ -522,7 +584,11 @@ int main() {
     // Edge cases
     RUN_TEST(test_override_equal_to_default_is_preserved);
     RUN_TEST(test_reset_nonexistent_override);
-
+    
+    // tag validity
+    RUN_TEST(test_empty_tag_uses_default);
+    RUN_TEST(test_null_tag_uses_default);
+    RUN_TEST(test_oversized_tag_uses_default);
 
     return UNITY_END();
 }
