@@ -206,23 +206,19 @@ LogLevel get_log_level(const char *tag) {
 bool is_log_enabled(const char *tag, LogLevel level) {
     std::size_t index {};
     // printf("Looking for %s, level %d\n", tag, level);
-    if (tag_index(tag, index)) {
-        // printf("Found? index: %d", index);
-        // found, now check the level
-        // std::size_t level = component_levels[index].level;
-        LogLevel tag_level = get_log_level(tag);
-        // printf("checking %s level %d, tag_level %d\n", tag, level, tag_level);
-        if (tag_level > LogLevel::NONE
-            && level <= tag_level) {
-                return true;
-        }    
+    if (! tag_index(tag, index)) {
+        // not found, return default
+        return is_log_enabled(level);
     }
+
+    // found, now check the componentlevel
+    LogLevel tag_level = get_log_level(tag);
+    // printf("checking %s level %d, tag_level %d\n", tag, level, tag_level);
+    if (tag_level > LogLevel::NONE && level <= tag_level) {
+        return true;
+    }    
     return false;
 }
-
-//     return level > LogLevel::NONE 
-//         && level <= get_log_level();
-// }
 
 // Renove an override
 bool reset_log_level(const char *tag) {

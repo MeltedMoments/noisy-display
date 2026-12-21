@@ -288,6 +288,55 @@ void test_component_override_increases_verbosity() {
     );
 }
 
+
+void test_component_override_decreases_verbosity() {
+    set_log_level(LogLevel::DEBUG);
+
+    TEST_ASSERT_TRUE(
+        set_log_level(CLIMATE_TAG, LogLevel::WARNING)
+    );
+
+    TEST_ASSERT_TRUE(
+        is_log_enabled(CLIMATE_TAG, LogLevel::WARNING)
+    );
+
+    TEST_ASSERT_FALSE(
+        is_log_enabled(CLIMATE_TAG, LogLevel::INFO)
+    );
+
+    TEST_ASSERT_TRUE(
+        is_log_enabled(STORAGE_TAG, LogLevel::DEBUG)
+    );
+
+    TEST_ASSERT_TRUE(
+        is_log_enabled(LogLevel::DEBUG)
+    );
+}
+
+void test_component_override_none() {
+    set_log_level(LogLevel::TRACE);
+
+    TEST_ASSERT_TRUE(
+        set_log_level(CLIMATE_TAG, LogLevel::NONE)
+    );
+
+    TEST_ASSERT_EQUAL(
+        LogLevel::NONE,
+        get_log_level(CLIMATE_TAG)
+    );
+
+    for (LogLevel level : LOG_LEVELS) {
+        TEST_ASSERT_FALSE(
+            is_log_enabled(CLIMATE_TAG, level)
+        );
+    }
+
+    // Other components are unaffected
+    TEST_ASSERT_TRUE(
+        is_log_enabled(STORAGE_TAG, LogLevel::TRACE)
+    );
+}
+
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -318,6 +367,8 @@ int main() {
     RUN_TEST(test_component_levels_are_independent);
 
     RUN_TEST(test_component_override_increases_verbosity);
+    RUN_TEST(test_component_override_decreases_verbosity);
+    RUN_TEST(test_component_override_none);
 
     return UNITY_END();
 }
