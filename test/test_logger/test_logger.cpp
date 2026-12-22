@@ -123,6 +123,75 @@ static void assert_invalid_tag_uses_default(const char* tag) {
         get_log_level(tag)
     );
 }
+
+static void assert_component_filtering_for_level(
+    const char* tag,
+    std::size_t row
+) {
+    for (std::size_t col = 0; col < 7; col++) {
+        char message[160];
+
+        snprintf(
+            message,
+            sizeof(message),
+            "Tag: %s, default: %d, effective: %s, message: %s",
+            tag,
+            static_cast<int>(get_log_level()),
+            LOG_LEVEL_NAMES[row],
+            LOG_LEVEL_NAMES[col]
+        );
+
+        TEST_ASSERT_EQUAL_MESSAGE(
+            FILTERING_MATRIX[row][col],
+            is_log_enabled(tag, LOG_LEVELS[col]),
+            message
+        );
+    }
+}
+
+static void assert_component_override_matrix(
+    std::size_t default_row
+) {
+    set_log_level(LOG_LEVELS[default_row]);
+
+    for (std::size_t override_row = 0;
+         override_row < 7;
+         override_row++) {
+
+        TEST_ASSERT_TRUE(
+            set_log_level(
+                "Climate",
+                LOG_LEVELS[override_row]
+            )
+        );
+
+        TEST_ASSERT_EQUAL(
+            LOG_LEVELS[override_row],
+            get_log_level("Climate")
+        );
+
+        assert_component_filtering_for_level(
+            "Climate", override_row
+        );
+
+        // The application-wide level must remain unchanged.
+        TEST_ASSERT_EQUAL(
+            LOG_LEVELS[default_row],
+            get_log_level()
+        );
+
+        // An unrelated component must still inherit.
+        TEST_ASSERT_EQUAL(
+            LOG_LEVELS[default_row],
+            get_log_level("Storage")
+        );
+
+        assert_component_filtering_for_level(
+            "Storage", default_row
+        );        
+    }
+}
+
 // --------------------------------
 // Initial state
 // --------------------------------
@@ -541,6 +610,54 @@ void test_oversized_tag_uses_default() {
         "1234567890123456789012345"
     );
 }
+
+// --------------------------------------------------
+// Component-level filtering
+// --------------------------------------------------
+void test_component_inheritance_matrix() {
+    for (std::size_t row = 0; row < 7; row++) {
+        set_log_level(LOG_LEVELS[row]);
+
+        TEST_ASSERT_EQUAL(
+            LOG_LEVELS[row],
+            get_log_level("Climate")
+        );
+
+        assert_component_filtering_for_level(
+            "Climate", row
+        );
+    }
+}
+
+void test_component_matrix_default_none() {
+    assert_component_override_matrix(0);
+}
+
+void test_component_matrix_default_error() {
+    assert_component_override_matrix(1);
+}
+
+void test_component_matrix_default_warning() {
+    assert_component_override_matrix(2);
+}
+
+void test_component_matrix_default_info() {
+    assert_component_override_matrix(3);
+}
+
+void test_component_matrix_default_debug() {
+    assert_component_override_matrix(4);
+}
+
+void test_component_matrix_default_verbose() {
+    assert_component_override_matrix(5);
+}
+
+void test_component_matrix_default_trace() {
+    assert_component_override_matrix(6);
+}
+
+
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -589,6 +706,16 @@ int main() {
     RUN_TEST(test_empty_tag_uses_default);
     RUN_TEST(test_null_tag_uses_default);
     RUN_TEST(test_oversized_tag_uses_default);
-
+    
+    // component-level filtering
+    RUN_TEST(test_component_inheritance_matrix);
+    RUN_TEST(test_component_matrix_default_none);
+    RUN_TEST(test_component_matrix_default_error);
+    RUN_TEST(test_component_matrix_default_warning);
+    RUN_TEST(test_component_matrix_default_info);
+    RUN_TEST(test_component_matrix_default_debug);
+    RUN_TEST(test_component_matrix_default_verbose);
+    RUN_TEST(test_component_matrix_default_trace);
+    
     return UNITY_END();
 }
