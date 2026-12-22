@@ -657,7 +657,39 @@ void test_component_matrix_default_trace() {
     assert_component_override_matrix(6);
 }
 
+void test_component_reset_matrix() {
+    for (std::size_t default_row = 0;
+         default_row < 7;
+         default_row++) {
 
+        set_log_level(LOG_LEVELS[default_row]);
+
+        for (std::size_t override_row = 0;
+             override_row < 7;
+             override_row++) {
+
+            TEST_ASSERT_TRUE(
+                set_log_level(
+                    "Climate",
+                    LOG_LEVELS[override_row]
+                )
+            );
+
+            TEST_ASSERT_TRUE(
+                reset_log_level("Climate")
+            );
+
+            TEST_ASSERT_EQUAL(
+                LOG_LEVELS[default_row],
+                get_log_level("Climate")
+            );
+
+            assert_component_filtering_for_level(
+                "Climate", default_row
+            );
+        }
+    }
+}
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -709,6 +741,7 @@ int main() {
     
     // component-level filtering
     RUN_TEST(test_component_inheritance_matrix);
+
     RUN_TEST(test_component_matrix_default_none);
     RUN_TEST(test_component_matrix_default_error);
     RUN_TEST(test_component_matrix_default_warning);
@@ -716,6 +749,8 @@ int main() {
     RUN_TEST(test_component_matrix_default_debug);
     RUN_TEST(test_component_matrix_default_verbose);
     RUN_TEST(test_component_matrix_default_trace);
+    
+    RUN_TEST(test_component_reset_matrix);
     
     return UNITY_END();
 }
