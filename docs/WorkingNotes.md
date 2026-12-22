@@ -1776,7 +1776,18 @@ std::lock_guard<std::mutex> lock(mutex);
 | VERBOSE | Individual climate readings, detailed request information |
 | TRACE   | Buffer indices, internal processing steps                 |
 
+- grunt changing CORE_DEBUG_LEVEL to 5 floods us with all sorts of unwanted messages
+
+#### custom logging backend
+- [] Implement the minimal Serial backend.
+- [] Verify message formatting and caller information.
+- [] Make output thread-safe.
+- [] Implement the independent compile-time ceiling.
+- [] Repeat the existing macro tests.
+- [] Resume BoardStatus integration.
+
 #### boardstatus tasks
+- [] implement custom logging backend
 - [] include logging_esp32.h in boardstatus
 - [] initalise application and component logging
 - [] add component tags
