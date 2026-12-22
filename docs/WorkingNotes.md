@@ -1782,6 +1782,8 @@ std::lock_guard<std::mutex> lock(mutex);
 - [x] Implement the minimal Serial backend.
 - [x] Verify message formatting and caller information.
 - [] Make output thread-safe.
+- [] Filename extraction
+- [] Truncation handling
 - [] Implement the independent compile-time ceiling.
 - [] Repeat the existing macro tests.
 - [] Resume BoardStatus integration.
@@ -1798,6 +1800,16 @@ std::lock_guard<std::mutex> lock(mutex);
     - [] Heartbeat
 - [] Move Heartbeat to somewhere else
 
+### eod
+- logging implementation complete and thoroughly tested
+- and it's thread safe
+- unfortunately using the ESP macros results in a ton of irrelevant messages
+- so sidetrack to implementing a custom backend for the actual logging
+- basic implementation is complete, but
+
+### next time
+- make the backend thread-safe
+- deal with 
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

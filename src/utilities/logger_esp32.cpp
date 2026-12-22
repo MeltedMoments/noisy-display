@@ -2,6 +2,7 @@
 
 #include <cstdarg>
 #include <cstdio>
+#include <mutex>
 #include "logger_esp32.h"
 
 static char log_level_char(LogLevel level) {
@@ -12,10 +13,12 @@ static char log_level_char(LogLevel level) {
         case LogLevel::INFO:    return 'I';
         case LogLevel::DEBUG:   return 'D';
         case LogLevel::VERBOSE: return 'V';
-        case LogLevel::TRACE:    return 'T'; 
+        case LogLevel::TRACE:   return 'T'; 
     };
     return '?';
 }
+
+static std::mutex log_output_mutex {};
 
 // Custom backend 
 void log_message(
@@ -34,10 +37,14 @@ void log_message(
     vsnprintf(message, sizeof(message), format, args);
     va_end(args);
 
+    const char level_char = log_level_char(level);
+    const unsigned long now = millis();
+
+    const std::lock_guard<std::mutex> lock(log_output_mutex);
     Serial.printf(
         "[%8lu][%c][%s:%d] %s(): [%s] %s\n",
-        millis(),
-        log_level_char(level),
+        now,
+        level_char,
         file,
         line,
         function,

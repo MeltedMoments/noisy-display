@@ -36,7 +36,7 @@
     LOG_IMPL(LogLevel::VERBOSE, tag, __VA_ARGS__)
 
 #define log_trace(tag, ...)                 \
-    LOG_IMPL(LogLevel::TRACE, tag, "[TRACE]" __VA_ARGS__)
+    LOG_IMPL(LogLevel::TRACE, tag, __VA_ARGS__)
 
 // Custom backend 
 void log_message(

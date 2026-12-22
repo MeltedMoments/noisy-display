@@ -34,6 +34,16 @@ static ComponentTaskParams second_params {
     "Component1", true, {false}
 };
 
+static constexpr int MESSAGE_COUNT = 100;
+
+struct LogTaskParams {
+    const char* tag;
+    std::atomic<bool> done;
+};
+
+static LogTaskParams task_a {"TaskA", false};
+static LogTaskParams task_b {"TaskB", false};
+
 // -- Logging experiments
 static void test_arduino_logging() {
     esp_log_level_set(TAG, ESP_LOG_NONE);
@@ -677,6 +687,85 @@ static void test_component_macros() {
     log_warning("Climate", "Climate warning after reset");
 }
 
+
+static void log_output_task(void* pvParameters) {
+    auto* params = static_cast<LogTaskParams*>(pvParameters);
+
+    while (!start_test.load()) {
+        vTaskDelay(1);
+    }
+
+    for (int i = 0; i < MESSAGE_COUNT; ++i) {
+        log_info(
+            params->tag,
+            "Message %03d: ABCDEFGHIJKLMNOPQRSTUVWXYZ "
+            "abcdefghijklmnopqrstuvwxyz 0123456789",
+            i
+        );
+
+        if (i % 10 == 0) {
+            vTaskDelay(1);
+        }
+    }
+
+    params->done.store(true);
+    vTaskDelete(nullptr);
+}
+
+static bool test_concurrent_log_output() {
+    Serial.println("\n=== Concurrent log output ===");
+
+    setup_logging(LogLevel::INFO);
+
+    start_test.store(false);
+    task_a.done.store(false);
+    task_b.done.store(false);
+
+    TaskHandle_t handle_a = nullptr;
+    TaskHandle_t handle_b = nullptr;
+
+    BaseType_t result_a = xTaskCreatePinnedToCore(
+        log_output_task,
+        "LogTaskA",
+        4096,
+        &task_a,
+        1,
+        &handle_a,
+        0
+    );
+
+    BaseType_t result_b = xTaskCreatePinnedToCore(
+        log_output_task,
+        "LogTaskB",
+        4096,
+        &task_b,
+        1,
+        &handle_b,
+        1
+    );
+
+    if (result_a != pdPASS || result_b != pdPASS) {
+        if (result_a == pdPASS) {
+            vTaskDelete(handle_a);
+        }
+        if (result_b == pdPASS) {
+            vTaskDelete(handle_b);
+        }
+
+        Serial.printf("Result: %s\n", "FAIL");
+        return false;
+    }
+
+    start_test.store(true);
+
+    while (!task_a.done.load() || !task_b.done.load()) {
+        vTaskDelay(1);
+    }
+
+    Serial.printf("Result: %s\n", "PASS");
+    return true;
+}
+
 void setup() {
     Serial.begin(115200);
     setup_heartbeat();
@@ -718,6 +807,9 @@ void setup() {
     test_suppressed_arguments();
     test_single_tag_evaluation();
     test_component_compile_ceiling();
+
+    // custom backend thread safety
+    test_concurrent_log_output();
 }
  
  
