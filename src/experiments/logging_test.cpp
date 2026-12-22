@@ -2,12 +2,23 @@
 
 #define LOG_LOCAL_LEVEL ESP_LOG_VERBOSE
 
+#include <atomic>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+
 #include "heartbeat.h"
 #include "utilities/logger_esp32.h"
 #include "utilities/component_log_levels.h"
 
 static constexpr char TAG[] = "LogTest";
 static ComponentLogLevels components;
+
+static constexpr std::size_t ITERATIONS = 10000;
+static std::atomic<bool> start_test {false};
+static std::atomic<bool> writer_done {false};
+static std::atomic<bool> reader_done {false};
+static bool writer_ok = true;
+static bool reader_ok = true;
 
 // -- Logging experiments
 static void test_arduino_logging() {
@@ -136,6 +147,125 @@ static void test_component_storage() {
         components.is_empty() ? "yes" : "no");
 }
 
+//--------------------------------
+// thread safety tests
+//--------------------------------
+static void writer_task(void* parameter) {
+    while (!start_test.load()) {
+        vTaskDelay(1);
+    }
+
+    for (std::size_t i = 0; i < ITERATIONS; i++) {
+        LogLevel level = (i % 2 == 0)
+            ? LogLevel::INFO
+            : LogLevel::DEBUG;
+
+        if (!components.put("Climate", level)) {
+            writer_ok = false;
+            break;
+        }
+
+        if (i % 100 == 0) {
+            vTaskDelay(1);
+        }
+    }
+
+    writer_done.store(true);
+    vTaskDelete(nullptr);
+}
+
+static void reader_task(void* parameter) {
+    while (!start_test.load()) {
+        vTaskDelay(1);
+    }
+
+    for (std::size_t i = 0; i < ITERATIONS; i++) {
+        LogLevel level = LogLevel::NONE;
+
+        if (!components.get("Climate", level)) {
+            reader_ok = false;
+            break;
+        }
+
+        if (level != LogLevel::INFO &&
+            level != LogLevel::DEBUG) {
+            reader_ok = false;
+            break;
+        }
+
+        if (i % 100 == 0) {
+            vTaskDelay(1);
+        }
+    }
+
+    reader_done.store(true);
+    vTaskDelete(nullptr);
+}
+
+static void test_concurrent_read_write() {
+    components.clear();
+
+    if (!components.put("Climate", LogLevel::INFO)) {
+        Serial.println("Initial insertion failed");
+        return;
+    }
+
+    start_test.store(false);
+    writer_done.store(false);
+    reader_done.store(false);
+    writer_ok = true;
+    reader_ok = true;
+
+    TaskHandle_t writer_handle = nullptr;
+    TaskHandle_t reader_handle = nullptr;
+
+    BaseType_t writer_created = xTaskCreatePinnedToCore(
+        writer_task,
+        "LogWriter",
+        4096,
+        nullptr,
+        1,
+        &writer_handle,
+        0
+    );
+
+    BaseType_t reader_created = xTaskCreatePinnedToCore(
+        reader_task,
+        "LogReader",
+        4096,
+        nullptr,
+        1,
+        &reader_handle,
+        1
+    );
+
+    if (writer_created != pdPASS ||
+        reader_created != pdPASS) {
+
+        if (writer_created == pdPASS) {
+            vTaskDelete(writer_handle);
+        }
+
+        if (reader_created == pdPASS) {
+            vTaskDelete(reader_handle);
+        }
+
+        Serial.println("Task creation failed");
+        return;
+    }
+
+    start_test.store(true);
+
+    while (!writer_done.load() || !reader_done.load()) {
+        vTaskDelay(1);
+    }
+
+    Serial.printf("Writer: %s\n", writer_ok ? "PASS" : "FAIL");
+    Serial.printf("Reader: %s\n", reader_ok ? "PASS" : "FAIL");
+    Serial.printf("Size: %u\n",
+        static_cast<unsigned>(components.size()));
+}
+
 void setup() {
     Serial.begin(115200);
     setup_heartbeat();
@@ -159,6 +289,8 @@ void setup() {
     test_argument_evaluation();
 
     test_component_storage();
+
+    test_concurrent_read_write();
 }
  
  
