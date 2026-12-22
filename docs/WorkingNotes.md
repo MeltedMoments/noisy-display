@@ -1714,11 +1714,11 @@ Climate history toolbar now working well (took just about all day). Further:
 - [x] Implement and test tag validation.
 - [x] Test capacity limits and slot reuse.
 - [x] Test tag comparison and string ownership, independent instances
-- [] Introduce thread safety.
-- [] Test thread safety.
+- [x] Introduce thread safety.
+- [x] Test thread safety.
     - [x] native concurrent unit tests with std::tread
-    - [] native testing with TestSanitizer
-    - [] concurrent freertos tasks on Swift
+    - [x] native testing with TestSanitizer
+    - [x] concurrent freertos tasks on Swift
 - [] Expand the component filtering matrix.
 - [] Update macros and test on Swift.
 

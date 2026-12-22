@@ -19,6 +19,20 @@ static std::atomic<bool> writer_done {false};
 static std::atomic<bool> reader_done {false};
 static bool writer_ok = true;
 static bool reader_ok = true;
+ 
+struct ComponentTaskParams {
+    const char* tag;
+    bool ok;
+    std::atomic<bool> done;
+};
+
+static ComponentTaskParams first_params {
+    "Component0", true, {false}
+};
+
+static ComponentTaskParams second_params {
+    "Component1", true, {false}
+};
 
 // -- Logging experiments
 static void test_arduino_logging() {
@@ -148,7 +162,7 @@ static void test_component_storage() {
 }
 
 //--------------------------------
-// thread safety tests
+// thread safety helpers
 //--------------------------------
 static void writer_task(void* parameter) {
     while (!start_test.load()) {
@@ -202,6 +216,116 @@ static void reader_task(void* parameter) {
     vTaskDelete(nullptr);
 }
 
+static void remove_insert_task(void* parameter) {
+    auto* params =
+        static_cast<ComponentTaskParams*>(parameter);
+
+    while (!start_test.load()) {
+        vTaskDelay(1);
+    }
+
+    for (std::size_t i = 0; i < ITERATIONS; i++) {
+        if (!components.remove(params->tag)) {
+            params->ok = false;
+            break;
+        }
+
+        if (!components.put(params->tag, LogLevel::DEBUG)) {
+            params->ok = false;
+            break;
+        }
+
+        if (i % 100 == 0) {
+            vTaskDelay(1);
+        }
+    }
+
+    params->done.store(true);
+    vTaskDelete(nullptr);
+}
+
+static void insert_task(void* parameter) {
+    auto* params =
+        static_cast<ComponentTaskParams*>(parameter);
+
+    while (!start_test.load()) {
+        vTaskDelay(1);
+    }
+
+    for (std::size_t i = 0; i < ITERATIONS; i++) {
+        if (!components.put(params->tag, LogLevel::VERBOSE)) {
+            params->ok = false;
+            break;
+        }
+
+        if (i % 100 == 0) {
+            vTaskDelay(1);
+        }
+    }
+
+    params->done.store(true);
+    vTaskDelete(nullptr);
+}
+
+static bool run_component_tasks(TaskFunction_t task) {
+    start_test.store(false);
+
+    first_params.ok = true;
+    first_params.done.store(false);
+
+    second_params.ok = true;
+    second_params.done.store(false);
+
+    TaskHandle_t first_handle = nullptr;
+    TaskHandle_t second_handle = nullptr;
+
+    BaseType_t first_created = xTaskCreatePinnedToCore(
+        task,
+        "ComponentTask0",
+        4096,
+        &first_params,
+        1,
+        &first_handle,
+        0
+    );
+
+    BaseType_t second_created = xTaskCreatePinnedToCore(
+        task,
+        "ComponentTask1",
+        4096,
+        &second_params,
+        1,
+        &second_handle,
+        1
+    );
+
+    if (first_created != pdPASS ||
+        second_created != pdPASS) {
+
+        if (first_created == pdPASS) {
+            vTaskDelete(first_handle);
+        }
+
+        if (second_created == pdPASS) {
+            vTaskDelete(second_handle);
+        }
+
+        Serial.println("Task creation failed");
+        return false;
+    }
+
+    start_test.store(true);
+
+    while (!first_params.done.load() ||
+           !second_params.done.load()) {
+        vTaskDelay(1);
+    }
+
+    return first_params.ok && second_params.ok;
+}
+//--------------------------------
+// thread safety tests
+//--------------------------------
 static void test_concurrent_read_write() {
     components.clear();
 
@@ -266,6 +390,72 @@ static void test_concurrent_read_write() {
         static_cast<unsigned>(components.size()));
 }
 
+static void test_concurrent_remove_insert() {
+    Serial.println("Concurrent removal and insertion");
+
+    components.clear();
+
+    char tag[25];
+
+    for (std::size_t i = 0; i < components.capacity(); i++) {
+        snprintf(tag, sizeof(tag), "Component%zu", i);
+
+        if (!components.put(tag, LogLevel::INFO)) {
+            Serial.println("Initial insertion failed");
+            return;
+        }
+    }
+
+    first_params.tag = "Component0";
+    second_params.tag = "Component1";
+
+    bool ok = run_component_tasks(remove_insert_task);
+
+    ok = ok && components.size() == components.capacity();
+
+    for (std::size_t i = 0; i < components.capacity(); i++) {
+        snprintf(tag, sizeof(tag), "Component%zu", i);
+
+        LogLevel level = LogLevel::NONE;
+
+        LogLevel expected = (i < 2)
+            ? LogLevel::DEBUG
+            : LogLevel::INFO;
+
+        if (!components.get(tag, level) ||
+            level != expected) {
+            ok = false;
+            Serial.printf("Unexpected entry: %s\n", tag);
+        }
+    }
+
+    Serial.printf("Result: %s\n", ok ? "PASS" : "FAIL");
+    Serial.printf("Size: %u\n",
+        static_cast<unsigned>(components.size()));
+}
+
+static void test_concurrent_same_tag() {
+    Serial.println("Concurrent insertion of same tag");
+
+    components.clear();
+
+    first_params.tag = "Climate";
+    second_params.tag = "Climate";
+
+    bool ok = run_component_tasks(insert_task);
+
+    LogLevel level = LogLevel::NONE;
+
+    ok = ok
+        && components.size() == 1
+        && components.get("Climate", level)
+        && level == LogLevel::VERBOSE;
+
+    Serial.printf("Result: %s\n", ok ? "PASS" : "FAIL");
+    Serial.printf("Size: %u\n",
+        static_cast<unsigned>(components.size()));
+}
+
 void setup() {
     Serial.begin(115200);
     setup_heartbeat();
@@ -291,6 +481,8 @@ void setup() {
     test_component_storage();
 
     test_concurrent_read_write();
+    test_concurrent_remove_insert();
+    test_concurrent_same_tag();
 }
  
  
