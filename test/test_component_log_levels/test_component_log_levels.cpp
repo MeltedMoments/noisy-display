@@ -3,6 +3,11 @@
 #include <unity.h>
 #include <cstdio>
 #include <cstring>
+#include <thread>
+#include <atomic>
+#include <functional>
+#include <array>
+
 #include "utilities/component_log_levels.h"
 
 static ComponentLogLevels components;
@@ -91,6 +96,22 @@ static void fill_to_capacity() {
         components.capacity(),
         components.size()
     );
+}
+
+static void insert_components(
+    std::size_t start,
+    std::size_t count,
+    std::size_t& inserted
+) {
+    char tag[25];
+
+    for (std::size_t i = start; i < start + count; i++) {
+        make_tag(i, tag, sizeof(tag));
+
+        if (components.put(tag, LogLevel::INFO)) {
+            inserted++;
+        }
+    }
 }
 // --------------------------------------------------
 // Component-specific: basic configuration
@@ -704,6 +725,147 @@ void test_clear_does_not_affect_other_instance() {
     TEST_ASSERT_TRUE(second.get("Storage", level));
     TEST_ASSERT_EQUAL(LogLevel::DEBUG, level);
 }
+
+// --------------------------------------------------
+// Thread safety
+// --------------------------------------------------
+void test_concurrent_insertion() {
+    const std::size_t half = components.capacity() / 2;
+
+    std::size_t inserted_first = 0;
+    std::size_t inserted_second = 0;
+
+    std::thread first(
+        insert_components,
+        0,
+        half,
+        std::ref(inserted_first)
+    );
+
+    std::thread second(
+        insert_components,
+        half,
+        components.capacity() - half,
+        std::ref(inserted_second)
+    );
+
+    first.join();
+    second.join();
+
+    TEST_ASSERT_EQUAL(
+        components.capacity(),
+        inserted_first + inserted_second
+    );
+
+    TEST_ASSERT_EQUAL(
+        components.capacity(),
+        components.size()
+    );
+
+    char tag[25];
+    LogLevel level = LogLevel::NONE;
+
+    for (std::size_t i = 0; i < components.capacity(); i++) {
+        make_tag(i, tag, sizeof(tag));
+
+        TEST_ASSERT_TRUE(components.get(tag, level));
+        TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+    }
+}
+
+// The start flag: we're encouraging both threads to begin their operations at approximately the same time. It doesn't guarantee simultaneous execution, but increases the opportunity for contention.
+// The final log level: we deliberately don't assert which level wins. Either thread could execute last, and both outcomes are legitimate.
+void test_concurrent_same_tag() {
+    std::atomic<bool> start {false};
+
+    bool first_result = false;
+    bool second_result = false;
+
+    std::thread first([&]() {
+        while (!start.load()) {
+            std::this_thread::yield();
+        }
+
+        first_result =
+            components.put("Climate", LogLevel::INFO);
+    });
+
+    std::thread second([&]() {
+        while (!start.load()) {
+            std::this_thread::yield();
+        }
+
+        second_result =
+            components.put("Climate", LogLevel::DEBUG);
+    });
+
+    start.store(true);
+
+    first.join();
+    second.join();
+
+    TEST_ASSERT_TRUE(first_result);
+    TEST_ASSERT_TRUE(second_result);
+
+    TEST_ASSERT_EQUAL(1, components.size());
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_TRUE(components.get("Climate", level));
+
+    TEST_ASSERT_TRUE(
+        level == LogLevel::INFO ||
+        level == LogLevel::DEBUG
+    );
+}
+
+void test_concurrent_read_write() {
+    TEST_ASSERT_TRUE(
+        components.put("Climate", LogLevel::INFO)
+    );
+
+    constexpr std::size_t ITERATIONS = 10000;
+
+    bool writer_ok = true;
+    bool reader_ok = true;
+
+    std::thread writer([&]() {
+        for (std::size_t i = 0; i < ITERATIONS; i++) {
+            LogLevel level = (i % 2 == 0)
+                ? LogLevel::INFO
+                : LogLevel::DEBUG;
+
+            if (!components.put("Climate", level)) {
+                writer_ok = false;
+                break;
+            }
+        }
+    });
+
+    std::thread reader([&]() {
+        for (std::size_t i = 0; i < ITERATIONS; i++) {
+            LogLevel level = LogLevel::NONE;
+
+            if (!components.get("Climate", level)) {
+                reader_ok = false;
+                break;
+            }
+
+            if (level != LogLevel::INFO &&
+                level != LogLevel::DEBUG) {
+                reader_ok = false;
+                break;
+            }
+        }
+    });
+
+    writer.join();
+    reader.join();
+
+    TEST_ASSERT_TRUE(writer_ok);
+    TEST_ASSERT_TRUE(reader_ok);
+    TEST_ASSERT_EQUAL(1, components.size());
+}
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -747,6 +909,11 @@ int main() {
     RUN_TEST(test_new_instance_is_empty);
     RUN_TEST(test_instances_are_independent);
     RUN_TEST(test_clear_does_not_affect_other_instance);
+
+    // thread safety
+    RUN_TEST(test_concurrent_insertion);
+    RUN_TEST(test_concurrent_same_tag);
+    RUN_TEST(test_concurrent_read_write);
 
     return UNITY_END();
 }
