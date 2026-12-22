@@ -4,8 +4,10 @@
 
 #include "heartbeat.h"
 #include "utilities/logger_esp32.h"
+#include "utilities/component_log_levels.h"
 
 static constexpr char TAG[] = "LogTest";
+static ComponentLogLevels components;
 
 // -- Logging experiments
 static void test_arduino_logging() {
@@ -112,6 +114,27 @@ static void test_argument_evaluation() {
     );
 }
 
+static void test_component_storage() {
+    Serial.println("Testing component storage");
+
+    components.clear();
+
+    bool inserted = components.put("Climate", LogLevel::DEBUG);
+
+    LogLevel level = LogLevel::NONE;
+    bool found = components.get("Climate", level);
+
+    Serial.printf("Inserted: %s\n", inserted ? "yes" : "no");
+    Serial.printf("Found: %s\n", found ? "yes" : "no");
+    Serial.printf("Level: %d\n", static_cast<int>(level));
+    Serial.printf("Size: %u\n", 
+        static_cast<unsigned>(components.size()));
+
+    components.remove("Climate");
+
+    Serial.printf("Empty: %s\n",
+        components.is_empty() ? "yes" : "no");
+}
 
 void setup() {
     Serial.begin(115200);
@@ -134,6 +157,8 @@ void setup() {
     test_runtime_level(LogLevel::NONE,    "NONE");
 
     test_argument_evaluation();
+
+    test_component_storage();
 }
  
  
