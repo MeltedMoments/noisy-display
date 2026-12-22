@@ -866,6 +866,225 @@ void test_concurrent_read_write() {
     TEST_ASSERT_TRUE(reader_ok);
     TEST_ASSERT_EQUAL(1, components.size());
 }
+
+// both threads attempt to fill the entire collection with different tags.
+void test_concurrent_insertion_exceeds_capacity() {
+    const std::size_t capacity = components.capacity();
+
+    std::size_t inserted_first = 0;
+    std::size_t inserted_second = 0;
+
+    std::thread first(
+        insert_components,
+        0,
+        capacity,
+        std::ref(inserted_first)
+    );
+
+    std::thread second(
+        insert_components,
+        capacity,
+        capacity,
+        std::ref(inserted_second)
+    );
+
+    first.join();
+    second.join();
+
+    TEST_ASSERT_EQUAL(
+        capacity,
+        inserted_first + inserted_second
+    );
+
+    TEST_ASSERT_EQUAL(capacity, components.size());
+
+    // Count the entries that are actually retrievable.
+    std::size_t found = 0;
+    char tag[25];
+
+    for (std::size_t i = 0; i < capacity * 2; i++) {
+        make_tag(i, tag, sizeof(tag));
+
+        LogLevel level = LogLevel::NONE;
+
+        if (components.get(tag, level)) {
+            TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+            found++;
+        }
+    }
+
+    TEST_ASSERT_EQUAL(capacity, found);
+}
+
+// two threads repeatedly removing and reinserting their own tags.
+void test_concurrent_removal_and_insertion() {
+    fill_to_capacity();
+
+    constexpr std::size_t ITERATIONS = 10000;
+
+    bool first_ok = true;
+    bool second_ok = true;
+
+    auto worker = [&](const char* tag, bool& ok) {
+        for (std::size_t i = 0; i < ITERATIONS; i++) {
+            if (!components.remove(tag)) {
+                ok = false;
+                break;
+            }
+
+            if (!components.put(tag, LogLevel::DEBUG)) {
+                ok = false;
+                break;
+            }
+        }
+    };
+
+    std::thread first(
+        worker,
+        "Component0",
+        std::ref(first_ok)
+    );
+
+    std::thread second(
+        worker,
+        "Component1",
+        std::ref(second_ok)
+    );
+
+    first.join();
+    second.join();
+
+    TEST_ASSERT_TRUE(first_ok);
+    TEST_ASSERT_TRUE(second_ok);
+
+    TEST_ASSERT_EQUAL(
+        components.capacity(),
+        components.size()
+    );
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_TRUE(
+        components.get("Component0", level)
+    );
+    TEST_ASSERT_EQUAL(LogLevel::DEBUG, level);
+
+    TEST_ASSERT_TRUE(
+        components.get("Component1", level)
+    );
+    TEST_ASSERT_EQUAL(LogLevel::DEBUG, level);
+
+    // Check that all unrelated entries are unaffected.
+    char tag[25];
+
+    for (std::size_t i = 2; i < components.capacity(); i++) {
+        make_tag(i, tag, sizeof(tag));
+
+        TEST_ASSERT_TRUE(components.get(tag, level));
+        TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+    }
+}
+
+// one thread repeatedly clears the collection and reinserts a tag, while another thread attempts to retrieve it.
+void test_concurrent_clear_and_retrieval() {
+    TEST_ASSERT_TRUE(
+        components.put("Climate", LogLevel::INFO)
+    );
+
+    constexpr std::size_t ITERATIONS = 10000;
+
+    bool writer_ok = true;
+    bool reader_ok = true;
+
+    std::thread writer([&]() {
+        for (std::size_t i = 0; i < ITERATIONS; i++) {
+            components.clear();
+
+            if (!components.put("Climate", LogLevel::INFO)) {
+                writer_ok = false;
+                break;
+            }
+        }
+    });
+
+    std::thread reader([&]() {
+        for (std::size_t i = 0; i < ITERATIONS; i++) {
+            LogLevel level = LogLevel::TRACE;
+
+            bool found = components.get("Climate", level);
+
+            if (found && level != LogLevel::INFO) {
+                reader_ok = false;
+                break;
+            }
+
+            if (!found && level != LogLevel::TRACE) {
+                reader_ok = false;
+                break;
+            }
+        }
+    });
+
+    writer.join();
+    reader.join();
+
+    TEST_ASSERT_TRUE(writer_ok);
+    TEST_ASSERT_TRUE(reader_ok);
+
+    TEST_ASSERT_EQUAL(1, components.size());
+
+    LogLevel level = LogLevel::NONE;
+
+    TEST_ASSERT_TRUE(components.get("Climate", level));
+    TEST_ASSERT_EQUAL(LogLevel::INFO, level);
+}
+
+// one thread repeatedly fills and clears the collection while another queries its size.
+void test_concurrent_size_queries() {
+    constexpr std::size_t ITERATIONS = 1000;
+
+    bool writer_ok = true;
+    bool reader_ok = true;
+
+    const std::size_t capacity = components.capacity();
+
+    std::thread writer([&]() {
+        char tag[25];
+
+        for (std::size_t i = 0; i < ITERATIONS; i++) {
+            components.clear();
+
+            for (std::size_t j = 0; j < capacity; j++) {
+                make_tag(j, tag, sizeof(tag));
+
+                if (!components.put(tag, LogLevel::INFO)) {
+                    writer_ok = false;
+                    return;
+                }
+            }
+        }
+    });
+
+    std::thread reader([&]() {
+        for (std::size_t i = 0; i < ITERATIONS * 10; i++) {
+            if (components.size() > capacity) {
+                reader_ok = false;
+                break;
+            }
+
+            // Also exercise the delegated locking.
+            components.is_empty();
+        }
+    });
+
+    writer.join();
+    reader.join();
+
+    TEST_ASSERT_TRUE(writer_ok);
+    TEST_ASSERT_TRUE(reader_ok);
+
+    TEST_ASSERT_EQUAL(capacity, components.size());
+}
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -914,6 +1133,10 @@ int main() {
     RUN_TEST(test_concurrent_insertion);
     RUN_TEST(test_concurrent_same_tag);
     RUN_TEST(test_concurrent_read_write);
+    RUN_TEST(test_concurrent_insertion_exceeds_capacity);
+    RUN_TEST(test_concurrent_removal_and_insertion);
+    RUN_TEST(test_concurrent_clear_and_retrieval);
+    RUN_TEST(test_concurrent_size_queries);
 
     return UNITY_END();
 }
