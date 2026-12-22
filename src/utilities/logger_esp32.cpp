@@ -1,7 +1,7 @@
 // logger_esp32.cpp
-#pragma once
 
 #include <cstdarg>
+#include <cstdio>
 #include "logger_esp32.h"
 
 static char log_level_char(LogLevel level) {
@@ -9,6 +9,7 @@ static char log_level_char(LogLevel level) {
         case LogLevel::NONE:    return 'X';
         case LogLevel::ERROR:   return 'E';
         case LogLevel::WARNING: return 'W';
+        case LogLevel::INFO:    return 'I';
         case LogLevel::DEBUG:   return 'D';
         case LogLevel::VERBOSE: return 'V';
         case LogLevel::TRACE:    return 'T'; 

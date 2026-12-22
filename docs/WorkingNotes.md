@@ -1779,8 +1779,8 @@ std::lock_guard<std::mutex> lock(mutex);
 - grunt changing CORE_DEBUG_LEVEL to 5 floods us with all sorts of unwanted messages
 
 #### custom logging backend
-- [] Implement the minimal Serial backend.
-- [] Verify message formatting and caller information.
+- [x] Implement the minimal Serial backend.
+- [x] Verify message formatting and caller information.
 - [] Make output thread-safe.
 - [] Implement the independent compile-time ceiling.
 - [] Repeat the existing macro tests.
