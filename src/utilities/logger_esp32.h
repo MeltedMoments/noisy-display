@@ -32,4 +32,4 @@
     LOG_IMPL(LogLevel::VERBOSE, ESP_LOGV, tag, __VA_ARGS__)
 
 #define log_trace(tag, ...)                 \
-    LOG_IMPL(LogLevel::TRACE, ESP_LOGV, tag, __VA_ARGS__)
+    LOG_IMPL(LogLevel::TRACE, ESP_LOGV, tag, "[TRACE]" __VA_ARGS__)

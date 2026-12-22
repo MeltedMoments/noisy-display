@@ -1691,7 +1691,7 @@ Climate history toolbar now working well (took just about all day). Further:
 - [x] Introduce thread safety.
 - [x] Expand the filtering matrix to cover component overrides.
 - [x] Update the logging macros.
-- [] Test component-specific filtering on Swift.
+- [x] Test component-specific filtering on Swift.
 
 ## 20261221
 - ugh, stopped in the middle of writing logger_component and can't think of much else.
@@ -1763,7 +1763,18 @@ std::lock_guard<std::mutex> lock(mutex);
 
 - Nested locking. Ah okay, protecting access to individual bits won't help. The whole **operation** must be protected. So put() acquires the lock and empty_index() et al assume that the caller has the lock.
 
+### notes
+- okay all the tests are complete, back to using it in boardstatus
+- Suggested logging levels
 
+| Level   | Typical usage                                             |
+| ------- | --------------------------------------------------------- |
+| ERROR   | Sensor failure, unsuccessful HTTP request                 |
+| WARNING | WiFi disconnected, unexpected but recoverable condition   |
+| INFO    | Service started, IP address acquired, sensor initialised  |
+| DEBUG   | API request received, weather retrieval started           |
+| VERBOSE | Individual climate readings, detailed request information |
+| TRACE   | Buffer indices, internal processing steps                 |
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
