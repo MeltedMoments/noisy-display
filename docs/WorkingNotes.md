@@ -1690,7 +1690,7 @@ Climate history toolbar now working well (took just about all day). Further:
 - [x] Test tag comparison and string ownership.
 - [x] Introduce thread safety.
 - [x] Expand the filtering matrix to cover component overrides.
-- [] Update the logging macros.
+- [x] Update the logging macros.
 - [] Test component-specific filtering on Swift.
 
 ## 20261221

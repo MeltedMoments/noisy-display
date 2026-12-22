@@ -103,20 +103,20 @@ static void show_core_log_levels() {
 
 
 // -- Runtime filtering tests
-static void emit_all_levels() {
-    log_error  (TAG, "ERROR message");
-    log_warning(TAG, "WARNING message");
-    log_info   (TAG, "INFO message");
-    log_debug  (TAG, "DEBUG message");
-    log_verbose(TAG, "VERBOSE message");
-    log_trace  (TAG, "TRACE message");
+static void emit_all_levels(const char* tag) {
+    log_error  (tag, "ERROR message");
+    log_warning(tag, "WARNING message");
+    log_info   (tag, "INFO message");
+    log_debug  (tag, "DEBUG message");
+    log_verbose(tag, "VERBOSE message");
+    log_trace  (tag, "TRACE message");
 }
 
 
 static void test_runtime_level(LogLevel level, const char* name) {
     Serial.printf("\n --- Runtime level: %s ---\n", name);
     set_log_level(level);
-    emit_all_levels();
+    emit_all_levels(TAG);
 }
 
 
@@ -159,6 +159,206 @@ static void test_component_storage() {
 
     Serial.printf("Empty: %s\n",
         components.is_empty() ? "yes" : "no");
+}
+
+//--------------------------------
+// component-level filtering
+//--------------------------------
+static void test_component_output(const char* tag) {
+    Serial.printf(
+        "\n--- %s (effective level: %d) ---\n",
+        tag,
+        static_cast<int>(get_log_level(tag))
+    );
+
+    emit_all_levels(tag);
+}
+
+static void test_component_overrides() {
+    Serial.println("\n=== Component overrides ===");
+
+    setup_logging(LogLevel::INFO);
+
+    set_log_level("Climate", LogLevel::TRACE);
+    set_log_level("Storage", LogLevel::WARNING);
+    set_log_level("Heartbeat", LogLevel::NONE);
+
+    test_component_output("Climate");
+    test_component_output("Storage");
+    test_component_output("Heartbeat");
+    test_component_output("WiFi");
+}
+
+static void test_default_level_change() {
+    Serial.println("\n=== Default level change ===");
+
+    setup_logging(LogLevel::INFO);
+
+    set_log_level("Climate", LogLevel::DEBUG);
+    set_log_level("Storage", LogLevel::ERROR);
+
+    Serial.println("\nBefore default change");
+
+    test_component_output("Climate");
+    test_component_output("Storage");
+    test_component_output("WiFi");
+
+    set_log_level(LogLevel::VERBOSE);
+
+    Serial.println("\nAfter default change");
+
+    test_component_output("Climate");
+    test_component_output("Storage");
+    test_component_output("WiFi");
+}
+
+static void test_component_level_changes() {
+    Serial.println("\n=== Component level changes ===");
+
+    setup_logging(LogLevel::INFO);
+
+    const LogLevel levels[] = {
+        LogLevel::NONE,
+        LogLevel::ERROR,
+        LogLevel::WARNING,
+        LogLevel::INFO,
+        LogLevel::DEBUG,
+        LogLevel::VERBOSE,
+        LogLevel::TRACE,
+        LogLevel::WARNING,
+        LogLevel::NONE
+    };
+
+    for (LogLevel level : levels) {
+        if (!set_log_level("Climate", level)) {
+            Serial.println("Failed to set component level");
+            return;
+        }
+
+        test_component_output("Climate");
+    }
+
+    test_component_output("WiFi");
+}
+
+static void test_component_resets() {
+    Serial.println("\n=== Component resets ===");
+
+    setup_logging(LogLevel::WARNING);
+
+    set_log_level("Climate", LogLevel::TRACE);
+    set_log_level("Storage", LogLevel::NONE);
+
+    Serial.println("\nBefore reset");
+
+    test_component_output("Climate");
+    test_component_output("Storage");
+
+    reset_log_level("Climate");
+
+    Serial.println("\nAfter individual reset");
+
+    test_component_output("Climate");
+    test_component_output("Storage");
+
+    reset_component_log_levels();
+
+    Serial.println("\nAfter reset all");
+
+    test_component_output("Climate");
+    test_component_output("Storage");
+}
+
+static void test_logger_reinitialisation() {
+    Serial.println("\n=== Logger reinitialisation ===");
+
+    setup_logging(LogLevel::INFO);
+
+    set_log_level("Climate", LogLevel::TRACE);
+    set_log_level("Storage", LogLevel::NONE);
+
+    setup_logging(LogLevel::DEBUG);
+
+    test_component_output("Climate");
+    test_component_output("Storage");
+    test_component_output("WiFi");
+}
+
+static void test_suppressed_arguments() {
+    Serial.println("\n=== Suppressed argument evaluation ===");
+
+    setup_logging(LogLevel::INFO);
+
+    set_log_level("Climate", LogLevel::DEBUG);
+    set_log_level("Heartbeat", LogLevel::NONE);
+
+    int counter = 0;
+
+    // Suppressed by inherited level
+    log_debug("Storage", "Counter: %d", ++counter);
+
+    // Enabled by component override
+    log_debug("Climate", "Counter: %d", ++counter);
+
+    // Suppressed by component override
+    log_error("Heartbeat", "Counter: %d", ++counter);
+
+    // Above component override
+    log_verbose("Climate", "Counter: %d", ++counter);
+
+    // Enabled by inherited level
+    log_info("Storage", "Counter: %d", ++counter);
+
+    Serial.printf("Counter: %d (expected 2)\n", counter);
+    Serial.printf("Result: %s\n",
+        counter == 2 ? "PASS" : "FAIL");
+}
+
+static int tag_evaluations = 0;
+
+static const char* get_test_tag() {
+    ++tag_evaluations;
+    return "Climate";
+}
+
+static void test_single_tag_evaluation() {
+    Serial.println("\n=== Single tag evaluation ===");
+
+    setup_logging(LogLevel::INFO);
+    set_log_level("Climate", LogLevel::DEBUG);
+
+    tag_evaluations = 0;
+
+    log_debug(get_test_tag(), "Enabled message");
+
+    bool enabled_ok = (tag_evaluations == 1);
+
+    Serial.printf("Enabled evaluations: %d\n",
+        tag_evaluations);
+
+    tag_evaluations = 0;
+
+    log_verbose(get_test_tag(), "Suppressed message");
+
+    bool suppressed_ok = (tag_evaluations == 1);
+
+    Serial.printf("Suppressed evaluations: %d\n",
+        tag_evaluations);
+
+    Serial.printf("Result: %s\n",
+        enabled_ok && suppressed_ok ? "PASS" : "FAIL");
+}
+
+static void test_component_compile_ceiling() {
+    Serial.println("\n=== Component compile-time ceiling ===");
+
+    setup_logging(LogLevel::WARNING);
+    set_log_level("Climate", LogLevel::TRACE);
+
+    Serial.printf("CORE_DEBUG_LEVEL: %d\n", CORE_DEBUG_LEVEL);
+
+    test_component_output("Climate");
+    test_component_output("Storage");
 }
 
 //--------------------------------
@@ -501,11 +701,23 @@ void setup() {
 
     test_component_storage();
 
+    // thread safety
     test_concurrent_read_write();
     test_concurrent_remove_insert();
     test_concurrent_same_tag();
 
+    // logging macros
     test_component_macros();
+
+    // component-level filtering
+    test_component_overrides();
+    test_default_level_change();
+    test_component_level_changes();
+    test_component_resets();
+    test_logger_reinitialisation();
+    test_suppressed_arguments();
+    test_single_tag_evaluation();
+    test_component_compile_ceiling();
 }
  
  
