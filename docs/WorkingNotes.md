@@ -1683,11 +1683,11 @@ Climate history toolbar now working well (took just about all day). Further:
 
 ### Component-level filtering
 - [x] Extend the public interface and define its semantics.
-- [] Write the basic component-specific unit tests.
-- [] Implement the storage and lookup mechanism.
-- [] Implement updating and removing overrides.
-- [] Test capacity limits and invalid tags.
-- [] Test tag comparison and string ownership.
+- [x] Write the basic component-specific unit tests.
+- [x] Implement the storage and lookup mechanism.
+- [x] Implement updating and removing overrides.
+- [x] Test capacity limits and invalid tags.
+- [x] Test tag comparison and string ownership.
 - [] Introduce thread safety.
 - [] Expand the filtering matrix to cover component overrides.
 - [] Update the logging macros.
@@ -1700,6 +1700,70 @@ Climate history toolbar now working well (took just about all day). Further:
     - but I wonder if std::array might be saner
     - in any case, it's a good exercise, so I'll do it anyway. Sure to be lots of things wrong with it (eyeroll)
     - anyway I'll put it in logger_component, but there's a couple of confusing things about a sep file? And in reality if I was really doing this I assume it would be with a templated class.
+
+### Component-level filtering
+- First-cut done, initial round of tests passed, but of course there's things to be fixed :)
+
+- [x] Implement basic component-specific filtering.
+- [x] Pass the initial component-specific tests.
+- [x] Add the missing NONE message test and fix filtering.
+- [x] Eliminate redundant searches and checks.
+- [x] Extract ComponentLogLevels into a class.
+- [x] Confirm all existing logger tests still pass.
+- [x] Add independent component storage tests.
+- [x] Implement and test tag validation.
+- [x] Test capacity limits and slot reuse.
+- [x] Test tag comparison and string ownership, independent instances
+- [] Introduce thread safety.
+- [] Test thread safety.
+    - [] native concurrent unit tests with std::tread
+    - [] native testing with TestSanitizer
+    - [] concurrent freertos tasks on Swift
+- [] Expand the component filtering matrix.
+- [] Update macros and test on Swift.
+
+### eod
+- phew, slogging through it. Took quite a while to figure out the implementation, which was wildly inefficient at first. But it has been streamlined and the logic was basically correct. Things learnt: trust my internal functions, and actually look at what you're calling (and why)
+- Still the ComponentLogLevels class is now pretty good (single thread), and I start to feel a little bit more comfortable with c++
+- single-threaded component log levels storage is tested
+
+### next time
+- next will be thread-safe version
+- basically taking much longer than I anticipated (of course) but I'm learning good stuff
+
+## 20261222
+- still have a few xmas things to organise, but nothing urgent
+
+#### Thread Safety
+- ComponentLogLevels is responsible for its own thread safety, It owns a mutex and protects its storage. 
+```
+ComponentLogLevels
+    private:
+        component_levels
+        mutex
+
+    public:
+        put()       -- protected
+        get()       -- protected
+        remove()    -- protected
+        clear()     -- protected
+        size()      -- protected
+        is_empty()  -- protected
+        capacity()  -- no protection needed
+```
+- Start with std::mutex and lock_guard. Investigate RAII
+```
+# When the lock object is constructed, it acquires the mutex. When the object goes out of scope, including early returns, its destructor releases the mutex.
+
+std::lock_guard<std::mutex> lock(mutex);
+```
+- Two Puzzles
+    1. Nested locking. Have a think about which functions should acquire locks and which should assume that the caller already holds the lock.
+    1. Const-correctness. How can a const member function acquire a mutex belonging to its object? Check out `mutable`.
+
+- Nested locking. Ah okay, protecting access to individual bits won't help. The whole **operation** must be protected. So put() acquires the lock and empty_index() et al assume that the caller has the lock.
+
+
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
