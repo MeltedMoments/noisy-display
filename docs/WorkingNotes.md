@@ -1776,6 +1776,18 @@ std::lock_guard<std::mutex> lock(mutex);
 | VERBOSE | Individual climate readings, detailed request information |
 | TRACE   | Buffer indices, internal processing steps                 |
 
+#### boardstatus tasks
+- [] include logging_esp32.h in boardstatus
+- [] initalise application and component logging
+- [] add component tags
+    - [] Climate
+    - [] Weather
+    - [] Networking
+    - [] WebServer
+    - [] Heartbeat
+- [] Move Heartbeat to somewhere else
+
+
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

@@ -4,6 +4,7 @@
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
 #include <ArduinoJson.h>
+
 #include "secrets.h"
 #include "heartbeat.h"
 #include "networking/web_server.h"
@@ -13,6 +14,7 @@
 #include "clients/openweather.h"
 #include "sensors/climate.h"
 #include "logging/climate_history.h"
+#include "utilities/logger_esp32.h"
 
 constexpr uint32_t OPENWEATHER_REQUEST_INTERVAL_MS = 10UL * 60 * 1000;
 constexpr float AMSTERDAM_LATITUDE = 52.37;
@@ -295,8 +297,18 @@ static void setup_onboard_led() {
 }
 
 
+static void init_logging() {
+    setup_logging(LogLevel::INFO);
+    set_log_level("Climate",    LogLevel::VERBOSE);
+    set_log_level("Heartbeat",  LogLevel::NONE);
+    // set_log_level("WebServer",  LogLevel::DEBUG);
+    Serial.printf("Logging initialised\n");
+}
+
+
 void setup() {
     Serial.begin(115200);
+    init_logging();
     setup_heartbeat();
     setup_wifi();
     setup_server();

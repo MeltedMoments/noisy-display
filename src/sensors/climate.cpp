@@ -5,9 +5,12 @@
 #include <Wire.h>
 #include "climate.h"
 #include "time_service.h"
+#include "utilities/logger_esp32.h"
 
-constexpr const char* AHT20 = "aht20";
-constexpr unsigned long CLIMATE_INTERVAL_MS = 15 * 1000;
+static constexpr const char* AHT20 = "aht20";
+static constexpr unsigned long CLIMATE_INTERVAL_MS = 15 * 1000;
+
+static constexpr char TAG[] = "Climate";    // Logging
 
 static Adafruit_AHTX0 aht;
 
@@ -25,11 +28,14 @@ static bool setup_aht(const ClimateSensorConfig& config) {
     Wire.setTimeOut(100);
     climate_ready = aht.begin(&Wire);
     if (! climate_ready) {
+        log_error(TAG, "AHT20 init failed");
         Serial.println("AHT20 init failed");
         return false;
     }
 
     sensor_config = config;        // keep a copy??
+
+    log_info(TAG, "AHT20 ready");
     Serial.println("AHT20 ready");
     return true;
 }
@@ -43,6 +49,7 @@ bool setup_climate_sensor(const ClimateSensorConfig& sensor_config) {
         return setup_aht(sensor_config);
     }
 
+    log_error(TAG, "Unknown climate sensor %s", sensor_config.sensor);
     Serial.printf("Unknown climate sensor %s\r\n", sensor_config.sensor);
     return false;
 }
@@ -87,6 +94,7 @@ bool update_climate() {
     sensors_event_t temperature {};
 
     if (! aht.getEvent(&humidity, &temperature)) {
+        log_error(TAG, "Climate retrieval failed");
         Serial.println("Climate retrieval failed");
         return false;
     }
@@ -101,6 +109,9 @@ bool update_climate() {
         is_time_valid() ? time(nullptr) : 0;
 
     current_climate = reading;
+    log_debug(TAG, "Temperature: %f Humidity %f", 
+            current_climate.temperature, 
+            current_climate.humidity);
     have_climate_reading = true;
     return true;
 }

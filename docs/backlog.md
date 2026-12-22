@@ -68,7 +68,7 @@ Goal: establish the foundations for Watermill.
 | Deferred | Security     | Network isolation and VPN access                  |
 
 
-
+### Comprehensive (?) list
 |   | Area         | Future experiment                                 |
 | --| ------------ | ------------------------------------------------- |
 | ✅| Architecture | Extract BoardStatus into a standalone application |
@@ -95,10 +95,16 @@ Goal: establish the foundations for Watermill.
 |   | WiFi         | Web server and mDNS availability after reconnection.|           
 |   | WiFi         | Continued sensor measurements while disconnected. |      
 |   | Weather      | Display windspeed (beaufort) and direction (icon?)|   
-|   | Logging      | Implement a logging system, with debug levels     |   
+| x  | Logging      | Implement a logging system, with debug levels     |   
 |   | Climate graphs| Fix tooltips (time not timestamp)                |   
 |   | Climate graphs| Fix x-axis time labels                           |   
-   
+
+#### Logging extras
+- Persistent logging configuration using Preferences.
+- A BoardStatus API for viewing and changing log levels.
+- A logging configuration panel on the web page.
+- Persistent, rotating log files.
+- Remote logging via MQTT.   
 
 
 
