@@ -456,6 +456,27 @@ static void test_concurrent_same_tag() {
         static_cast<unsigned>(components.size()));
 }
 
+static void test_component_macros() {
+    setup_logging(LogLevel::WARNING);
+
+    set_log_level("Climate", LogLevel::DEBUG);
+    set_log_level("Heartbeat", LogLevel::NONE);
+
+    log_info("Climate", "Climate info");
+    log_debug("Climate", "Climate debug");
+    log_verbose("Climate", "Climate verbose");
+
+    log_warning("Storage", "Storage warning");
+    log_info("Storage", "Storage info");
+
+    log_error("Heartbeat", "Heartbeat error");
+
+    reset_log_level("Climate");
+
+    log_info("Climate", "Climate info after reset");
+    log_warning("Climate", "Climate warning after reset");
+}
+
 void setup() {
     Serial.begin(115200);
     setup_heartbeat();
@@ -483,6 +504,8 @@ void setup() {
     test_concurrent_read_write();
     test_concurrent_remove_insert();
     test_concurrent_same_tag();
+
+    test_component_macros();
 }
  
  

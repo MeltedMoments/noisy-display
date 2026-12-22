@@ -1688,8 +1688,8 @@ Climate history toolbar now working well (took just about all day). Further:
 - [x] Implement updating and removing overrides.
 - [x] Test capacity limits and invalid tags.
 - [x] Test tag comparison and string ownership.
-- [] Introduce thread safety.
-- [] Expand the filtering matrix to cover component overrides.
+- [x] Introduce thread safety.
+- [x] Expand the filtering matrix to cover component overrides.
 - [] Update the logging macros.
 - [] Test component-specific filtering on Swift.
 
@@ -1719,8 +1719,8 @@ Climate history toolbar now working well (took just about all day). Further:
     - [x] native concurrent unit tests with std::tread
     - [x] native testing with TestSanitizer
     - [x] concurrent freertos tasks on Swift
-- [] Expand the component filtering matrix.
-- [] Update macros and test on Swift.
+- [x] Expand the component filtering matrix.
+- [x] Update macros and test on Swift.
 
 ### eod
 - phew, slogging through it. Took quite a while to figure out the implementation, which was wildly inefficient at first. But it has been streamlined and the logic was basically correct. Things learnt: trust my internal functions, and actually look at what you're calling (and why)
