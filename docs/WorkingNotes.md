@@ -1781,7 +1781,8 @@ std::lock_guard<std::mutex> lock(mutex);
 #### custom logging backend
 - [x] Implement the minimal Serial backend.
 - [x] Verify message formatting and caller information.
-- [] Make output thread-safe.
+- [x] Make output thread-safe.
+- [x] Dual-core output test
 - [] Filename extraction
 - [] Truncation handling
 - [] Implement the independent compile-time ceiling.
@@ -1809,7 +1810,11 @@ std::lock_guard<std::mutex> lock(mutex);
 
 ### next time
 - make the backend thread-safe
-- deal with 
+- deal with the rest
+
+## 20261223
+- hmm, good working habits developing. Every day start with the date and some notes (sometimes quite extensive). Almost every day end with eod summary. It does seem to help keeping me on track.
+- okay, let's finish the custom logging backend.
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
