@@ -109,6 +109,45 @@ void test_repeated_separators() {
         extract_filename("src//services///weather.cpp")
     );
 }
+
+// --------------------------------------------------
+// Pointer behaviour
+// --------------------------------------------------
+void test_returns_original_pointer_without_separator() {
+    const char path[] = "weather.cpp";
+
+    TEST_ASSERT_EQUAL_PTR(
+        path,
+        extract_filename(path)
+    );
+}
+
+void test_returns_pointer_into_original_string() {
+    const char path[] = "src/weather.cpp";
+
+    TEST_ASSERT_EQUAL_PTR(
+        path + 4,
+        extract_filename(path)
+    );
+}
+
+void test_original_string_unchanged() {
+    char path[] = "src/weather.cpp";
+
+    extract_filename(path);
+
+    TEST_ASSERT_EQUAL_STRING("src/weather.cpp", path);
+}
+
+void test_empty_path_returns_original_pointer() {
+    const char path[] = "";
+
+    TEST_ASSERT_EQUAL_PTR(
+        path,
+        extract_filename(path)
+    );
+}
+
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -131,6 +170,12 @@ int main() {
     RUN_TEST(test_filename_without_extension);
     RUN_TEST(test_filename_with_spaces);
     RUN_TEST(test_repeated_separators);
+
+    // pointer behaviour
+    RUN_TEST(test_returns_original_pointer_without_separator);
+    RUN_TEST(test_returns_pointer_into_original_string);
+    RUN_TEST(test_original_string_unchanged);
+    RUN_TEST(test_empty_path_returns_original_pointer);
     
     return UNITY_END();
 }
