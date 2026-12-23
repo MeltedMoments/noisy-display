@@ -121,9 +121,48 @@ void test_message_far_too_long() {
     );
 }
 // --------------------------------------------------
-// 
+// Small buffer tests
 // --------------------------------------------------
 
+void test_buffer_fits_only_marker() {
+    char buffer[15];
+
+    format_message(
+        buffer, sizeof(buffer),
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    );
+
+    TEST_ASSERT_EQUAL_STRING(
+        "...[truncated]", buffer
+    );
+}
+
+void test_buffer_too_small_for_marker() {
+    char buffer[5];
+
+    format_message(
+        buffer, sizeof(buffer),
+        "ABCDEFGHIJ"
+    );
+
+    TEST_ASSERT_EQUAL_STRING("ABCD", buffer);
+}
+
+void test_single_byte_buffer() {
+    char buffer[1] = {'X'};
+
+    format_message(buffer, sizeof(buffer), "Hello");
+
+    TEST_ASSERT_EQUAL_CHAR('\0', buffer[0]);
+}
+
+void test_zero_capacity() {
+    char buffer[] = "unchanged";
+
+    format_message(buffer, 0, "Hello");
+
+    TEST_ASSERT_EQUAL_STRING("unchanged", buffer);
+}
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -141,6 +180,12 @@ int main() {
     RUN_TEST(test_message_exact_fit);
     RUN_TEST(test_message_one_character_too_long);
     RUN_TEST(test_message_far_too_long);
+
+    // small buffer tests
+    RUN_TEST(test_buffer_fits_only_marker);
+    RUN_TEST(test_buffer_too_small_for_marker);
+    RUN_TEST(test_single_byte_buffer);
+    RUN_TEST(test_zero_capacity);
     
     
     return UNITY_END();
