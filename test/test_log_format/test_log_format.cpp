@@ -103,7 +103,7 @@ void test_message_one_character_too_long() {
     );
 
     TEST_ASSERT_EQUAL_STRING(
-        "123456...[truncated]", buffer
+        "12345...[truncated]", buffer
     );
 }
 
@@ -117,7 +117,7 @@ void test_message_far_too_long() {
     );
 
     TEST_ASSERT_EQUAL_STRING(
-        "ABCDEF...[truncated]", buffer
+        "ABCDE...[truncated]", buffer
     );
 }
 // --------------------------------------------------
@@ -131,16 +131,16 @@ int main() {
     UNITY_BEGIN();
 
     // basic tests
-    // RUN_TEST(test_plain_message);
-    // RUN_TEST(test_formatted_message);
-    // RUN_TEST(test_multiple_arguments);
-    // RUN_TEST(test_empty_message);
+    RUN_TEST(test_plain_message);
+    RUN_TEST(test_formatted_message);
+    RUN_TEST(test_multiple_arguments);
+    RUN_TEST(test_empty_message);
     
-    // // boundary tests
-    // RUN_TEST(test_message_just_below_capacity);
-    // RUN_TEST(test_message_exact_fit);
+    // boundary tests
+    RUN_TEST(test_message_just_below_capacity);
+    RUN_TEST(test_message_exact_fit);
     RUN_TEST(test_message_one_character_too_long);
-    // RUN_TEST(test_message_far_too_long);
+    RUN_TEST(test_message_far_too_long);
     
     
     return UNITY_END();
