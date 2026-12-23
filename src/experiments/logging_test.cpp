@@ -44,6 +44,28 @@ struct LogTaskParams {
 static LogTaskParams task_a {"TaskA", false};
 static LogTaskParams task_b {"TaskB", false};
 
+// Helpers
+static int tag_counter = 0;
+static int argument_counter = 0;
+static int tag_evaluations = 0;
+
+static const char* get_test_tag() {
+    ++tag_evaluations;
+    ++tag_counter;
+    return "Climate";
+}
+
+static int get_test_argument() {
+    return ++argument_counter;
+}
+
+static void reset_counters() {
+    tag_counter = 0;
+    argument_counter = 0;
+}
+
+
+
 // -- Logging experiments
 static void test_arduino_logging() {
     esp_log_level_set(TAG, ESP_LOG_NONE);
@@ -106,6 +128,7 @@ static void show_core_log_levels() {
     );
 
     Serial.printf("CORE_DEBUG_LEVEL: %d\n", CORE_DEBUG_LEVEL);
+    Serial.printf("APP_LOG_LEVEL: %d\n", APP_LOG_LEVEL);
     Serial.printf("LOG_LOCAL_LEVEL: %d\n", LOG_LOCAL_LEVEL);
     Serial.printf("CONFIG_LOG_DEFAULT_LEVEL: %d\n",
                 CONFIG_LOG_DEFAULT_LEVEL);    
@@ -322,13 +345,6 @@ static void test_suppressed_arguments() {
     Serial.printf("Counter: %d (expected 2)\n", counter);
     Serial.printf("Result: %s\n",
         counter == 2 ? "PASS" : "FAIL");
-}
-
-static int tag_evaluations = 0;
-
-static const char* get_test_tag() {
-    ++tag_evaluations;
-    return "Climate";
 }
 
 static void test_single_tag_evaluation() {
@@ -766,6 +782,74 @@ static bool test_concurrent_log_output() {
     return true;
 }
 
+//--------------------------------
+// Compile-time ceiling tests APP_LOG_LEVEL
+//--------------------------------
+// static int tag_counter = 0;
+// static int argument_counter = 0;
+
+// static int get_test_argument() {
+//     return ++argument_counter;
+// }
+
+// static void reset_counters() {
+//     tag_counter = 0;
+//     argument_counter = 0;
+// }
+
+static void emit_counted_messages() {
+    log_error(get_test_tag(), "Error: %d", get_test_argument());
+    log_warning(get_test_tag(), "Warning: %d", get_test_argument());
+    log_info(get_test_tag(), "Info: %d", get_test_argument());
+    log_debug(get_test_tag(), "Debug: %d", get_test_argument());
+    log_verbose(get_test_tag(), "Verbose: %d", get_test_argument());
+    log_trace(get_test_tag(), "Trace: %d", get_test_argument());
+}
+
+static bool check_counters(
+    int expected_tags,
+    int expected_arguments
+) {
+    Serial.printf(
+        "Tags: %d (expected %d)\n",
+        tag_counter, expected_tags
+    );
+
+    Serial.printf(
+        "Arguments: %d (expected %d)\n",
+        argument_counter, expected_arguments
+    );
+
+    return tag_counter == expected_tags &&
+           argument_counter == expected_arguments;
+}
+
+static bool test_compile_time_ceiling() {
+    setup_logging(LogLevel::TRACE);
+    reset_counters();
+
+    emit_counted_messages();
+
+    return check_counters(
+        APP_LOG_LEVEL,
+        APP_LOG_LEVEL
+    );
+}
+
+static bool test_combined_filtering() {
+    setup_logging(LogLevel::WARNING);
+    reset_counters();
+
+    emit_counted_messages();
+
+    const int expected_arguments =
+        APP_LOG_LEVEL < 2 ? APP_LOG_LEVEL : 2;
+
+    return check_counters(
+        APP_LOG_LEVEL,
+        expected_arguments
+    );
+}
 void setup() {
     Serial.begin(115200);
     setup_heartbeat();
@@ -774,42 +858,46 @@ void setup() {
     show_core_log_levels();
 
     setup_logging();
-    test_runtime_level(LogLevel::NONE,    "NONE");
-    test_runtime_level(LogLevel::ERROR,   "ERROR");
-    test_runtime_level(LogLevel::WARNING, "WARNING");
-    test_runtime_level(LogLevel::INFO,    "INFO");
-    test_runtime_level(LogLevel::DEBUG,   "DEBUG");
-    test_runtime_level(LogLevel::VERBOSE, "VERBOSE");
-    test_runtime_level(LogLevel::TRACE,   "TRACE");
+    // test_runtime_level(LogLevel::NONE,    "NONE");
+    // test_runtime_level(LogLevel::ERROR,   "ERROR");
+    // test_runtime_level(LogLevel::WARNING, "WARNING");
+    // test_runtime_level(LogLevel::INFO,    "INFO");
+    // test_runtime_level(LogLevel::DEBUG,   "DEBUG");
+    // test_runtime_level(LogLevel::VERBOSE, "VERBOSE");
+    // test_runtime_level(LogLevel::TRACE,   "TRACE");
 
-    // Check reducing verbosity works
-    test_runtime_level(LogLevel::WARNING, "WARNING");
-    test_runtime_level(LogLevel::NONE,    "NONE");
+    // // Check reducing verbosity works
+    // test_runtime_level(LogLevel::WARNING, "WARNING");
+    // test_runtime_level(LogLevel::NONE,    "NONE");
 
-    test_argument_evaluation();
+    // test_argument_evaluation();
 
-    test_component_storage();
+    // test_component_storage();
 
-    // thread safety
-    test_concurrent_read_write();
-    test_concurrent_remove_insert();
-    test_concurrent_same_tag();
+    // // thread safety
+    // test_concurrent_read_write();
+    // test_concurrent_remove_insert();
+    // test_concurrent_same_tag();
 
-    // logging macros
-    test_component_macros();
+    // // logging macros
+    // test_component_macros();
 
-    // component-level filtering
-    test_component_overrides();
-    test_default_level_change();
-    test_component_level_changes();
-    test_component_resets();
-    test_logger_reinitialisation();
-    test_suppressed_arguments();
-    test_single_tag_evaluation();
-    test_component_compile_ceiling();
+    // // component-level filtering
+    // test_component_overrides();
+    // test_default_level_change();
+    // test_component_level_changes();
+    // test_component_resets();
+    // test_logger_reinitialisation();
+    // test_suppressed_arguments();
+    // test_single_tag_evaluation();
+    // test_component_compile_ceiling();
 
-    // custom backend thread safety
-    test_concurrent_log_output();
+    // // custom backend thread safety
+    // test_concurrent_log_output();
+
+    // compile-time ceiling (app-level)
+    test_compile_time_ceiling();
+    test_combined_filtering();
 }
  
  

@@ -15,7 +15,7 @@ static void truncate_message(
     if (marker_size > capacity) {
         return;
     }
-    // copy the "truncated" string to the message
+    // copy the "truncated" string to the buffer
     memcpy(buffer + (capacity - marker_size), TRUNCATED, marker_size);
 }
 

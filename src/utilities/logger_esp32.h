@@ -1,21 +1,35 @@
 // logger_esp32.h
 #pragma once
 
+#ifndef APP_LOG_LEVEL
+#define APP_LOG_LEVEL 6
+#endif
+
 #include <Arduino.h>
 #include "logger.h"
 
+static_assert(
+    APP_LOG_LEVEL >=0 && APP_LOG_LEVEL <=6,
+    "Invalid APP_LOG_LEVEL"
+);
+
+constexpr LogLevel COMPILE_LOG_LEVEL = 
+    static_cast<LogLevel>(APP_LOG_LEVEL);
+
 #define LOG_IMPL(level, tag, ...) \
     do { \
-        const char* const log_impl_tag = (tag); \
-        if (is_log_enabled(log_impl_tag, level)) { \
-            log_message( \
-                level, \
-                log_impl_tag, \
-                __FILE__, \
-                __LINE__, \
-                __func__, \
-                __VA_ARGS__ \
-            ); \
+        if (level <= COMPILE_LOG_LEVEL) { \
+            const char* const log_impl_tag = (tag); \
+            if (is_log_enabled(log_impl_tag, level)) { \
+                log_message( \
+                    level, \
+                    log_impl_tag, \
+                    __FILE__, \
+                    __LINE__, \
+                    __func__, \
+                    __VA_ARGS__ \
+                ); \
+            } \
         } \
     } while (0)
 
