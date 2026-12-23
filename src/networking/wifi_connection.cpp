@@ -3,8 +3,6 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
-// #include <WebServer.h>
-// #include <ESPmDNS.h>
 #include "wifi_config.h"
 #include "wifi_connection.h"
 #include "utilities/logger_esp32.h"
@@ -12,28 +10,22 @@
 static constexpr char TAG[] = "WiFi";    // Logging
 
 static void begin_wifi() {
-    log_info(TAG, "Waiting for WiFi connection");
-    Serial.printf("Connecting to ");
-    Serial.println(WIFI_SSID);
+    log_info(TAG, "Waiting for WiFi connection to %s", WIFI_SSID);
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD, 6);
 }
 
 static void wifi_station_connected(WiFiEvent_t event, WiFiEventInfo_t info){
-    Serial.println("Connected to AccessPoint!");
+    log_info(TAG, "Connected to AccessPoint!");
 }
 
 static void wifi_got_ip(WiFiEvent_t event, WiFiEventInfo_t info){
-    Serial.printf("WiFi connected. IP: ");
-    Serial.println(WiFi.localIP());
-
+    log_info(TAG, "WiFi connected. IP: %s", WiFi.localIP().toString());
     network_ready = true;
 }
 
 static void wifi_disconnected(WiFiEvent_t event, WiFiEventInfo_t info){
-    Serial.println("Disconnected from AccessPoint");
-    Serial.printf("WiFi connection lost. Reason: ");
-    Serial.println(info.wifi_sta_disconnected.reason);
-    
+    log_info(TAG, "Disconnected from AccessPoint. Reason: %d",
+        info.wifi_sta_disconnected.reason);
     network_ready = false;
 }
 

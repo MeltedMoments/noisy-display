@@ -1797,7 +1797,7 @@ std::lock_guard<std::mutex> lock(mutex);
     - [x] Climate
     - [x] Weather
     - [] Networking
-    - [] WebServer
+    - [x] WebServer
     - [] Heartbeat
 - [] Move Heartbeat to somewhere else
 

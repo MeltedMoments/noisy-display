@@ -5,7 +5,7 @@
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
-#include "wifi_connection.h"
+#include "networking/wifi_connection.h"
 #include "openweather.h"
 #include "time_service.h"
 #include "caCert.h"
