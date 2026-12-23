@@ -163,6 +163,52 @@ void test_zero_capacity() {
 
     TEST_ASSERT_EQUAL_STRING("unchanged", buffer);
 }
+
+void test_truncation_at_actual_buffer_size() {
+    char buffer[256];
+    char message[512];
+
+    std::memset(message, 'A', sizeof(message) - 1);
+    message[sizeof(message) - 1] = '\0';
+
+    format_message(
+        buffer, sizeof(buffer), "%s", message
+    );
+
+    TEST_ASSERT_EQUAL_UINT(255, std::strlen(buffer));
+
+    TEST_ASSERT_EQUAL_STRING(
+        "...[truncated]",
+        buffer + 241
+    );
+
+    for (std::size_t i = 0; i < 241; ++i) {
+        TEST_ASSERT_EQUAL_CHAR('A', buffer[i]);
+    }
+}
+// --------------------------------------------------
+// Memory safety, realistic buffer size
+// --------------------------------------------------
+void test_no_write_beyond_capacity() {
+    char buffer[32];
+
+    std::memset(buffer, 'X', sizeof(buffer));
+
+    format_message(
+        buffer, 20,
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    );
+
+    TEST_ASSERT_EQUAL_STRING(
+        "ABCDE...[truncated]", buffer
+    );
+
+    for (std::size_t i = 20; i < sizeof(buffer); ++i) {
+        TEST_ASSERT_EQUAL_CHAR('X', buffer[i]);
+    }
+}
+
+
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -187,6 +233,9 @@ int main() {
     RUN_TEST(test_single_byte_buffer);
     RUN_TEST(test_zero_capacity);
     
+    // memory safety
+    RUN_TEST(test_no_write_beyond_capacity);
+    RUN_TEST(test_truncation_at_actual_buffer_size);
     
     return UNITY_END();
 }
