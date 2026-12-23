@@ -7,9 +7,12 @@
 // #include <ESPmDNS.h>
 #include "wifi_config.h"
 #include "wifi_connection.h"
+#include "utilities/logger_esp32.h"
+
+static constexpr char TAG[] = "WiFi";    // Logging
 
 static void begin_wifi() {
-    Serial.println("Waiting for WiFi connection");
+    log_info(TAG, "Waiting for WiFi connection");
     Serial.printf("Connecting to ");
     Serial.println(WIFI_SSID);
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD, 6);

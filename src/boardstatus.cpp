@@ -8,7 +8,7 @@
 #include "secrets.h"
 #include "heartbeat.h"
 #include "networking/web_server.h"
-#include "wifi_connection.h"
+#include "networking/wifi_connection.h"
 #include "mdns_connection.h"
 #include "time_service.h"
 #include "clients/openweather.h"
