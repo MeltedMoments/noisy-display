@@ -9,7 +9,7 @@
 #include "heartbeat.h"
 #include "networking/web_server.h"
 #include "networking/wifi_connection.h"
-#include "mdns_connection.h"
+#include "networking/mdns_connection.h"
 #include "time_service.h"
 #include "clients/openweather.h"
 #include "sensors/climate.h"
@@ -307,6 +307,7 @@ static void init_logging() {
     set_log_level("Climate",     LogLevel::TRACE);
     set_log_level("Weather",     LogLevel::VERBOSE);
     set_log_level("WebServer",   LogLevel::VERBOSE);
+    set_log_level("WiFi",        LogLevel::INFO);
     set_log_level("Heartbeat",   LogLevel::NONE);
     Serial.printf("Logging initialised\n");
 }
