@@ -6,14 +6,14 @@
 #include <ArduinoJson.h>
 
 #include "secrets.h"
-#include "heartbeat.h"
+#include "time_service.h"
 #include "networking/web_server.h"
 #include "networking/wifi_connection.h"
 #include "networking/mdns_connection.h"
-#include "time_service.h"
 #include "clients/openweather.h"
 #include "sensors/climate.h"
 #include "logging/climate_history.h"
+#include "utilities/heartbeat.h"
 #include "utilities/logger_esp32.h"
 
 static constexpr char TAG[] = "BoardStatus";    // Logging
@@ -62,7 +62,6 @@ static double round_to_2dp(double value) {
 
 static void handle_uptime() {
     log_verbose(TAG, "GET /uptime");
-    // Serial.println("GET /uptime");
     get_web_server().send(200, "text/plain", String(millis()));
 }
 
@@ -146,7 +145,6 @@ static void handle_status() {
 
 static void handle_led() {
     log_verbose(TAG, "POST /api/led");
-    // Serial.println("POST /api/led");
 
     JsonDocument request;
     DeserializationError error = 
