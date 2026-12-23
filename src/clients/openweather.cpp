@@ -6,10 +6,10 @@
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include "networking/wifi_connection.h"
-#include "openweather.h"
-#include "time_service.h"
-#include "caCert.h"
+#include "services/time_service.h"
 #include "utilities/logger_esp32.h"
+#include "openweather.h"
+#include "caCert.h"
 
 static constexpr char TAG[] = "Weather";    // Logging
 

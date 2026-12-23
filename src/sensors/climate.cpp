@@ -3,9 +3,9 @@
 #include <Arduino.h>
 #include <Adafruit_AHTX0.h>        
 #include <Wire.h>
-#include "climate.h"
-#include "time_service.h"
+#include "services/time_service.h"
 #include "utilities/logger_esp32.h"
+#include "climate.h"
 
 static constexpr const char* AHT20 = "aht20";
 static constexpr unsigned long CLIMATE_INTERVAL_MS = 15 * 1000;

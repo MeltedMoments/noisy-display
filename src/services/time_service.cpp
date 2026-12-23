@@ -3,10 +3,13 @@
 #include <Arduino.h>
 #include <time.h>
 #include "time_service.h"
+#include "utilities/logger_esp32.h"
+
+static constexpr char TAG[] = "NetworkTime";    // Logging
 
 void setup_time(const char* timezone) {
     configTzTime(timezone, "pool.ntp.org", "time.google.com");
-    Serial.println("Network time configured");
+    log_info(TAG, "Network time configured");
 }
 
 bool is_time_valid() {
