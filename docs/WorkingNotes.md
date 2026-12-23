@@ -1649,8 +1649,8 @@ Climate history toolbar now working well (took just about all day). Further:
 - [x] Expand tests to cover the complete filtering matrix.
 - [x] Implement convenience macros.
 - [x] Test runtime filtering on Swift.
-- [] Investigate component-specific filtering.
-- [] Integrate logging into BoardStatus.
+- [x] Investigate component-specific filtering.
+- [x] Integrate logging into BoardStatus.
 - [] Persistent log output                        
 - [] Remote logging via MQTT                      
 
@@ -1796,10 +1796,10 @@ std::lock_guard<std::mutex> lock(mutex);
 - [] add component logging
     - [x] Climate
     - [x] Weather
-    - [] Networking
+    - [x] Networking
     - [x] WebServer
-    - [] Heartbeat
-- [] Move Heartbeat to somewhere else
+    - [x] Heartbeat
+- [x] Move Heartbeat to somewhere else
 
 ### eod
 - logging implementation complete and thoroughly tested
@@ -1815,6 +1815,14 @@ std::lock_guard<std::mutex> lock(mutex);
 ## 20261223
 - hmm, good working habits developing. Every day start with the date and some notes (sometimes quite extensive). Almost every day end with eod summary. It does seem to help keeping me on track.
 - okay, let's finish the custom logging backend.
+
+### eod
+- phew, that's done, tested and integrated.
+- output is saner and controllable, component-level logging is very neat and was worth doing.
+- okay, finally...
+
+### next time
+- move on to persistent storage 
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

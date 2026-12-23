@@ -71,7 +71,7 @@ Goal: establish the foundations for Watermill.
 ### Comprehensive (?) list
 |   | Area         | Future experiment                                 |
 | --| ------------ | ------------------------------------------------- |
-| ✅| Architecture | Extract BoardStatus into a standalone application |
+|✅ | Architecture | Extract BoardStatus into a standalone application |
 |   | Architecture | Colocate .cpp and .h files                       |
 |   | Testing      | Mock weather server                               |
 |   | Testing      | Failure injection and recovery                    |
@@ -95,7 +95,9 @@ Goal: establish the foundations for Watermill.
 |   | WiFi         | Web server and mDNS availability after reconnection.|           
 |   | WiFi         | Continued sensor measurements while disconnected. |      
 |   | Weather      | Display windspeed (beaufort) and direction (icon?)|   
-| x  | Logging      | Implement a logging system, with debug levels     |   
+|✅ | Logging      | Implement a logging system, with debug levels     |   
+|   | Logging      | Change debug level via API                        |   
+|   | Logging      | Persistent logfile                                |   
 |   | Climate graphs| Fix tooltips (time not timestamp)                |   
 |   | Climate graphs| Fix x-axis time labels                           |   
 
