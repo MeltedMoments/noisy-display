@@ -299,7 +299,8 @@ static void setup_onboard_led() {
 
 static void init_logging() {
     setup_logging(LogLevel::INFO);
-    set_log_level("Climate",    LogLevel::VERBOSE);
+    set_log_level("Climate",    LogLevel::TRACE);
+    set_log_level("Weather",    LogLevel::VERBOSE);
     set_log_level("Heartbeat",  LogLevel::NONE);
     // set_log_level("WebServer",  LogLevel::DEBUG);
     Serial.printf("Logging initialised\n");

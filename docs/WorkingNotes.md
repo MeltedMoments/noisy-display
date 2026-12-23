@@ -1783,18 +1783,18 @@ std::lock_guard<std::mutex> lock(mutex);
 - [x] Verify message formatting and caller information.
 - [x] Make output thread-safe.
 - [x] Dual-core output test
-- [] Filename extraction
-- [] Truncation handling
-- [] Implement the independent compile-time ceiling.
-- [] Repeat the existing macro tests.
-- [] Resume BoardStatus integration.
+- [x] Filename extraction
+- [x] Truncation handling
+- [x] Implement the independent compile-time ceiling.
+- [x] Repeat the existing macro tests.
+- [x] Resume BoardStatus integration.
 
 #### boardstatus tasks
-- [] implement custom logging backend
-- [] include logging_esp32.h in boardstatus
+- [x] implement custom logging backend
+- [x] include logging_esp32.h in boardstatus
 - [] initalise application and component logging
-- [] add component tags
-    - [] Climate
+- [] add component logging
+    - [x] Climate
     - [] Weather
     - [] Networking
     - [] WebServer
