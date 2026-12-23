@@ -3,6 +3,8 @@
 #include <cstring>
 #include <algorithm>
 
+#include "filename.h"
+
 const char* extract_filename(const char* path) {
     if (path == nullptr) {
         return path;

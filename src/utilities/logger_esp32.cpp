@@ -3,7 +3,9 @@
 #include <cstdarg>
 #include <cstdio>
 #include <mutex>
+
 #include "logger_esp32.h"
+#include "filename.h"
 
 static char log_level_char(LogLevel level) {
     switch (level) {
@@ -39,13 +41,14 @@ void log_message(
 
     const char level_char = log_level_char(level);
     const unsigned long now = millis();
+    const char* filename = extract_filename(file);
 
     const std::lock_guard<std::mutex> lock(log_output_mutex);
     Serial.printf(
         "[%8lu][%c][%s:%d] %s(): [%s] %s\n",
         now,
         level_char,
-        file,
+        filename,
         line,
         function,
         tag,
