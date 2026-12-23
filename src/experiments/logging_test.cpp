@@ -51,8 +51,12 @@ static int tag_evaluations = 0;
 
 static const char* get_test_tag() {
     ++tag_evaluations;
-    ++tag_counter;
     return "Climate";
+}
+
+static const char* get_compiletest_tag() {
+    ++tag_counter;
+    return "CompileTest";
 }
 
 static int get_test_argument() {
@@ -63,6 +67,34 @@ static void reset_counters() {
     tag_counter = 0;
     argument_counter = 0;
 }
+
+static void emit_counted_messages() {
+    log_error  (get_compiletest_tag(), "Error: %d", get_test_argument());
+    log_warning(get_compiletest_tag(), "Warning: %d", get_test_argument());
+    log_info   (get_compiletest_tag(), "Info: %d", get_test_argument());
+    log_debug  (get_compiletest_tag(), "Debug: %d", get_test_argument());
+    log_verbose(get_compiletest_tag(), "Verbose: %d", get_test_argument());
+    log_trace  (get_compiletest_tag(), "Trace: %d", get_test_argument());
+}
+
+static bool check_counters(
+    int expected_tags,
+    int expected_arguments
+) {
+    Serial.printf(
+        "Tags: %d (expected %d)\n",
+        tag_counter, expected_tags
+    );
+
+    Serial.printf(
+        "Arguments: %d (expected %d)\n",
+        argument_counter, expected_arguments
+    );
+
+    return tag_counter == expected_tags &&
+           argument_counter == expected_arguments;
+}
+
 
 
 
@@ -373,18 +405,6 @@ static void test_single_tag_evaluation() {
 
     Serial.printf("Result: %s\n",
         enabled_ok && suppressed_ok ? "PASS" : "FAIL");
-}
-
-static void test_component_compile_ceiling() {
-    Serial.println("\n=== Component compile-time ceiling ===");
-
-    setup_logging(LogLevel::WARNING);
-    set_log_level("Climate", LogLevel::TRACE);
-
-    Serial.printf("CORE_DEBUG_LEVEL: %d\n", CORE_DEBUG_LEVEL);
-
-    test_component_output("Climate");
-    test_component_output("Storage");
 }
 
 //--------------------------------
@@ -797,32 +817,32 @@ static bool test_concurrent_log_output() {
 //     argument_counter = 0;
 // }
 
-static void emit_counted_messages() {
-    log_error(get_test_tag(), "Error: %d", get_test_argument());
-    log_warning(get_test_tag(), "Warning: %d", get_test_argument());
-    log_info(get_test_tag(), "Info: %d", get_test_argument());
-    log_debug(get_test_tag(), "Debug: %d", get_test_argument());
-    log_verbose(get_test_tag(), "Verbose: %d", get_test_argument());
-    log_trace(get_test_tag(), "Trace: %d", get_test_argument());
-}
+// static void emit_counted_messages() {
+//     log_error(get_test_tag(), "Error: %d", get_test_argument());
+//     log_warning(get_test_tag(), "Warning: %d", get_test_argument());
+//     log_info(get_test_tag(), "Info: %d", get_test_argument());
+//     log_debug(get_test_tag(), "Debug: %d", get_test_argument());
+//     log_verbose(get_test_tag(), "Verbose: %d", get_test_argument());
+//     log_trace(get_test_tag(), "Trace: %d", get_test_argument());
+// }
 
-static bool check_counters(
-    int expected_tags,
-    int expected_arguments
-) {
-    Serial.printf(
-        "Tags: %d (expected %d)\n",
-        tag_counter, expected_tags
-    );
+// static bool check_counters(
+//     int expected_tags,
+//     int expected_arguments
+// ) {
+//     Serial.printf(
+//         "Tags: %d (expected %d)\n",
+//         tag_counter, expected_tags
+//     );
 
-    Serial.printf(
-        "Arguments: %d (expected %d)\n",
-        argument_counter, expected_arguments
-    );
+//     Serial.printf(
+//         "Arguments: %d (expected %d)\n",
+//         argument_counter, expected_arguments
+//     );
 
-    return tag_counter == expected_tags &&
-           argument_counter == expected_arguments;
-}
+//     return tag_counter == expected_tags &&
+//            argument_counter == expected_arguments;
+// }
 
 static bool test_compile_time_ceiling() {
     setup_logging(LogLevel::TRACE);
@@ -850,6 +870,112 @@ static bool test_combined_filtering() {
         expected_arguments
     );
 }
+
+static bool test_override_above_ceiling() {
+    setup_logging(LogLevel::NONE);
+
+    if (!set_log_level("CompileTest", LogLevel::TRACE)) {
+        return false;
+    }
+
+    reset_counters();
+    emit_counted_messages();
+
+    return check_counters(
+        APP_LOG_LEVEL,
+        APP_LOG_LEVEL
+    );
+}
+
+static bool test_override_below_ceiling() {
+    setup_logging(LogLevel::TRACE);
+
+    if (!set_log_level("CompileTest", LogLevel::ERROR)) {
+        return false;
+    }
+
+    reset_counters();
+    emit_counted_messages();
+
+    return check_counters(
+        APP_LOG_LEVEL,
+        APP_LOG_LEVEL > 0 ? 1 : 0
+    );
+}
+
+static bool test_override_none() {
+    setup_logging(LogLevel::TRACE);
+
+    if (!set_log_level("CompileTest", LogLevel::NONE)) {
+        return false;
+    }
+
+    reset_counters();
+    emit_counted_messages();
+
+    return check_counters(APP_LOG_LEVEL, 0);
+}
+
+static bool test_runtime_policy_independent() {
+    setup_logging(LogLevel::TRACE);
+
+    if (get_log_level() != LogLevel::TRACE) {
+        return false;
+    }
+
+    if (!is_log_enabled(LogLevel::TRACE)) {
+        return false;
+    }
+
+    if (!set_log_level("CompileTest", LogLevel::DEBUG)) {
+        return false;
+    }
+
+    return
+        get_log_level("CompileTest") == LogLevel::DEBUG &&
+        is_log_enabled("CompileTest", LogLevel::DEBUG) &&
+        !is_log_enabled("CompileTest", LogLevel::VERBOSE);
+}
+
+
+static void run_test(
+    const char* name,
+    bool (*test)()
+) {
+    Serial.printf("\n--- %s ---\n", name);
+
+    const bool passed = test();
+
+    Serial.printf("Result: %s\n", passed ? "PASS" : "FAIL");
+}
+
+static void test_compile_time_filtering() {
+    Serial.printf(
+        "\nAPP_LOG_LEVEL: %d\n"
+        "CORE_DEBUG_LEVEL: %d\n",
+        APP_LOG_LEVEL,
+        CORE_DEBUG_LEVEL
+    );
+
+    run_test("Compile-time ceiling",
+             test_compile_time_ceiling);
+
+    run_test("Combined filtering",
+             test_combined_filtering);
+
+    run_test("Override above ceiling",
+             test_override_above_ceiling);
+
+    run_test("Override below ceiling",
+             test_override_below_ceiling);
+
+    run_test("Override NONE",
+             test_override_none);
+
+    run_test("Runtime policy independent",
+             test_runtime_policy_independent);
+}
+
 void setup() {
     Serial.begin(115200);
     setup_heartbeat();
@@ -858,46 +984,44 @@ void setup() {
     show_core_log_levels();
 
     setup_logging();
-    // test_runtime_level(LogLevel::NONE,    "NONE");
-    // test_runtime_level(LogLevel::ERROR,   "ERROR");
-    // test_runtime_level(LogLevel::WARNING, "WARNING");
-    // test_runtime_level(LogLevel::INFO,    "INFO");
-    // test_runtime_level(LogLevel::DEBUG,   "DEBUG");
-    // test_runtime_level(LogLevel::VERBOSE, "VERBOSE");
-    // test_runtime_level(LogLevel::TRACE,   "TRACE");
+    test_runtime_level(LogLevel::NONE,    "NONE");
+    test_runtime_level(LogLevel::ERROR,   "ERROR");
+    test_runtime_level(LogLevel::WARNING, "WARNING");
+    test_runtime_level(LogLevel::INFO,    "INFO");
+    test_runtime_level(LogLevel::DEBUG,   "DEBUG");
+    test_runtime_level(LogLevel::VERBOSE, "VERBOSE");
+    test_runtime_level(LogLevel::TRACE,   "TRACE");
 
-    // // Check reducing verbosity works
-    // test_runtime_level(LogLevel::WARNING, "WARNING");
-    // test_runtime_level(LogLevel::NONE,    "NONE");
+    // Check reducing verbosity works
+    test_runtime_level(LogLevel::WARNING, "WARNING");
+    test_runtime_level(LogLevel::NONE,    "NONE");
 
-    // test_argument_evaluation();
+    test_argument_evaluation();
 
-    // test_component_storage();
+    test_component_storage();
 
-    // // thread safety
-    // test_concurrent_read_write();
-    // test_concurrent_remove_insert();
-    // test_concurrent_same_tag();
+    // thread safety
+    test_concurrent_read_write();
+    test_concurrent_remove_insert();
+    test_concurrent_same_tag();
 
-    // // logging macros
-    // test_component_macros();
+    // logging macros
+    test_component_macros();
 
-    // // component-level filtering
-    // test_component_overrides();
-    // test_default_level_change();
-    // test_component_level_changes();
-    // test_component_resets();
-    // test_logger_reinitialisation();
-    // test_suppressed_arguments();
-    // test_single_tag_evaluation();
-    // test_component_compile_ceiling();
+    // component-level filtering
+    test_component_overrides();
+    test_default_level_change();
+    test_component_level_changes();
+    test_component_resets();
+    test_logger_reinitialisation();
+    test_suppressed_arguments();
+    test_single_tag_evaluation();
 
-    // // custom backend thread safety
-    // test_concurrent_log_output();
+    // custom backend thread safety
+    test_concurrent_log_output();
 
     // compile-time ceiling (app-level)
-    test_compile_time_ceiling();
-    test_combined_filtering();
+    test_compile_time_filtering();
 }
  
  
