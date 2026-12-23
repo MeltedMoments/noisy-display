@@ -33,7 +33,7 @@ void format_log_message(
     } 
     
     // message truncated? place '...[truncated]' at end of buffer
-    if (written  >= capacity) {
+    if (static_cast<std::size_t>(written) >= capacity) {
         truncate_message(buffer, capacity);
     }
 
