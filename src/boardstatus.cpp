@@ -322,11 +322,11 @@ void setup() {
 }
 
 
-static void heartbeat() {
-    if (update_heartbeat()) {
-        Serial.println("Heartbeat");
-    }
-}
+// static void heartbeat() {
+//     if (update_heartbeat()) {
+//         Serial.println("Heartbeat");
+//     }
+// }
 
 
 static void setup_weather_retrieval() {
