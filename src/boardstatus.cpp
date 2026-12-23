@@ -307,7 +307,7 @@ static void init_logging() {
     set_log_level("Climate",     LogLevel::TRACE);
     set_log_level("Weather",     LogLevel::VERBOSE);
     set_log_level("WebServer",   LogLevel::VERBOSE);
-    set_log_level("WiFi",        LogLevel::INFO);
+    // set_log_level("WiFi",        LogLevel::INFO);
     set_log_level("Heartbeat",   LogLevel::NONE);
     Serial.printf("Logging initialised\n");
 }
