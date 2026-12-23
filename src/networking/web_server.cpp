@@ -6,7 +6,9 @@
 #include <ArduinoJson.h>
 #include <WebServer.h>
 #include <LittleFS.h>
+#include "utilities/logger_esp32.h"
 
+static constexpr char TAG[] = "WebServer";    // Logging
 static WebServer server(80);
 
 
@@ -78,7 +80,8 @@ void handle_bad_request(String msg) {
 
 
 static void handle_root() {
-    Serial.println("GET /");
+    log_verbose(TAG, "GET /");
+    // Serial.println("GET /");
     File file = LittleFS.open("/index.html", "r");
     if (! file) {
         server.send(404, "text/plain", "index.html not found");
@@ -91,7 +94,8 @@ static void handle_root() {
 
 bool setup_web_server() {
     if (! LittleFS.begin(false)) {
-        Serial.println("LittleFS mount failed");
+        log_error(TAG, "LittleFS mount failed");
+        // Serial.println("LittleFS mount failed");
         return false;
     }
     return true;
@@ -104,7 +108,8 @@ void start_web_server() {
     server.serveStatic("/", LittleFS, "/");
 
     server.begin();
-    Serial.println("Web server started");
+    log_info(TAG, "Web server started");
+    // Serial.println("Web server started");
 }
 
 

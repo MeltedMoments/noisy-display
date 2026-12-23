@@ -1795,7 +1795,7 @@ std::lock_guard<std::mutex> lock(mutex);
 - [] initalise application and component logging
 - [] add component logging
     - [x] Climate
-    - [] Weather
+    - [x] Weather
     - [] Networking
     - [] WebServer
     - [] Heartbeat
