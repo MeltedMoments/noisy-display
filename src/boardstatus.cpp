@@ -16,17 +16,19 @@
 #include "logging/climate_history.h"
 #include "utilities/logger_esp32.h"
 
-constexpr uint32_t OPENWEATHER_REQUEST_INTERVAL_MS = 10UL * 60 * 1000;
-constexpr float AMSTERDAM_LATITUDE = 52.37;
-constexpr float AMSTERDAM_LONGITUDE = 4.9;
+static constexpr char TAG[] = "BoardStatus";    // Logging
+
+static constexpr uint32_t OPENWEATHER_REQUEST_INTERVAL_MS = 10UL * 60 * 1000;
+static constexpr float AMSTERDAM_LATITUDE = 52.37;
+static constexpr float AMSTERDAM_LONGITUDE = 4.9;
 // See https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv#L318
-constexpr char LOCAL_TIMEZONE[] = "CET-1CEST,M3.5.0,M10.5.0/3";
+static constexpr char LOCAL_TIMEZONE[] = "CET-1CEST,M3.5.0,M10.5.0/3";
 
-constexpr unsigned long HEARTBEAT_INTERVAL_MS = 2000;
-constexpr uint8_t pixel_pin = BOARD_LED_PIN;
+static constexpr unsigned long HEARTBEAT_INTERVAL_MS = 2000;
+static constexpr uint8_t pixel_pin = BOARD_LED_PIN;
 
-constexpr uint8_t sda_pin = BOARD_SDA_PIN;
-constexpr uint8_t scl_pin = BOARD_SCL_PIN;
+static constexpr uint8_t sda_pin = BOARD_SDA_PIN;
+static constexpr uint8_t scl_pin = BOARD_SCL_PIN;
 
 static bool services_started = false;
 static bool led_state = false;
@@ -59,7 +61,8 @@ static double round_to_2dp(double value) {
 }
 
 static void handle_uptime() {
-    Serial.println("GET /uptime");
+    log_verbose(TAG, "GET /uptime");
+    // Serial.println("GET /uptime");
     get_web_server().send(200, "text/plain", String(millis()));
 }
 
@@ -110,7 +113,7 @@ static void parse_climate(JsonDocument& doc) {
 
 
 static void handle_status() {
-    Serial.println("GET /api/status");
+    log_trace(TAG, "GET /api/status");
     JsonDocument doc;
 
     // Board
@@ -142,7 +145,8 @@ static void handle_status() {
 
 
 static void handle_led() {
-    Serial.println("POST /api/led");
+    log_verbose(TAG, "POST /api/led");
+    // Serial.println("POST /api/led");
 
     JsonDocument request;
     DeserializationError error = 
@@ -182,7 +186,7 @@ static ClimateSample get_latest_climate_sample() {
 static bool get_limit_parameter(std::size_t& limit) {
     WebServer& server = get_web_server();
     if (! server.hasArg("limit")) {
-        Serial.println("No limit parameter");
+        log_trace(TAG, "No limit parameter");
         return false;
     }
 
@@ -193,13 +197,13 @@ static bool get_limit_parameter(std::size_t& limit) {
     }
 
     limit = static_cast<std::size_t>(requested_limit);
-    Serial.printf("limit %d\r\n", limit);
+    log_trace(TAG, "limit %d", limit);
     return true;
 }
 
 
 static void handle_climate_history() {
-    Serial.println("GET /api/climate/history");
+    log_trace(TAG, "GET /api/climate/history");
 
     JsonDocument doc;
 
@@ -238,7 +242,7 @@ static void handle_climate_history() {
 
 
 static void handle_climate_config() {
-    Serial.println("GET /api/climate/config");
+    log_verbose(TAG, "GET /api/climate/config");
 
     JsonDocument doc;
 
@@ -299,10 +303,11 @@ static void setup_onboard_led() {
 
 static void init_logging() {
     setup_logging(LogLevel::INFO);
-    set_log_level("Climate",    LogLevel::TRACE);
-    set_log_level("Weather",    LogLevel::VERBOSE);
-    set_log_level("WebServer",  LogLevel::VERBOSE);
-    set_log_level("Heartbeat",  LogLevel::NONE);
+    set_log_level("BoardStatus", LogLevel::VERBOSE);
+    set_log_level("Climate",     LogLevel::TRACE);
+    set_log_level("Weather",     LogLevel::VERBOSE);
+    set_log_level("WebServer",   LogLevel::VERBOSE);
+    set_log_level("Heartbeat",   LogLevel::NONE);
     Serial.printf("Logging initialised\n");
 }
 
