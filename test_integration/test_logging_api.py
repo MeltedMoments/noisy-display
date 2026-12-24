@@ -154,7 +154,7 @@ def test_update_component_override():
     )    
 
 # -----------------------------------------
-# Modification tests
+# Independence and inheritance tests
 # -----------------------------------------
 def test_component_override_preserves_default():
     assert set_level("WARNING").status_code == 200
@@ -209,3 +209,128 @@ def test_unknown_component_follows_default():
         "ERROR",
         UNKNOWN_TAG,
     )
+
+
+# -----------------------------------------
+# Invalid values
+# -----------------------------------------
+@pytest.mark.parametrize("level", [
+    "",
+    "INVALID",
+    "debug",
+    "Trace",
+    "6",
+    6,
+    -1,
+    True,
+    None,
+    [],
+    {},
+])
+def test_invalid_level(level):
+    response = set_level(level)
+
+    assert response.status_code == 400
+
+
+@pytest.mark.parametrize("tag", [
+    "",
+    "A" * 25,
+])
+def test_get_invalid_tag(tag):
+    response = get_level(tag)
+
+    assert response.status_code == 400
+
+
+@pytest.mark.parametrize("tag", [
+    "",
+    "A" * 25,
+    123,
+    True,
+    None,
+    [],
+    {},
+])
+def test_set_invalid_tag(tag):
+    response = requests.post(
+        LOGGING_URL,
+        json={
+            "tag": tag,
+            "level": "DEBUG",
+        },
+        timeout=TIMEOUT,
+    )
+
+    assert response.status_code == 400    
+
+
+# -----------------------------------------
+# Missing fields, malformed JSON
+# -----------------------------------------
+@pytest.mark.parametrize("payload", [
+    {},
+    {"tag": TEST_TAG},
+    [],
+    "DEBUG",
+])
+def test_invalid_payload(payload):
+    response = requests.post(
+        LOGGING_URL,
+        json=payload,
+        timeout=TIMEOUT,
+    )
+
+    assert response.status_code == 400
+
+
+def test_malformed_json():
+    response = requests.post(
+        LOGGING_URL,
+        data='{"level":',
+        headers={"Content-Type": "application/json"},
+        timeout=TIMEOUT,
+    )
+
+    assert response.status_code == 400
+
+
+def test_empty_request_body():
+    response = requests.post(
+        LOGGING_URL,
+        headers={"Content-Type": "application/json"},
+        timeout=TIMEOUT,
+    )
+
+    assert response.status_code == 400
+
+
+# -----------------------------------------
+# Invalid requests
+# -----------------------------------------
+def test_invalid_request_preserves_default():
+    assert set_level("INFO").status_code == 200
+
+    assert set_level("INVALID").status_code == 400
+
+    assert_level_response(get_level(), "INFO")
+
+
+def test_invalid_request_preserves_override():
+    assert set_level("DEBUG", TEST_TAG).status_code == 200
+
+    assert set_level("INVALID", TEST_TAG).status_code == 400
+
+    assert_level_response(
+        get_level(TEST_TAG),
+        "DEBUG",
+        TEST_TAG,
+    )
+
+
+def test_invalid_tag_preserves_default():
+    assert set_level("INFO").status_code == 200
+
+    assert set_level("TRACE", "").status_code == 400
+
+    assert_level_response(get_level(), "INFO")    
