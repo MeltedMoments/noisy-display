@@ -30,9 +30,11 @@ static_assert(
 // LogLevel to string converions
 //--------------------------------
 const char* loglevel_to_string(LogLevel level) {
+    if (level == LogLevel::NONE || level >= LogLevel::NUM_LOG_LEVELS) {
+        return "???";
+    }
     return LOG_LEVEL_NAMES[static_cast<int>(level)];
 }
-
 
 
 //--------------------------------

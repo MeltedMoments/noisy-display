@@ -251,14 +251,66 @@ static void handle_climate_config() {
 }
 
 
+// if param not found, returns default_value
+static bool get_tag_parameter(String& tag) {
+    WebServer& server = get_web_server();
+    if (! server.hasArg("tag")) {
+        log_debug(TAG, "No tag parameter");
+        return false;
+    }
+
+    tag = server.arg("tag");
+    log_debug(TAG, "Tag %s", tag);
+    return true;
+}
+
+
 static void handle_get_loglevel() {
     log_debug(TAG, "GET /api/logging/level");
-
     JsonDocument doc;
 
-    doc["level"] = loglevel_to_string(get_log_level());
+    String tag {};
+    if (get_tag_parameter(tag)) {
+        // validate tag
+        doc["tag"] = tag.c_str();
+        doc["level"] = loglevel_to_string(get_log_level(tag.c_str()));
+    } else {
+        doc["level"] = loglevel_to_string(get_log_level());
+    }
 
     send_json(doc);
+}
+
+
+static void handle_set_loglevel() {
+    log_debug(TAG, "POST /api/logging/level");
+
+    // JsonDocument request;
+    // DeserializationError error = 
+    //     deserializeJson(request, get_web_server().arg("plain"));
+    // if (error) {
+    //     handle_bad_request("invalid JSON");
+    //     return;
+    // }
+
+    // const char* tag   = request["tag"];
+    // const char* level = request["level"];
+    // if (!tag) {
+
+    // }
+    // if (! request["on"].is<bool>()) {
+    // if (! request["on"].is<bool>()) {
+    //     handle_bad_request("missing or invalid parameter: 'on'");
+    //     return;
+    // }
+
+    // led_state = request["on"].as<bool>();
+    // set_pixel(led_state);
+
+    // JsonDocument doc;
+    // doc["led_on"] = led_state;
+
+    // send_json(doc);
 }
 
 
