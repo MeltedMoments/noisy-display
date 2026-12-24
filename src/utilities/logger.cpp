@@ -29,21 +29,19 @@ static_assert(
 //--------------------------------
 // LogLevel to string converions
 //--------------------------------
-// bool loglevel_to_string(LogLevel level, char* name) {
-//     if (level == LogLevel::NONE || level >= LogLevel::NUM_LOG_LEVELS) {
-//         strcpy(name, "???");
-//     }
-//     return LOG_LEVEL_NAMES[static_cast<int>(level)];
-// }
 const char* loglevel_to_string(LogLevel level) {
     if (level >= LogLevel::NUM_LOG_LEVELS) {
         return "???";
     }
-    return LOG_LEVEL_NAMES[static_cast<int>(level)];
+    return LOG_LEVEL_NAMES[static_cast<std::size_t>(level)];
 }
 
 bool string_to_loglevel(const char* level_name, LogLevel& level) {
-    for (std::size_t i = 0; i < static_cast<unsigned>(LogLevel::NUM_LOG_LEVELS); i++) {
+    if (level_name == nullptr) {
+        return false;
+    }
+
+    for (std::size_t i = 0; i < LOG_LEVEL_COUNT; i++) {
         if (strcmp(LOG_LEVEL_NAMES[i], level_name) == 0) {
             level = static_cast<LogLevel>(i);
             return true;
@@ -51,7 +49,6 @@ bool string_to_loglevel(const char* level_name, LogLevel& level) {
     }
     return false;
 }
-
 
 //--------------------------------
 // Application-wide configuration
