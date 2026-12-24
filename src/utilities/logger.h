@@ -18,7 +18,7 @@ enum class LogLevel : uint8_t {
 constexpr LogLevel  DEFAULT_LOG_LEVEL = LogLevel::INFO;
 
 const char* loglevel_to_string(LogLevel level);
-
+bool string_to_loglevel(const char* level_name, LogLevel& level);
 
 void setup_logging(LogLevel level = DEFAULT_LOG_LEVEL);
 

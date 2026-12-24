@@ -285,32 +285,55 @@ static void handle_get_loglevel() {
 static void handle_set_loglevel() {
     log_debug(TAG, "POST /api/logging/level");
 
-    // JsonDocument request;
-    // DeserializationError error = 
-    //     deserializeJson(request, get_web_server().arg("plain"));
-    // if (error) {
-    //     handle_bad_request("invalid JSON");
-    //     return;
-    // }
+    // Params should have been sent as raw JSON (postman raw body)
+    if (!get_web_server().hasArg("plain")) {
+        handle_bad_request("No JSON to decode");
+        return;
+    }
 
-    // const char* tag   = request["tag"];
-    // const char* level = request["level"];
-    // if (!tag) {
+    // Decode the JSON
+    JsonDocument request;
+    DeserializationError error = 
+        deserializeJson(request, get_web_server().arg("plain"));
+    if (error) {
+        handle_bad_request("invalid JSON");
+        return;
+    }
 
-    // }
-    // if (! request["on"].is<bool>()) {
-    // if (! request["on"].is<bool>()) {
-    //     handle_bad_request("missing or invalid parameter: 'on'");
-    //     return;
-    // }
+    // Save the requested values, which may not be passed
+    const char* requested_tag   = request["tag"].as<const char*>();
+    const char* requested_level = request["level"].as<const char*>();
+    log_debug(TAG, 
+        "Requested tag %s, level %s", 
+        requested_tag ? requested_tag : "(default)",
+        requested_level ? requested_level : "(missing)"
+    );
 
-    // led_state = request["on"].as<bool>();
-    // set_pixel(led_state);
+    if (requested_level == nullptr) {
+        handle_bad_request("Level parameter not given");
+        return;
+    }
 
-    // JsonDocument doc;
-    // doc["led_on"] = led_state;
+    // validate level
+    LogLevel level {};
+    if (! string_to_loglevel(requested_level, level)) {
+        handle_bad_request("Invalid level parameter");
+        return;
+    }
 
-    // send_json(doc);
+    // Start the response
+    JsonDocument doc;
+    doc["level"] = loglevel_to_string(level);
+    
+    // Change the level
+    if (requested_tag) {
+        set_log_level(requested_tag, level);
+        doc["tag"] = requested_tag;
+    } else {
+        set_log_level(level);
+    }
+
+    send_json(doc);
 }
 
 
@@ -325,6 +348,7 @@ static void register_routes() {
     server.on("/api/climate/config", HTTP_GET, handle_climate_config);
     // Logging APIs
     server.on("/api/logging/level", HTTP_GET, handle_get_loglevel);
+    server.on("/api/logging/level", HTTP_POST, handle_set_loglevel);
 
 }
 
@@ -374,7 +398,7 @@ static void init_logging() {
     set_log_level("WebServer",   LogLevel::VERBOSE);
     // set_log_level("WiFi",        LogLevel::INFO);
     set_log_level("Heartbeat",   LogLevel::NONE);
-    Serial.printf("Logging initialised\n");
+    log_debug(TAG, "Logging initialised");
 }
 
 
