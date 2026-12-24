@@ -1,10 +1,39 @@
 // logger.cpp
 
 #include <atomic>
+#include <array>
 #include "component_log_levels.h"
 
 static std::atomic<LogLevel> current_log_level = DEFAULT_LOG_LEVEL;
 static ComponentLogLevels component_levels;
+
+static constexpr const char* LOG_LEVEL_NAMES[] = {
+    "NONE",
+    "ERROR",
+    "WARNING",
+    "INFO",
+    "DEBUG",
+    "VERBOSE",
+    "TRACE"
+};
+
+static constexpr std::size_t LOG_LEVEL_COUNT =
+    sizeof(LOG_LEVEL_NAMES) / sizeof(LOG_LEVEL_NAMES[0]);
+
+static_assert(
+    LOG_LEVEL_COUNT == static_cast<std::size_t>(LogLevel::NUM_LOG_LEVELS),
+    "Log level names table does not match LogLevel enum"
+);
+
+
+//--------------------------------
+// LogLevel to string converions
+//--------------------------------
+const char* loglevel_to_string(LogLevel level) {
+    return LOG_LEVEL_NAMES[static_cast<int>(level)];
+}
+
+
 
 //--------------------------------
 // Application-wide configuration

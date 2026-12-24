@@ -10,11 +10,15 @@ enum class LogLevel : uint8_t {
     INFO,
     DEBUG,
     VERBOSE, 
-    TRACE
+    TRACE,
+    NUM_LOG_LEVELS          // Not a level, but indicates last enum
 };
 
 // Application-wide configuration
 constexpr LogLevel  DEFAULT_LOG_LEVEL = LogLevel::INFO;
+
+const char* loglevel_to_string(LogLevel level);
+
 
 void setup_logging(LogLevel level = DEFAULT_LOG_LEVEL);
 

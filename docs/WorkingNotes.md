@@ -1824,6 +1824,22 @@ std::lock_guard<std::mutex> lock(mutex);
 ### next time
 - move on to persistent storage 
 
+## 20261224
+- after mulling it over (and dreaming about it), have decided to implement a minimal logging API, so that the debug levels can be changed at runtime (remember, there's a whole bunch of test that prove that works).
+- Keep it as simple as possible, and use Postman to interface to it. No web i/face. 
+
+### Loglvel api workflow
+- [] Implement LogLevel-to-string conversion
+- [] Implement string-to-LogLevel conversion with validation
+- [] Implement GET handler
+- [] Run retrieval tests
+- [] Implement POST handler
+- [] Run modification and independence tests
+- [] Implement input validation and error responses
+- [] Run complete integration test suite
+- [] Verify actual logging changes using Postman and Serial monitor
+
+
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

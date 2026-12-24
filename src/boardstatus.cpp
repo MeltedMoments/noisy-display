@@ -251,14 +251,29 @@ static void handle_climate_config() {
 }
 
 
+static void handle_get_loglevel() {
+    log_debug(TAG, "GET /api/logging/level");
+
+    JsonDocument doc;
+
+    doc["level"] = loglevel_to_string(get_log_level());
+
+    send_json(doc);
+}
+
+
 static void register_routes() {
     auto& server = get_web_server();
 
     server.on("/uptime", HTTP_GET, handle_uptime);
     server.on("/api/status", HTTP_GET, handle_status);
     server.on("/api/led", HTTP_POST, handle_led);
+    // Climate APIs
     server.on("/api/climate/history", HTTP_GET, handle_climate_history);
     server.on("/api/climate/config", HTTP_GET, handle_climate_config);
+    // Logging APIs
+    server.on("/api/logging/level", HTTP_GET, handle_get_loglevel);
+
 }
 
 

@@ -98,7 +98,7 @@ Goal: establish the foundations for Watermill.
 |✅ | Logging      | Implement a logging system, with debug levels     |   
 |   | Logging      | Change debug level via API                        |   
 |   | Logging      | Persistent logfile                                |   
-|   | Climate graphs| Fix tooltips (time not timestamp)                |   
+|✅ | Climate graphs| Fix tooltips (time not timestamp)                |   
 |   | Climate graphs| Fix x-axis time labels                           |   
 
 #### Logging extras
