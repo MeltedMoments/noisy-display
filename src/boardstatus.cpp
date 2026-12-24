@@ -240,7 +240,7 @@ static void handle_climate_history() {
 
 
 static void handle_climate_config() {
-    log_verbose(TAG, "GET /api/climate/config");
+    log_trace(TAG, "GET /api/climate/config");
 
     JsonDocument doc;
 
@@ -266,7 +266,7 @@ static bool get_tag_parameter(String& tag) {
 
 
 static void handle_get_loglevel() {
-    log_debug(TAG, "GET /api/logging/level");
+    log_trace(TAG, "GET /api/logging/level");
     JsonDocument doc;
 
     String tag {};
@@ -283,7 +283,7 @@ static void handle_get_loglevel() {
 
 
 static void handle_set_loglevel() {
-    log_debug(TAG, "POST /api/logging/level");
+    log_trace(TAG, "POST /api/logging/level");
 
     // Params should have been sent as raw JSON (postman raw body)
     if (!get_web_server().hasArg("plain")) {

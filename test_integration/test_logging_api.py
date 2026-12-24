@@ -103,11 +103,109 @@ def test_get_unknown_component():
     )
 
 
-# def test_get_component_override():
-#     assert set_level("DEBUG", TEST_TAG).status_code == 200
+def test_get_component_override():
+    assert set_level("DEBUG", TEST_TAG).status_code == 200
 
-#     assert_level_response(
-#         get_level(TEST_TAG),
-#         "DEBUG",
-#         TEST_TAG,
-#     )
+    assert_level_response(
+        get_level(TEST_TAG),
+        "DEBUG",
+        TEST_TAG,
+    )
+
+# -----------------------------------------
+# Modification tests
+# -----------------------------------------
+@pytest.mark.parametrize("level", LOG_LEVELS)
+def test_set_default_level(level):
+    assert_level_response(
+        set_level(level),
+        level,
+    )
+
+    assert_level_response(
+        get_level(),
+        level,
+    )
+
+
+@pytest.mark.parametrize("level", LOG_LEVELS)
+def test_set_component_level(level):
+    assert_level_response(
+        set_level(level, TEST_TAG),
+        level,
+        TEST_TAG,
+    )
+
+    assert_level_response(
+        get_level(TEST_TAG),
+        level,
+        TEST_TAG,
+    )
+
+
+def test_update_component_override():
+    assert set_level("DEBUG", TEST_TAG).status_code == 200
+    assert set_level("TRACE", TEST_TAG).status_code == 200
+
+    assert_level_response(
+        get_level(TEST_TAG),
+        "TRACE",
+        TEST_TAG,
+    )    
+
+# -----------------------------------------
+# Modification tests
+# -----------------------------------------
+def test_component_override_preserves_default():
+    assert set_level("WARNING").status_code == 200
+    assert set_level("TRACE", TEST_TAG).status_code == 200
+
+    assert_level_response(get_level(), "WARNING")
+
+
+def test_default_change_preserves_override():
+    assert set_level("INFO").status_code == 200
+    assert set_level("TRACE", TEST_TAG).status_code == 200
+
+    assert set_level("ERROR").status_code == 200
+
+    assert_level_response(
+        get_level(TEST_TAG),
+        "TRACE",
+        TEST_TAG,
+    )
+
+
+def test_components_are_independent():
+    assert set_level("DEBUG", TEST_TAG).status_code == 200
+    assert set_level("WARNING", SECOND_TAG).status_code == 200
+
+    assert_level_response(
+        get_level(TEST_TAG),
+        "DEBUG",
+        TEST_TAG,
+    )
+
+    assert_level_response(
+        get_level(SECOND_TAG),
+        "WARNING",
+        SECOND_TAG,
+    )
+
+
+def test_unknown_component_follows_default():
+    assert set_level("INFO").status_code == 200
+
+    assert_level_response(
+        get_level(UNKNOWN_TAG),
+        "INFO",
+        UNKNOWN_TAG,
+    )
+
+    assert set_level("ERROR").status_code == 200
+
+    assert_level_response(
+        get_level(UNKNOWN_TAG),
+        "ERROR",
+        UNKNOWN_TAG,
+    )
