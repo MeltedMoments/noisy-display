@@ -1854,9 +1854,14 @@ oh yeah, I haven't validated the tag yet, so ...
 - xmas done and dusted!
 - okay, invalid-tag tests don't pass, was tempted to put on the backlog, but it shoulnd't take long to fix.
 - ah, except the test is a bit confused. the logging-api tests were so sloooooow because mdns was being used, but climate-api test uses base_url passed in on the command line (better), so 
-    - need to fix tests first
-    - then invalid-tag fix and tests
-    - rerun all integration tests (there may be problems)
+    - [x] need to fix tests first
+    - [x] Expose tag validation through the logger interface.
+    - [x] Validate tags in the GET and POST handlers.
+    - [x] Run the invalid-tag tests.
+    - [x] Improve the API test fixture and check performance.
+    - [x] Run the complete regression suite.
+    - [x] Commit and close the logging chapter.
+    - [] Start littlefs_test.cpp.    
 
 ### test-integration organisation
 ```

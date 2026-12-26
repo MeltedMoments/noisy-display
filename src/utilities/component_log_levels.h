@@ -7,10 +7,11 @@
 
 #include "logger.h"
 
-// All public functions except capacity() acquire the lock
+// All public functions except capacity() and is_tag_valid() acquire the lock
 class ComponentLogLevels {
 public:
-    std::size_t capacity() const;       // lock not needed
+    static bool is_tag_valid(const char* tag);   // lock not needed
+    std::size_t capacity() const;                // lock not needed
     std::size_t size() const;
     bool is_empty() const;
 
@@ -35,6 +36,5 @@ private:
     // Caller must hold component_mutex.    
     bool empty_index(std::size_t& index) const;
     bool tag_index(const char* tag, std::size_t& index) const;
-    bool is_tag_valid(const char* tag) const;       // lock not needed
     bool add(const char* tag, LogLevel level);
 };

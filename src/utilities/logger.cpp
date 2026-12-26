@@ -78,7 +78,7 @@ bool is_log_enabled(LogLevel level) {
 // Component-specific configurataion
 //--------------------------------
 // Create or update an override
-bool set_log_level(const char *tag, LogLevel level) {
+bool set_log_level(const char* tag, LogLevel level) {
     return component_levels.put(tag, level);
 }
 
@@ -93,17 +93,21 @@ LogLevel get_log_level(const char *tag) {
 }
 
 // Filters using the effective level
-bool is_log_enabled(const char *tag, LogLevel level) {
+bool is_log_enabled(const char* tag, LogLevel level) {
     return level > LogLevel::NONE 
         && level <= get_log_level(tag);
 }
 
 // Renove an override
-bool reset_log_level(const char *tag) {
+bool reset_log_level(const char* tag) {
     return component_levels.remove(tag);
 }
 
 // Removes all overrides 
 void reset_component_log_levels() {
     component_levels.clear();
+}
+
+bool is_log_tag_valid(const char* tag) {
+    return ComponentLogLevels::is_tag_valid(tag);
 }

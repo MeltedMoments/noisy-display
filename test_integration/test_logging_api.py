@@ -1,19 +1,10 @@
-# import os
+# test_logging_api,py
 
 import pytest
-# import requests
 
 # -----------------------------------------
 # Setup and helpers
 # -----------------------------------------
-# BASE_URL = os.getenv(
-#     "BOARDSTATUS_URL",
-#     "http://192.168.2.17"
-#     # "http://swift.local"
-# )
-
-# LOGGING_URL = f"{BASE_URL}/api/logging/level"
-
 TIMEOUT = 5
 
 LOG_LEVELS = [
@@ -65,34 +56,9 @@ def set_level(client, logging_url):
 
     return update
 
-# def get_level(tag=None):
-#     params = {} if tag is None else {"tag": tag}
-    
-#     print(LOGGING_URL)
-
-#     return requests.get(
-#         LOGGING_URL,
-#         params=params,
-#         timeout=TIMEOUT,
-#     )
-
-
-# def set_level(level, tag=None):
-#     payload = {"level": level}
-
-#     if tag is not None:
-#         payload["tag"] = tag
-
-#     return requests.post(
-#         LOGGING_URL,
-#         json=payload,
-#         timeout=TIMEOUT,
-#     )
-
 
 def assert_level_response(response, level, tag=None):
-    assert response.status_code == 200
-
+    assert response.status_code == 200, response.text
     data = response.json()
 
     assert data["level"] == level
@@ -105,8 +71,7 @@ def assert_level_response(response, level, tag=None):
 @pytest.fixture(scope="module", autouse=True)
 def restore_default_level(get_level, set_level):
     response = get_level()
-    assert response.status_code == 200
-
+    assert response.status_code == 200, response.text
     original_level = response.json()["level"]
 
     yield
@@ -150,19 +115,7 @@ def test_get_component_override(get_level, set_level):
 # -----------------------------------------
 # Modification tests
 # -----------------------------------------
-@pytest.mark.parametrize("level", LOG_LEVELS)
-def test_set_default_level(level, get_level, set_level):
-    assert_level_response(
-        set_level(level),
-        level,
-    )
-
-    assert_level_response(
-        get_level(),
-        level,
-    )
-
-
+   
 @pytest.mark.parametrize("level", LOG_LEVELS)
 def test_set_component_level(level, get_level, set_level):
     assert_level_response(

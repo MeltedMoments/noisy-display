@@ -28,10 +28,12 @@ LogLevel get_log_level();
 bool is_log_enabled(LogLevel level);
 
 // Component-specific configurataion
-bool set_log_level(const char *tag, LogLevel level);
+bool set_log_level(const char* tag, LogLevel level);
 LogLevel get_log_level(const char *tag);
 
-bool is_log_enabled(const char *tag, LogLevel level);
+bool is_log_enabled(const char* tag, LogLevel level);
 
-bool reset_log_level(const char *tag);
+bool reset_log_level(const char* tag);
 void reset_component_log_levels();
+
+bool is_log_tag_valid(const char* tag);

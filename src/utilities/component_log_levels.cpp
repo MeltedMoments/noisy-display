@@ -107,7 +107,7 @@ bool ComponentLogLevels::tag_index(const char* tag, std::size_t& index) const {
 }
 
 // Check the validity of the tag name
-bool ComponentLogLevels::is_tag_valid(const char* tag) const {
+bool ComponentLogLevels::is_tag_valid(const char* tag) {
     return (tag != nullptr
         && tag[0] != '\0'
         && std::strlen(tag) <= MAX_TAG_LENGTH

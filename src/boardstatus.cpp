@@ -251,7 +251,6 @@ static void handle_climate_config() {
 }
 
 
-// if param not found, returns default_value
 static bool get_tag_parameter(String& tag) {
     WebServer& server = get_web_server();
     if (! server.hasArg("tag")) {
@@ -260,7 +259,7 @@ static bool get_tag_parameter(String& tag) {
     }
 
     tag = server.arg("tag");
-    log_debug(TAG, "Tag %s", tag);
+    log_debug(TAG, "Tag %s", tag.c_str());
     return true;
 }
 
@@ -270,14 +269,23 @@ static void handle_get_loglevel() {
     JsonDocument doc;
 
     String tag {};
-    if (get_tag_parameter(tag)) {
-        // validate tag
-        doc["tag"] = tag.c_str();
-        doc["level"] = loglevel_to_string(get_log_level(tag.c_str()));
-    } else {
+    if (! get_tag_parameter(tag)) {
+        // no tag param
         doc["level"] = loglevel_to_string(get_log_level());
+        send_json(doc);
+        return;
     }
 
+    // validate tag
+    const char* tag_str = tag.c_str();
+    if (! is_log_tag_valid(tag_str)) {
+        handle_bad_request("Invalid tag parameter");
+        return;
+    }
+
+    // all okay
+    doc["tag"] = tag_str;
+    doc["level"] = loglevel_to_string(get_log_level(tag_str));
     send_json(doc);
 }
 
@@ -300,7 +308,7 @@ static void handle_set_loglevel() {
         return;
     }
 
-    // Save the requested values, which may not be passed
+    // Save the requested values, which may not be set
     const char* requested_tag   = request["tag"].as<const char*>();
     const char* requested_level = request["level"].as<const char*>();
     log_debug(TAG, 
@@ -321,12 +329,22 @@ static void handle_set_loglevel() {
         return;
     }
 
+    // validate tag
+    if (request["tag"].is<JsonVariant>()) {
+    // if (request.containsKey("tag")) {
+    // if (requested_tag != nullptr) {
+        if (! is_log_tag_valid(requested_tag)) {
+            handle_bad_request("Invalid tag parameter");
+            return;
+        }
+    }
+
     // Start the response
     JsonDocument doc;
     doc["level"] = loglevel_to_string(level);
     
     // Change the level
-    if (requested_tag) {
+    if (requested_tag != nullptr) {
         set_log_level(requested_tag, level);
         doc["tag"] = requested_tag;
     } else {
