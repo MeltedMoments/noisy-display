@@ -113,7 +113,7 @@ static void delete_test_files() {
     }
 }
 
-static void file_experiments() {
+static void fundamental_experiments() {
     delete_test_files();
     
     log_info(TAG, "--- Directory listing ---");
@@ -163,7 +163,8 @@ void setup() {
     }
 
 
-    // file_experiments();
+    // fundamental_experiments();
+
 
 
     log_info(TAG, "");
