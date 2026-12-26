@@ -230,6 +230,61 @@ void csv_file_experiment() {
     log_info(TAG, "Size %s: %u bytes", filename, file_size);
 }
 
+void binary_file_experiment() {
+    log_info(TAG, "--- Binary File ---");
+
+    // Write some data
+    const char filename[] = "/climate.bin";
+    File log = LittleFS.open(filename, "w", true);
+    if (!log) {
+        log_error(TAG, "Could not open %s in write mode", filename);
+        return;
+    }
+
+    size_t count = 0;
+    for (const auto& row : readings) {
+        size_t bytes_written = log.write((uint8_t *)&row, sizeof(row));
+        if (bytes_written < 0) {
+            log_error(TAG, "Error writing to %s", filename);
+            break;
+        }
+        ++count;
+    }
+    log.close();
+    log_info(TAG, "Wrote %d records to %s", count, filename);
+
+    // Read it back
+    log_info(TAG, "Reading %s", filename);
+    log = LittleFS.open(filename, "r");
+    if (!log) {
+        log_error(TAG, "Could not open %s in read mode", filename);
+        return;
+    }
+    count = 0;
+    while (log.available()) {
+        ClimateReading row {};
+        size_t bytes_read = log.read((uint8_t *)&row, sizeof(row));
+        if (bytes_read < 0) {
+            log_error(TAG, "Error reading from %s", filename);
+            break;
+        }
+
+        ++count;
+        log_info(TAG, "Timestamp: %u, temperature: %f, humidity %f",
+            row.timestamp,
+            row.temperature,
+            row.humidity
+        );
+    }
+
+    size_t file_size = log.size();
+    log.close();
+
+    log_info(TAG, "Read total of %d records from %s", count, filename);
+    log_info(TAG, "Size %s: %u bytes", filename, file_size);
+}
+
+
 void setup() {
     Serial.begin(115200);
     set_log_level("Heartbeat", LogLevel::NONE);
@@ -244,6 +299,7 @@ void setup() {
 
     // fundamental_experiments();
     csv_file_experiment();
+    binary_file_experiment();
 
     log_info(TAG, "");
     log_info(TAG, "--- Directory listing ---");

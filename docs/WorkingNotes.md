@@ -1861,7 +1861,7 @@ oh yeah, I haven't validated the tag yet, so ...
     - [x] Improve the API test fixture and check performance.
     - [x] Run the complete regression suite.
     - [x] Commit and close the logging chapter.
-    - [] Start littlefs_test.cpp.    
+    - [x] Start littlefs_test.cpp.    
 
 ### test-integration organisation
 ```
@@ -1906,7 +1906,13 @@ Standalone experiment, rather than BoardStatus integration.
 Experiment with storing dummy climate samples in two formats:
 
 - [x] Text records (CSV).
-- [] Fixed-size binary records.
+- [x] Fixed-size binary records.
+
+- [x] Write and read binary ClimateReading records.
+- [x] Compare actual file sizes using file.size().
+- [] Append additional records to both formats.
+- [] Retrieve just the last two binary records using seek().
+- [] Deliberately create an incomplete final record and see how you can detect it.
 
 Investigate file sizes, serialisation, deserialisation, seeking to particular records and retrieving the last N records.
 
