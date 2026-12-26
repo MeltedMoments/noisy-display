@@ -1922,8 +1922,7 @@ I'd try both formats for the educational value before choosing one.
 
 Think about the interface before the implementation, as we did with the circular buffer.
 
-How should callers append samples, retrieve records, query storage usage and handle failures?
-
+**How should callers append samples, retrieve records, query storage usage and handle failures?**
 Ideally, the climate module shouldn't need to know anything about LittleFS.
 
 #### Reliable and bounded storage
@@ -1951,6 +1950,25 @@ Once everything is reliable, consider longer history ranges, CSV downloads, hist
 
 I'd regard this stage as optional for the first version.
 
+### eod
+- okay, logging finally finished and all integration tests pass
+- and finally made a start on littlefs. 
+- not bad, did the basic read/write/append experiments.
+- wrote out a csv file, using printf() and sscanf()
+- and then tried a binary file, not nearly as scary as I thought, and offers many advantages (seek())
+- current experiment is a bit shonky, there are 2 parts: binary_file() and append_and_seek(). lot of duplication between them, probably worth straightening out
+- oh, and I forgot to make the spring rolls
+
+### next time
+- carry on with the binary experiments, I've complete the "good" tests, but what heppens when records are incomplete? 
+
+- [] Empty file.
+- [] File containing only one record, when requesting two.
+- [] Requesting more records than are available.
+- [] Appending just five bytes of a record and detecting the incomplete record.
+- [] Resetting Swift and retrieving the previously stored readings without rewriting the file.
+
+Then continue with: design storage module
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
