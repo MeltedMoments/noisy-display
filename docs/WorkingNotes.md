@@ -1828,17 +1828,58 @@ std::lock_guard<std::mutex> lock(mutex);
 - after mulling it over (and dreaming about it), have decided to implement a minimal logging API, so that the debug levels can be changed at runtime (remember, there's a whole bunch of test that prove that works).
 - Keep it as simple as possible, and use Postman to interface to it. No web i/face. 
 
-### Loglvel api workflow
-- [] Implement LogLevel-to-string conversion
-- [] Implement string-to-LogLevel conversion with validation
-- [] Implement GET handler
-- [] Run retrieval tests
-- [] Implement POST handler
-- [] Run modification and independence tests
+### Loglevel api workflow
+- [x] Implement LogLevel-to-string conversion
+- [x] Implement string-to-LogLevel conversion with validation
+- [x] Implement GET handler
+- [x] Run retrieval tests
+- [x] Implement POST handler
+- [x] Run modification and independence tests
 - [] Implement input validation and error responses
 - [] Run complete integration test suite
-- [] Verify actual logging changes using Postman and Serial monitor
+- [x] Verify actual logging changes using Postman and Serial monitor
 
+### eod
+- okay, changing the loglevel with sane input works, and you can see the difference, quite neat.
+- test suite is very slow, so check output next time
+- but it's basically good enough
+
+### next time
+- ah there's some invalid tag errors. 
+oh yeah, I haven't validated the tag yet, so ...
+- logging-api tests, all pass except for invalid tag tests. But it's good enough for my purposes now, so add invalid tag tests to the backlog.
+- And move on!
+
+## 20261226
+- xmas done and dusted!
+- okay, invalid-tag tests don't pass, was tempted to put on the backlog, but it shoulnd't take long to fix.
+- ah, except the test is a bit confused. the logging-api tests were so sloooooow because mdns was being used, but climate-api test uses base_url passed in on the command line (better), so 
+    - need to fix tests first
+    - then invalid-tag fix and tests
+    - rerun all integration tests (there may be problems)
+
+### test-integration organisation
+```
+test_integration/
+    conftest.py
+        base_url
+        client
+        climate_expected
+        get_status
+        restore_led
+
+    test_logging_api.py
+        logging_url
+        get_level
+        set_level
+        restore_default_level
+        assert_level_response
+        test_...
+
+    test_climate.py
+        get_climate
+        test_...
+```
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
