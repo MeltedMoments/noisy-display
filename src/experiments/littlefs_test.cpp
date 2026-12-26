@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <cstdio>
 #include "LittleFS.h"
 #include "utilities/heartbeat.h"
 #include "services/littlefs_service.h"
@@ -69,14 +70,14 @@ static void read_file_test_dynamic() {
 }
 
 
-static void read_file_test_buffer() {
-    File file = LittleFS.open(FILENAME, "r");
+static void read_file_test_buffer(const char* filename = FILENAME) {
+    File file = LittleFS.open(filename, "r");
     if (!file) {
-        log_error(TAG, "Failed to open file %s", FILENAME);
+        log_error(TAG, "Failed to open file %s", filename);
         return;
     }
     
-    log_info(TAG, "File %s contents:", FILENAME);
+    log_info(TAG, "File %s contents:", filename);
     uint8_t buffer[128];    
     while (file.available()) {
         size_t bytes_read = file.read(buffer, sizeof(buffer));
@@ -134,7 +135,7 @@ static void fundamental_experiments() {
     log_info(TAG, "--- Read dynamic allocation ---");
     read_file_test_dynamic();
     log_info(TAG, "--- Read with buffer ---");
-    read_file_test_bytes();
+    read_file_test_buffer();
     
     log_info(TAG, "");
     log_info(TAG, "--- Directory listing ---");
@@ -148,6 +149,51 @@ static void fundamental_experiments() {
     list_files();
 
     delete_test_files();
+}
+
+
+// -- csv file
+struct ClimateReading {
+    uint32_t timestamp;
+    float temperature;
+    float humidity;
+};
+
+ClimateReading readings[] = {
+    {1797496466, 19.48, 57.63},
+    {1797496481, 19.49, 56.98},
+    {1797496496, 19.49, 57.35},
+};
+
+
+void csv_file_experiments() {
+    log_info(TAG, "--- CSV File ---");
+
+    const char filename[] = "/climate.csv";
+    File log = LittleFS.open(filename, "w", true);
+    for (const auto& row : readings) {
+        log.printf("%lu,%.2f,%.2f\n", 
+            row.timestamp,
+            row.temperature,
+            row.humidity
+        );
+    }
+    log.close();
+
+    log = LittleFS.open(filename, "r");
+    ClimateReading row {};
+    while (log.available()) {
+        String line = log.readStringUntil('\n');
+        // const char* str = line.c_str();
+        std::sscanf(line.c_str(), "%u,%f,%f", &row.timestamp, &row.temperature, &row.humidity);
+        log_info(TAG, "Timestamp: %u, temperature: %f, humidity %f",
+            row.timestamp,
+            row.temperature,
+            row.humidity
+        );
+    }
+
+    log.close();
 }
 
 void setup() {
@@ -165,6 +211,7 @@ void setup() {
 
     // fundamental_experiments();
 
+    csv_file_experiments();
 
 
     log_info(TAG, "");
