@@ -167,7 +167,7 @@ ClimateReading readings[] = {
 };
 
 
-void csv_file_experiments() {
+void csv_file_experiment() {
     log_info(TAG, "--- CSV File ---");
 
     const char filename[] = "/climate.csv";
@@ -223,8 +223,11 @@ void csv_file_experiments() {
         );
     }
 
+    size_t file_size = log.size();
     log.close();
+
     log_info(TAG, "Read total of %d records from %s", count, filename);
+    log_info(TAG, "Size %s: %u bytes", filename, file_size);
 }
 
 void setup() {
@@ -239,11 +242,8 @@ void setup() {
       return;
     }
 
-
     // fundamental_experiments();
-
-    csv_file_experiments();
-
+    csv_file_experiment();
 
     log_info(TAG, "");
     log_info(TAG, "--- Directory listing ---");

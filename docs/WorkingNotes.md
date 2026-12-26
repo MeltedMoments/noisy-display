@@ -1905,7 +1905,7 @@ Standalone experiment, rather than BoardStatus integration.
 
 Experiment with storing dummy climate samples in two formats:
 
-- [] Text records (CSV).
+- [x] Text records (CSV).
 - [] Fixed-size binary records.
 
 Investigate file sizes, serialisation, deserialisation, seeking to particular records and retrieving the last N records.
