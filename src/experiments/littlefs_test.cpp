@@ -234,6 +234,26 @@ void csv_file_experiment() {
     log_info(TAG, "Size %s: %u bytes", filename, file_size);
 }
 
+static bool write_row(File log, const ClimateReading& row) {
+    const char filename[] = "/climate.bin";
+    size_t bytes_written = log.write((uint8_t *)&row, sizeof(row));
+    if (bytes_written != sizeof(row)) {
+        log_error(TAG, "Incomplete write to %s", filename);
+        return false;
+    }
+    return true;
+}
+
+static bool read_row(File log, ClimateReading& row) {
+    const char filename[] = "/climate.bin";
+    size_t bytes_read = log.read((uint8_t *)&row, sizeof(row));
+    if (bytes_read != sizeof(row)) {
+        log_error(TAG, "Incomplete record in %s", filename);
+        return false;
+    }
+    return true;
+}
+
 void binary_file_experiment() {
     log_info(TAG, "--- Binary File ---");
 
@@ -247,11 +267,14 @@ void binary_file_experiment() {
 
     size_t count = 0;
     for (const auto& row : readings) {
-        size_t bytes_written = log.write((uint8_t *)&row, sizeof(row));
-        if (bytes_written < 0) {
-            log_error(TAG, "Error writing to %s", filename);
+        if (!write_row(log, row)) {
             break;
         }
+        // size_t bytes_written = log.write((uint8_t *)&row, sizeof(row));
+        // if (bytes_written != sizeof(row)) {
+        //     log_error(TAG, "Incomplete write to %s", filename);
+        //     break;
+        // }
         ++count;
     }
     log.close();
@@ -267,11 +290,14 @@ void binary_file_experiment() {
     count = 0;
     while (log.available()) {
         ClimateReading row {};
-        size_t bytes_read = log.read((uint8_t *)&row, sizeof(row));
-        if (bytes_read < 0) {
-            log_error(TAG, "Error reading from %s", filename);
+        if (!read_row(log, row)) {
             break;
         }
+        // size_t bytes_read = log.read((uint8_t *)&row, sizeof(row));
+        // if (bytes_read != sizeof(row)) {
+        //     log_error(TAG, "Incomplete record in %s", filename);
+        //     break;
+        // }
 
         ++count;
         log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
@@ -301,11 +327,14 @@ void binary_append_seek_experiment() {
 
     size_t count = 0;
     for (const auto& row : extra_readings) {
-        size_t bytes_written = log.write((uint8_t *)&row, sizeof(row));
-        if (bytes_written < 0) {
-            log_error(TAG, "Error writing to %s", filename);
+        if (!write_row(log, row)) {
             break;
         }
+        // size_t bytes_written = log.write((uint8_t *)&row, sizeof(row));
+        // if (bytes_written != sizeof(row)) {
+        //     log_error(TAG, "Incomplete write to %s", filename);
+        //     break;
+        // }
         ++count;
     }
     log.close();
@@ -326,17 +355,18 @@ void binary_append_seek_experiment() {
 
     // Read back the last 2 records
     log.seek((records - 2) * sizeof(ClimateReading));
-    // log.close();
 
     count = 0;
-    // log.seek()
     while (log.available()) {
         ClimateReading row {};
-        size_t bytes_read = log.read((uint8_t *)&row, sizeof(row));
-        if (bytes_read < 0) {
-            log_error(TAG, "Error reading from %s", filename);
+        if (!read_row(log, row)) {
             break;
         }
+        // size_t bytes_read = log.read((uint8_t *)&row, sizeof(row));
+        // if (bytes_read != sizeof(row)) {
+        //     log_error(TAG, "Incomplete read from %s", filename);
+        //     break;
+        // }
 
         ++count;
         log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
@@ -346,7 +376,6 @@ void binary_append_seek_experiment() {
         );
     }
 
-    // size_t file_size = log.size();
     log.close();
 
     log_info(TAG, "Read total of %d extra records from %s", count, filename);
