@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <cstdio>
+#include <cinttypes>
 #include "LittleFS.h"
 #include "utilities/heartbeat.h"
 #include "services/littlefs_service.h"
@@ -171,21 +172,50 @@ void csv_file_experiments() {
 
     const char filename[] = "/climate.csv";
     File log = LittleFS.open(filename, "w", true);
+    if (!log) {
+        log_error(TAG, "Could not open %s in write mode", filename);
+        return;
+    }
+
+    size_t count = 0;
     for (const auto& row : readings) {
-        log.printf("%lu,%.2f,%.2f\n", 
+        const int bytes_written = log.printf("%" PRId32 ",%.2f,%.2f\n", 
             row.timestamp,
             row.temperature,
             row.humidity
         );
+        if (bytes_written < 0) {
+            log_error(TAG, "Error writing to %s", filename);
+            break;
+        }
+        ++count;
     }
     log.close();
-
+    log_info(TAG, "Wrote %d records to %s", count, filename);
+    
+    log_info(TAG, "Reading %s", filename);
     log = LittleFS.open(filename, "r");
-    ClimateReading row {};
+    if (!log) {
+        log_error(TAG, "Could not open %s in read mode", filename);
+        return;
+    }
+    count = 0;
     while (log.available()) {
+        ClimateReading row {};
         String line = log.readStringUntil('\n');
-        // const char* str = line.c_str();
-        std::sscanf(line.c_str(), "%u,%f,%f", &row.timestamp, &row.temperature, &row.humidity);
+        const int fields = std::sscanf(
+            line.c_str(), 
+            "%" SCNd32 ",%f,%f", 
+            &row.timestamp, 
+            &row.temperature, 
+            &row.humidity
+        );
+        if (!fields == 3) {
+            log_warning(TAG, "Invalid CSV records %s", line.c_str());
+            continue;
+        }
+
+        ++count;
         log_info(TAG, "Timestamp: %u, temperature: %f, humidity %f",
             row.timestamp,
             row.temperature,
@@ -194,6 +224,7 @@ void csv_file_experiments() {
     }
 
     log.close();
+    log_info(TAG, "Read total of %d records from %s", count, filename);
 }
 
 void setup() {
