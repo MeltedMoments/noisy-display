@@ -1895,7 +1895,7 @@ Standalone experiment, rather than BoardStatus integration.
 
 - [x] Mount and unmount the filesystem.
 - [x] Inspect total and used space.
-- [] Create, write, read and append to files.
+- [x] Create, write, read and append to files.
 - [x] List files and directories.
 - [] Rename and delete files.
 - [] Verify persistence after restart and power cycling.

@@ -6,13 +6,14 @@
 
 static constexpr char TAG[] = "LittleFSTest";    // Logging
 
-static const char filename[] = "/test.txt";
+static const char FILENAME[] = "/test.txt";
+static const char NEW_FILENAME[] = "/was_test.txt";
 
 static void write_file_test() {
   // create file if not found
-    File file = LittleFS.open(filename, "w", true);
+    File file = LittleFS.open(FILENAME, "w", true);
     if (!file){
-        log_error(TAG, "Failed to open/create file %s", filename);
+        log_error(TAG, "Failed to open/create file %s", FILENAME);
         return;
     }
     
@@ -23,9 +24,9 @@ static void write_file_test() {
 
 static void append_file_test() {
     // open for append, don't create if not found (error)
-    File file = LittleFS.open(filename, "a", false);
+    File file = LittleFS.open(FILENAME, "a", false);
     if (!file) {
-        log_error(TAG, "Failed to open file %s", filename);
+        log_error(TAG, "Failed to open file %s", FILENAME);
         return;
     }
     
@@ -38,13 +39,13 @@ static void append_file_test() {
 
 
 static void read_file_test_bytes() {
-    File file = LittleFS.open(filename, "r");
+    File file = LittleFS.open(FILENAME, "r");
     if (!file) {
-        log_error(TAG, "Failed to open file %s", filename);
+        log_error(TAG, "Failed to open file %s", FILENAME);
         return;
     }
     
-    log_info(TAG, "File %s contents:", filename);
+    log_info(TAG, "File %s contents:", FILENAME);
     while (file.available()){
         Serial.write(file.read());
     }
@@ -53,13 +54,13 @@ static void read_file_test_bytes() {
 
 
 static void read_file_test_dynamic() {
-    File file = LittleFS.open(filename, "r");
+    File file = LittleFS.open(FILENAME, "r");
     if (!file) {
-        log_error(TAG, "Failed to open file %s", filename);
+        log_error(TAG, "Failed to open file %s", FILENAME);
         return;
     }
     
-    log_info(TAG, "File %s contents:", filename);
+    log_info(TAG, "File %s contents:", FILENAME);
     while (file.available()) {
       String line = file.readStringUntil('\n');
       Serial.println(line);
@@ -69,13 +70,13 @@ static void read_file_test_dynamic() {
 
 
 static void read_file_test_buffer() {
-    File file = LittleFS.open(filename, "r");
+    File file = LittleFS.open(FILENAME, "r");
     if (!file) {
-        log_error(TAG, "Failed to open file %s", filename);
+        log_error(TAG, "Failed to open file %s", FILENAME);
         return;
     }
     
-    log_info(TAG, "File %s contents:", filename);
+    log_info(TAG, "File %s contents:", FILENAME);
     uint8_t buffer[128];    
     while (file.available()) {
         size_t bytes_read = file.read(buffer, sizeof(buffer));
@@ -87,6 +88,20 @@ static void read_file_test_buffer() {
     file.close();
 }
 
+static const char* true_false(bool testme) {
+    return testme ? "true" : "false";
+}
+
+static void rename_file_test() {
+    const char NEW_FILENAME[] = "/was_test.txt";
+    if (LittleFS.rename(FILENAME, NEW_FILENAME)) {
+        log_info(TAG, "Renamed from %s to %s", FILENAME, NEW_FILENAME);
+        log_info(TAG, "%s exists? %s", FILENAME, true_false(LittleFS.exists(FILENAME)));
+        log_info(TAG, "%s exists? %s", NEW_FILENAME, true_false(LittleFS.exists(NEW_FILENAME)));
+    } else {
+        log_error(TAG, "Could not rename file from %s to %s", FILENAME, NEW_FILENAME);
+    }
+}
 
 void setup() {
     Serial.begin(115200);
@@ -98,6 +113,14 @@ void setup() {
     if (!LittleFS.begin(false)){
       log_error(TAG, "An Error has occurred while mounting LittleFS");
       return;
+    }
+
+    if (LittleFS.exists(FILENAME)) {
+        LittleFS.remove(FILENAME);
+    }
+
+    if (LittleFS.exists(NEW_FILENAME)) {
+        LittleFS.remove(NEW_FILENAME);
     }
     
     log_info(TAG, "--- Directory listing ---");
@@ -120,6 +143,13 @@ void setup() {
     log_info(TAG, "--- Read with buffer ---");
     read_file_test_bytes();
     
+    log_info(TAG, "");
+    log_info(TAG, "--- Directory listing ---");
+    list_files();
+
+    log_info(TAG, "--- Rename ---");
+    rename_file_test();
+
     log_info(TAG, "");
     log_info(TAG, "--- Directory listing ---");
     list_files();
