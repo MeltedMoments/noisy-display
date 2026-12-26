@@ -1910,8 +1910,8 @@ Experiment with storing dummy climate samples in two formats:
 
 - [x] Write and read binary ClimateReading records.
 - [x] Compare actual file sizes using file.size().
-- [] Append additional records to both formats.
-- [] Retrieve just the last two binary records using seek().
+- [x] Append additional records to both formats.
+- [x] Retrieve just the last two binary records using seek().
 - [] Deliberately create an incomplete final record and see how you can detect it.
 
 Investigate file sizes, serialisation, deserialisation, seeking to particular records and retrieving the last N records.

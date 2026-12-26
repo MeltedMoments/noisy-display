@@ -166,6 +166,10 @@ ClimateReading readings[] = {
     {1797496496, 19.49, 57.35},
 };
 
+ClimateReading extra_readings[] = {
+    {1797496541, 19.47, 57.51},
+    {1797496556, 19.48, 57.98},
+};
 
 void csv_file_experiment() {
     log_info(TAG, "--- CSV File ---");
@@ -270,7 +274,7 @@ void binary_file_experiment() {
         }
 
         ++count;
-        log_info(TAG, "Timestamp: %u, temperature: %f, humidity %f",
+        log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
             row.timestamp,
             row.temperature,
             row.humidity
@@ -284,6 +288,71 @@ void binary_file_experiment() {
     log_info(TAG, "Size %s: %u bytes", filename, file_size);
 }
 
+void binary_append_seek_experiment() {
+    log_info(TAG, "--- Binary append and seek ---");
+
+    // Write some data
+    const char filename[] = "/climate.bin";
+    File log = LittleFS.open(filename, "a");
+    if (!log) {
+        log_error(TAG, "Could not open %s in append mode", filename);
+        return;
+    }
+
+    size_t count = 0;
+    for (const auto& row : extra_readings) {
+        size_t bytes_written = log.write((uint8_t *)&row, sizeof(row));
+        if (bytes_written < 0) {
+            log_error(TAG, "Error writing to %s", filename);
+            break;
+        }
+        ++count;
+    }
+    log.close();
+    log_info(TAG, "Wrote another %d records to %s", count, filename);
+
+    // Read back just the last 2 records
+    log_info(TAG, "Reading %s", filename);
+    log = LittleFS.open(filename, "r");
+    if (!log) {
+        log_error(TAG, "Could not open %s in read mode", filename);
+        return;
+    }
+
+    // How many records written?
+    size_t file_size = log.size();
+    size_t records = file_size / sizeof(ClimateReading);
+    log_info(TAG, "Size %s: %u bytes, Records: %u", filename, file_size, records);
+
+    // Read back the last 2 records
+    log.seek((records - 2) * sizeof(ClimateReading));
+    // log.close();
+
+    count = 0;
+    // log.seek()
+    while (log.available()) {
+        ClimateReading row {};
+        size_t bytes_read = log.read((uint8_t *)&row, sizeof(row));
+        if (bytes_read < 0) {
+            log_error(TAG, "Error reading from %s", filename);
+            break;
+        }
+
+        ++count;
+        log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
+            row.timestamp,
+            row.temperature,
+            row.humidity
+        );
+    }
+
+    // size_t file_size = log.size();
+    log.close();
+
+    log_info(TAG, "Read total of %d extra records from %s", count, filename);
+    log_info(TAG, "Size %s: %u bytes", filename, file_size);
+
+}
 
 void setup() {
     Serial.begin(115200);
@@ -300,6 +369,7 @@ void setup() {
     // fundamental_experiments();
     csv_file_experiment();
     binary_file_experiment();
+    binary_append_seek_experiment();
 
     log_info(TAG, "");
     log_info(TAG, "--- Directory listing ---");
