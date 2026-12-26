@@ -1897,9 +1897,9 @@ Standalone experiment, rather than BoardStatus integration.
 - [x] Inspect total and used space.
 - [x] Create, write, read and append to files.
 - [x] List files and directories.
-- [] Rename and delete files.
-- [] Verify persistence after restart and power cycling.
-- [] Investigate file modes, return values and error handling.
+- [x] Rename and delete files.
+- [x] Verify persistence after restart and power cycling.
+- [x] Investigate file modes, return values and error handling.
 
 #### Structured data storage
 

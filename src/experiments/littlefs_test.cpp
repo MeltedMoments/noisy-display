@@ -103,18 +103,7 @@ static void rename_file_test() {
     }
 }
 
-void setup() {
-    Serial.begin(115200);
-    set_log_level("Heartbeat", LogLevel::NONE);
-    setup_heartbeat();
-    delay(5000);
-    
-    log_info(TAG, "Hello, mounting file system");
-    if (!LittleFS.begin(false)){
-      log_error(TAG, "An Error has occurred while mounting LittleFS");
-      return;
-    }
-
+static void delete_test_files() {
     if (LittleFS.exists(FILENAME)) {
         LittleFS.remove(FILENAME);
     }
@@ -122,6 +111,10 @@ void setup() {
     if (LittleFS.exists(NEW_FILENAME)) {
         LittleFS.remove(NEW_FILENAME);
     }
+}
+
+static void file_experiments() {
+    delete_test_files();
     
     log_info(TAG, "--- Directory listing ---");
     list_files();
@@ -149,6 +142,29 @@ void setup() {
 
     log_info(TAG, "--- Rename ---");
     rename_file_test();
+
+    log_info(TAG, "");
+    log_info(TAG, "--- Directory listing ---");
+    list_files();
+
+    delete_test_files();
+}
+
+void setup() {
+    Serial.begin(115200);
+    set_log_level("Heartbeat", LogLevel::NONE);
+    setup_heartbeat();
+    delay(5000);
+    
+    log_info(TAG, "Hello, mounting file system");
+    if (!LittleFS.begin(false)){
+      log_error(TAG, "An Error has occurred while mounting LittleFS");
+      return;
+    }
+
+
+    // file_experiments();
+
 
     log_info(TAG, "");
     log_info(TAG, "--- Directory listing ---");
