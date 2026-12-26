@@ -31,10 +31,6 @@ void list_files(const char* dir_name, unsigned depth) {
                 "%*s%-28s: %8u bytes\r\n",
                 indent, "",
                 entry.name(),
-                // "%*s%*s: %8u bytes\r\n",
-                // indent, "",
-                // 28 - indent, "",
-                // entry.name(),
                 static_cast<unsigned>(entry.size())
             );
         }

@@ -1886,6 +1886,66 @@ test_integration/
         test_...
 ```
 
+### LittleFS experiments and climate history
+
+The first milestone is simply that Swift remembers its climate history after being unplugged.
+
+#### Fundamentals
+Standalone experiment, rather than BoardStatus integration.
+
+- [x] Mount and unmount the filesystem.
+- [x] Inspect total and used space.
+- [] Create, write, read and append to files.
+- [x] List files and directories.
+- [] Rename and delete files.
+- [] Verify persistence after restart and power cycling.
+- [] Investigate file modes, return values and error handling.
+
+#### Structured data storage
+
+Experiment with storing dummy climate samples in two formats:
+
+- [] Text records (CSV).
+- [] Fixed-size binary records.
+
+Investigate file sizes, serialisation, deserialisation, seeking to particular records and retrieving the last N records.
+
+I'd try both formats for the educational value before choosing one.
+
+#### Design the storage module
+
+Think about the interface before the implementation, as we did with the circular buffer.
+
+How should callers append samples, retrieve records, query storage usage and handle failures?
+
+Ideally, the climate module shouldn't need to know anything about LittleFS.
+
+#### Reliable and bounded storage
+
+This is probably the most interesting stage.
+
+- [] Batch writes rather than necessarily writing every sample.
+- [] Investigate flushing and closing files.
+- [] Handle interrupted writes and incomplete records.
+- [] Establish a maximum storage capacity.
+- [] Implement retention or file rotation.
+- [] Consider concurrent access and flash wear.
+
+Experiment with deliberately interrupted writes and restarts.
+
+#### BoardStatus integration
+
+- [] Persist real climate samples alongside the existing circular buffer.
+- [] On startup, retrieve the most recent stored samples and populate the circular buffer before serving history requests.
+- [] Initially, no changes to the frontend should be necessary.
+
+#### Extended historical data
+
+Once everything is reliable, consider longer history ranges, CSV downloads, historical API queries and storage statistics on the BoardStatus page.
+
+I'd regard this stage as optional for the first version.
+
+
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
