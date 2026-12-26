@@ -1,12 +1,16 @@
 // littlefs_service.cpp
 
 #include "LittleFS.h"
+#include "littlefs_service.h"
+#include "utilities/logger_esp32.h"
+
+static constexpr char TAG[] = "LittleFSServices";    // Logging
 
 void list_files() {
     File root = LittleFS.open("/");
 
     if (!root || !root.isDirectory()) {
-        Serial.println("Failed to open root directory");
+        log_error(TAG, "Failed to open root directory");
         return;
     }
 
@@ -33,21 +37,21 @@ void list_littleFS_capacity() {
 
 
 
-    Serial.println("Hello, mounting file system");
-    if(! LittleFS.begin(false)){
-      Serial.println("An Error has occurred while mounting LittleFS");
-      return;
-    }
+    // Serial.println("Hello, mounting file system");
+    // if(! LittleFS.begin(false)){
+    //   Serial.println("An Error has occurred while mounting LittleFS");
+    //   return;
+    // }
 
-    File file = LittleFS.open("/test.txt");
-    if(!file){
-      Serial.println("Failed to open file for reading");
-      return;
-    }
+    // File file = LittleFS.open("/test.txt");
+    // if(!file){
+    //   Serial.println("Failed to open file for reading");
+    //   return;
+    // }
 
-    Serial.println("File Content:");
-    while(file.available()){
-        Serial.write(file.read());
-    }
-    Serial.println();
-    file.close();
+    // Serial.println("File Content:");
+    // while(file.available()){
+    //     Serial.write(file.read());
+    // }
+    // Serial.println();
+    // file.close();
