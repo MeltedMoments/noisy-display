@@ -6,31 +6,9 @@
 
 static constexpr char TAG[] = "LittleFSServices";    // Logging
 
-// void list_files() {
-//     File root = LittleFS.open("/");
 
-//     if (!root || !root.isDirectory()) {
-//         log_error(TAG, "Failed to open root directory");
-//         return;
-//     }
-
-//     File file = root.openNextFile();
-
-//     while (file) {
-//         Serial.printf(
-//             "%s: %s %u bytes\r\n",
-//             file.isDirectory() ? "DIR " : "FILE",
-//             file.name(),
-//             static_cast<unsigned>(file.size())
-//         );
-
-//         file = root.openNextFile();
-//     }
-// }
-
-void list_files(const char* dir_name) {
+void list_files(const char* dir_name, unsigned depth) {
     File dir = LittleFS.open(dir_name);
-    // File root = LittleFS.open("/");
 
     if (!dir || !dir.isDirectory()) {
         log_error(TAG, "Failed to open directory");
@@ -38,36 +16,32 @@ void list_files(const char* dir_name) {
     }
 
     File entry = dir.openNextFile();
+    const int indent = static_cast<int>(depth * 4);
 
     while (entry) {
         if (entry.isDirectory()) {
             Serial.printf(
-                "DIR: %s\r\n",
-                entry.name()
+                "%*s%s/\n",
+                indent, "", entry.name()
             );
             log_debug(TAG, "entry path: %s name %s", entry.path(), entry.name());
-            list_files(entry.path());
+            list_files(entry.path(), depth + 1);
         } else {
             Serial.printf(
-                "%s: %u bytes\r\n",
+                "%*s%-28s: %8u bytes\r\n",
+                indent, "",
                 entry.name(),
+                // "%*s%*s: %8u bytes\r\n",
+                // indent, "",
+                // 28 - indent, "",
+                // entry.name(),
                 static_cast<unsigned>(entry.size())
             );
         }
-        
+
         entry = dir.openNextFile();
     }
 }
-
-// LittleFS.mkdir("/logs");
-
-// File dir = LittleFS.open("/");
-// File entry = dir.openNextFile();
-// while (entry) {
-//   Serial.printf("%s %s %u\n", entry.isDirectory() ? "DIR " : "FILE",
-//                 entry.name(), entry.size());
-//   entry = dir.openNextFile();
-// }
 
 void list_littleFS_capacity() {    
     Serial.printf("LittleFS total: %u bytes\r\n",
@@ -76,24 +50,3 @@ void list_littleFS_capacity() {
     Serial.printf("LittleFS used: %u bytes\r\n",
         static_cast<unsigned>(LittleFS.usedBytes()));
 }
-
-
-
-    // Serial.println("Hello, mounting file system");
-    // if(! LittleFS.begin(false)){
-    //   Serial.println("An Error has occurred while mounting LittleFS");
-    //   return;
-    // }
-
-    // File file = LittleFS.open("/test.txt");
-    // if(!file){
-    //   Serial.println("Failed to open file for reading");
-    //   return;
-    // }
-
-    // Serial.println("File Content:");
-    // while(file.available()){
-    //     Serial.write(file.read());
-    // }
-    // Serial.println();
-    // file.close();
