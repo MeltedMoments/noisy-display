@@ -1962,6 +1962,7 @@ I'd regard this stage as optional for the first version.
 ### next time
 - carry on with the binary experiments, I've complete the "good" tests, but what heppens when records are incomplete? 
 
+- [] fix binary_file() and append_and_seek()
 - [] Empty file.
 - [] File containing only one record, when requesting two.
 - [] Requesting more records than are available.
@@ -1969,6 +1970,39 @@ I'd regard this stage as optional for the first version.
 - [] Resetting Swift and retrieving the previously stored readings without rewriting the file.
 
 Then continue with: design storage module
+
+## 20261227
+- no time today, but thinking about storage (of records, not file manipulation)
+
+```
+template <typename T>
+class RecordStore {
+public:
+    explicit RecordStore(const char* path);
+
+    const char* path() const;
+
+    bool exists() const;
+    bool create();
+    bool remove();
+
+    std::size_t file_size() const;
+    std::size_t record_count() const;
+
+    bool append(const T& record);
+    bool append(const T* records, std::size_t count);
+
+    // convenience functions which call read()
+    std::size_t first(T* records, std::size_t count);
+    std::size_t last(T* records, std::size_t count);
+
+    std::size_t read(
+        std::size_t start_index,
+        T* records,
+        std::size_t count
+    );
+};
+```
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
