@@ -296,18 +296,28 @@ static std::size_t read_samples(
     ClimateReading (&readings)[N],
     std::size_t count = N
 ) {
-    log_info(TAG, "start-index: %zu count %zu", start_index, count);
-    // const size_t requested_records = 2;
-    // const size_t returned_records = std::min(records, requested_records);
-
-    // what if start_index is unreasonable? later, need to account for header
     std::size_t read_records = 0;
+
+    log_info(TAG, "start-index: %zu count %zu", start_index, count);
+    // check the start-index is reasonable; also, later need to account for header
+    // huh? can't call record_count(log)
+    std::size_t file_size = log.size();
+    std::size_t records = file_size / sizeof(ClimateReading);
+
+    // std::size_t records = record_count(log);
+    if (start_index > records) {
+        log_error(TAG, "Start index %zu larger than record count %zu", start_index, records);
+        return read_records;
+    }
+
+    // Position the file pointer
     const std::size_t offset = start_index * sizeof(ClimateReading);
     if (!log.seek(offset)) {
         log_error(TAG, "Seek failed, offset %zu", offset);
         return read_records;
     }
 
+    // read the records into the supplied array
     std::size_t how_many = std::min(count, N);
     for (std::size_t i = 0; i < how_many; i++) {
         if (!log.available()) {
@@ -322,11 +332,6 @@ static std::size_t read_samples(
 
         readings[i] = row;
         ++read_records;
-        // log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
-        //     row.timestamp,
-        //     row.temperature,
-        //     row.humidity
-        // );
     }
     return read_records;
 }
@@ -503,9 +508,15 @@ void fewer_available_than_requested_experiment() {
     std::size_t start_index = available > requested ? (available - requested) : 0;
     std::size_t how_many = std::min(requested, available);
     count = read_samples(log, start_index, samples, how_many);
-    log.close();
     display_samples(samples, count);
     log_info(TAG, "Read total of %zu srecords from %s", count, filename);
+
+    // and what if you set the start-index to be more than the number of recs?
+    count = read_samples(log, 25, samples, how_many);
+    display_samples(samples, count);
+    log_info(TAG, "Start-index 25, read total of %zu srecords from %s", count, filename);
+
+    log.close();
 
     if (LittleFS.exists(filename)) {
         LittleFS.remove(filename);
