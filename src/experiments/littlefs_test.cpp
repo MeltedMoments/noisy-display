@@ -243,7 +243,7 @@ void csv_file_experiment() {
 // ------------------------
 // -- binary file
 // ------------------------
-static bool write_row(File log, const ClimateReading& row) {
+static bool write_row(File& log, const ClimateReading& row) {
     const char* filename = CLIMATE_BIN;
     size_t bytes_written = log.write(
         reinterpret_cast<const uint8_t *>(&row), 
@@ -259,7 +259,6 @@ static bool write_row(File log, const ClimateReading& row) {
 // return number of rows written 
 template <size_t N>
 static size_t write_rows(File& log, const ClimateReading (&readings)[N]) {
-// static size_t write_rows(File log, const ClimateReading[] readings) {
     size_t count = 0;
     for (const auto& row : readings) {
         if (!write_row(log, row)) {
@@ -271,7 +270,7 @@ static size_t write_rows(File& log, const ClimateReading (&readings)[N]) {
     return count;
 }
 
-static bool read_row(File log, ClimateReading& row) {
+static bool read_row(File& log, ClimateReading& row) {
     const char* filename = CLIMATE_BIN;
     size_t bytes_read = log.read(
         reinterpret_cast<uint8_t *>(&row), 
@@ -284,8 +283,46 @@ static bool read_row(File log, ClimateReading& row) {
     return true;
 }
 
+// template <size_t N>
+// static std::size_t read_samples(
+//     File& log,
+//     std::size_t start_index,
+//     ClimateReading (&readings)[N],
+//     std::size_t count
+// ) {
+//     // const size_t requested_records = 2;
+//     // const size_t returned_records = std::min(records, requested_records);
+//     std::size_t read_records = 0;
+//     const std::size_t offset = start_index * sizeof(ClimateReading);
+//     if (!log.seek(offset)) {
+//         log_error(TAG, "Seek failed");
+//         return read_records;
+//     }
+
+//     for (std::size_t i = 0; i < count; i++) {
+//         if (!log.available()) {
+//             // probably ran out of records, but let caller deal with it
+//             return read_records;
+//         }
+
+//         ClimateReading row {};
+//         if (!read_row(log, row)) {
+//             return read_records;
+//         }
+
+//         readings[i] = row;
+//         ++read_records;
+//         // log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
+//         //     row.timestamp,
+//         //     row.temperature,
+//         //     row.humidity
+//         // );
+//     }
+// }
+
+
 // The file pointer is set before calling this function
-static size_t display_rows(File log) {
+static size_t display_rows(File& log) {
     size_t count = 0;
     while (log.available()) {
         ClimateReading row {};
@@ -303,6 +340,24 @@ static size_t display_rows(File log) {
     return count;
 }
 
+template <size_t N>
+static void display_readings(const ClimateReading (&readings)[N]) {
+    size_t count = 0;
+    for (const auto& row : readings) {
+        log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
+            row.timestamp,
+            row.temperature,
+            row.humidity
+        );
+    }
+}
+
+static std::size_t record_count(File& log) {
+    std::size_t file_size = log.size();
+    return file_size / sizeof(ClimateReading);
+    // std::size_t remaining_bytes = file_size % sizeof(ClimateReading);
+}
+
 void binary_file_experiment() {
     log_info(TAG, "--- Binary File ---");
 
@@ -315,13 +370,6 @@ void binary_file_experiment() {
     }
 
     size_t count = write_rows(log, readings);
-    // size_t count = 0;
-    // for (const auto& row : readings) {
-    //     if (!write_row(log, row)) {
-    //         break;
-    //     }
-    //     ++count;
-    // }
     log.close();
     log_info(TAG, "Wrote %d records to %s", count, filename);
 
@@ -333,19 +381,10 @@ void binary_file_experiment() {
         return;
     }
     count = display_rows(log);
-    // count = 0;
-    // while (log.available()) {
-    //     ClimateReading row {};
-    //     if (!read_row(log, row)) {
-    //         break;
-    //     }
-    //     ++count;
-    //     log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
-    //         row.timestamp,
-    //         row.temperature,
-    //         row.humidity
-    //     );
-    // }
+    if (count != record_count(log)) {
+        log_warning(TAG, "Record counts disagree: local %zu record_count(): %zu",
+            count, record_count(log));
+    }
 
     size_t file_size = log.size();
     log.close();
@@ -366,13 +405,6 @@ void binary_append_seek_experiment() {
     }
 
     size_t count = write_rows(log, extra_readings);
-    // size_t count = 0;
-    // for (const auto& row : extra_readings) {
-    //     if (!write_row(log, row)) {
-    //         break;
-    //     }
-    //     ++count;
-    // }
     log.close();
     log_info(TAG, "Wrote another %zu records to %s", count, filename);
 
@@ -386,7 +418,8 @@ void binary_append_seek_experiment() {
 
     // How many records written?
     size_t file_size = log.size();
-    size_t records = file_size / sizeof(ClimateReading);
+    size_t records = record_count(log);
+    // size_t records = file_size / sizeof(ClimateReading);
     size_t remaining_bytes = file_size % sizeof(ClimateReading);
     log_info(TAG, "Size %s: %zu bytes, records: %zu, remaining bytes: %zu", 
         filename, 
@@ -409,22 +442,6 @@ void binary_append_seek_experiment() {
         log_error(TAG, "Seek failed %s", filename);
         return;
     }
-    // log.seek((records - 2) * sizeof(ClimateReading));
-
-    // count = 0;
-    // while (log.available()) {
-    //     ClimateReading row {};
-    //     if (!read_row(log, row)) {
-    //         break;
-    //     }
-
-    //     ++count;
-    //     log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
-    //         row.timestamp,
-    //         row.temperature,
-    //         row.humidity
-    //     );
-    // }
     
     count = display_rows(log);
     log.close();
