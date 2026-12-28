@@ -1974,6 +1974,7 @@ Then continue with: design storage module
 ## 20261227
 - no time today, but thinking about storage (of records, not file manipulation)
 
+### RecordStore brainstorming
 ```
 template <typename T>
 class RecordStore {
@@ -2002,7 +2003,58 @@ public:
         std::size_t count
     );
 };
+
+// Good idea to use a version number, so allow a file header (12 bytes currently)
+struct RecordFileHeader {
+    char magic[4];
+    uint16_t version;
+    uint16_t record_size;
+    uint32_t record_type;
+};
+
+enum class RecordType : uint32_t {
+    UNKNOWN = 0,
+    CLIMATE = 1,
+    NOISE   = 2,
+    ENERGY  = 3
+};
+
+constexpr uint32_t CLIMATE_RECORD_TYPE = 1;
+constexpr uint16_t CLIMATE_RECORD_VERSION = 1;
+
+RecordStore<ClimateReading> climate_store(
+    "/climate.bin",
+    CLIMATE_RECORD_TYPE,
+    CLIMATE_RECORD_VERSION
+);
 ```
+
+## 20261228
+- got one of the new boards talking yesterday. Meet Heron, almost exactly the same as Wren but uses a UART port (which seems fractionally quicker). BoardStatus works and can now leave Swift alone for a while.
+- tidied up pio.ini. moved (and renamed) all the wokwi stuff, got enough real boards to play with
+- re BoardStatus, I can see the value of adding an api to find out the dir listing, file sizes etc, but not now.
+
+### today's experiments
+- [] Reorg littlefs_test so it's a little saner
+- [] Boundary conditions: 
+    - [] empty file, 
+    - [] single record, 
+    - [] requesting more records than are available.
+- [] Persistence: 
+    - [] restart and power-cycle Heron, 
+    - [] then retrieve records without recreating the file.
+- [] Incomplete records: 
+    - [] deliberately append a few stray bytes 
+    - [] and detect the misalignment.
+    - [] what guarantees can append() provide?
+- [] Recovery: 
+    - [] investigate truncation and 
+    - [] verify that subsequent appends remain correctly aligned.
+- [] File headers: 
+    - [] write and retrieve the proposed 16-byte header,
+    - [] including deliberately incompatible versions and record types.
+
+Then start working on the RecordStore class
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
