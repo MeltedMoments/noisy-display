@@ -373,7 +373,7 @@ static std::size_t record_count(File& log) {
     return file_size / sizeof(ClimateReading);
 }
 
-void binary_file_experiment() {
+static void binary_file_experiment() {
     log_info(TAG, "--- Binary File ---");
 
     // Write some data
@@ -408,7 +408,7 @@ void binary_file_experiment() {
     log_info(TAG, "Size %s: %u bytes", filename, file_size);
 }
 
-void binary_append_seek_experiment() {
+static void binary_append_seek_experiment() {
     log_info(TAG, "--- Binary append and seek ---");
 
     // Write some data
@@ -456,10 +456,9 @@ void binary_append_seek_experiment() {
 
     log_info(TAG, "Read total of %zu extra records from %s", count, filename);
     log_info(TAG, "Size %s: %zu bytes", filename, file_size);
-
 }
 
-void empty_file_experiment() {
+static void empty_file_experiment() {
     log_info(TAG, "--- Empty file ---");
 
     // Create an empty file
@@ -480,7 +479,7 @@ void empty_file_experiment() {
     }
 }
 
-void fewer_available_than_requested_experiment() {
+static void fewer_available_than_requested_experiment() {
     log_info(TAG, "--- Fewer requested than available ---");
 
     // Write a single record
@@ -523,6 +522,43 @@ void fewer_available_than_requested_experiment() {
     }
 }
 
+static void create_persistence_file() {
+    log_info(TAG, "--- Create persisted file ---");
+
+    // Write some data
+    const char* filename = CLIMATE_BIN;
+    File log = LittleFS.open(filename, "w", true);
+    if (!log) {
+        log_error(TAG, "Could not open %s in write mode", filename);
+        return;
+    }
+
+    std::size_t count = write_rows(log, readings);
+    count += write_rows(log, extra_readings);
+    count += write_rows(log, single_reading);
+    log.close();
+    log_info(TAG, "Wrote %d records to %s", count, filename);
+}
+
+static void read_persisted_file() {
+    log_info(TAG, "--- Read persisted file ---");
+
+    const char* filename = CLIMATE_BIN;
+    File log = LittleFS.open(filename, "r");
+    if (!log) {
+        log_error(TAG, "Could not open %s in read mode", filename);
+        return;
+    }
+
+    // Read the whole file
+    ClimateReading samples[10] {};
+    std::size_t count = read_samples(log, 0, samples);
+    log.close();
+    display_samples(samples, count);
+
+    log_info(TAG, "Read total of %zu records from %s", count, filename);
+    log_info(TAG, "Size %s: %zu bytes", filename, log.size());
+}
 
 void setup() {
     Serial.begin(115200);
@@ -541,7 +577,10 @@ void setup() {
     // binary_file_experiment();
     // binary_append_seek_experiment();
     // empty_file_experiment();
-    fewer_available_than_requested_experiment();
+    // fewer_available_than_requested_experiment();
+
+    // create_persistence_file();
+    read_persisted_file();
 
     log_info(TAG, "");
     log_info(TAG, "--- Directory listing ---");
