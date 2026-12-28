@@ -451,6 +451,23 @@ void binary_append_seek_experiment() {
 
 }
 
+void empty_file_experiment() {
+    log_info(TAG, "--- Empty file ---");
+
+    // Create an empty file
+    const char* filename = "/empty.bin";
+    File file = LittleFS.open(filename, "w", true);
+    if (!file) {
+        log_error(TAG, "Could not open %s in write mode", filename);
+        return;
+    }
+    file.close();
+
+    if (display_rows(file) == 0) {
+        log_error(TAG, "Empty file %s", filename);
+    }
+}
+
 void setup() {
     Serial.begin(115200);
     set_log_level("Heartbeat", LogLevel::NONE);
@@ -464,9 +481,10 @@ void setup() {
     }
 
     // fundamental_experiments();
-    csv_file_experiment();
-    binary_file_experiment();
-    binary_append_seek_experiment();
+    // csv_file_experiment();
+    // binary_file_experiment();
+    // binary_append_seek_experiment();
+    empty_file_experiment();
 
     log_info(TAG, "");
     log_info(TAG, "--- Directory listing ---");

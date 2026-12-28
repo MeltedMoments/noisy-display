@@ -2035,7 +2035,7 @@ RecordStore<ClimateReading> climate_store(
 - re BoardStatus, I can see the value of adding an api to find out the dir listing, file sizes etc, but not now.
 
 ### today's experiments
-- [] Reorg littlefs_test so it's a little saner
+- [x] Reorg littlefs_test so it's a little saner
 - [] Boundary conditions: 
     - [] empty file, 
     - [] single record, 
