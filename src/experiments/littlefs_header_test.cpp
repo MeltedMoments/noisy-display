@@ -123,14 +123,13 @@ static bool is_header_valid(const char* path) {
 // ------------------------
 // -- binary file helpers
 // ------------------------
-static bool write_header(File& file, const char* filename) {
+static bool write_header(File& file) {
     size_t bytes_written = file.write(
         reinterpret_cast<const uint8_t *>(&header), 
         sizeof(header)
     );
     if (bytes_written != sizeof(header)) {
-        log_error(TAG, "Incomplete write to %s, bytes written %zu, should be %zu", 
-            filename,
+        log_error(TAG, "Incomplete write, bytes written %zu, should be %zu", 
             bytes_written,
             sizeof(header)
         );
@@ -140,28 +139,29 @@ static bool write_header(File& file, const char* filename) {
 
 }
 
-// static bool read_header(File& log, ClimateReading& row) {
-//     const char* filename = CLIMATE_BIN;
-//     size_t bytes_read = log.read(
-//         reinterpret_cast<uint8_t *>(&row), 
-//         sizeof(row)
-//     );
-//     if (bytes_read != sizeof(row)) {
-//         log_error(TAG, "Incomplete record in %s, bytes read %zu, should be %zu", filename, bytes_read, sizeof(row));
-//         return false;
-//     }
-//     return true;
-// }
+static bool read_header(File& log, RecordFileHeader& header) {
+    size_t bytes_read = log.read(
+        reinterpret_cast<uint8_t *>(&header), 
+        sizeof(header)
+    );
+    if (bytes_read != sizeof(header)) {
+        log_error(TAG, "Incomplete header record, bytes read %zu, should be %zu", bytes_read, sizeof(header));
+        return false;
+    }
+    return true;
+}
 
 
 static bool write_row(File& log, const ClimateReading& row) {
-    const char* filename = CLIMATE_BIN;
+    // const char* filename = CLIMATE_BIN;
     size_t bytes_written = log.write(
         reinterpret_cast<const uint8_t *>(&row), 
         sizeof(row)
     );
     if (bytes_written != sizeof(row)) {
-        log_error(TAG, "Incomplete write to %s", filename);
+        log_error(TAG, "Incomplete write, bytes written %zu, should be %zu",
+            bytes_written, sizeof(row)
+        );
         return false;
     }
     return true;
@@ -288,7 +288,7 @@ static void create_persistence_file() {
     }
 
     // Write the header
-    if (!write_header(log, filename)) {
+    if (!write_header(log)) {
         return;
     }
     

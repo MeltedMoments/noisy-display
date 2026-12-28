@@ -2070,6 +2070,10 @@ And notice that constructing the paths doesn't require LittleFS to be mounted ye
 - [] File headers: 
     - [] start new test file: littlefs_header_test.cpp, duplicate structs and functions, but without all the excess fluff and rewriting of the read/write functions
     - [] write and retrieve the proposed 16-byte header,
+        - [x] Write a header when creating a file.
+        - [] Validate the header before reading or appending.
+        - [] Reject incompatible files and log an appropriate error.
+        - [] Leave existing incompatible files untouched.
     - [] including deliberately incompatible versions and record types.
 
 Then start working on the RecordStore class
