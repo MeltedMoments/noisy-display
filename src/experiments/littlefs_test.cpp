@@ -1,7 +1,10 @@
 #include <Arduino.h>
 #include <cstdio>
-// #include <cstdlib>
 #include <cinttypes>
+#include <cerrno>
+#include <cstring>
+#include <unistd.h>
+#include <sys/stat.h>
 #include "LittleFS.h"
 #include "utilities/heartbeat.h"
 #include "services/littlefs_service.h"
@@ -38,11 +41,92 @@ ClimateReading single_reading[] = {
     {1797496631, 19.51, 58.61},
 };
 
+// ------------------------------
+// Helpers
+// ------------------------------
+static bool open_file(File& file, const char* filename, const char* mode, bool create = false) {
+    // const char* filename = "/empty.bin";
+    file = LittleFS.open(filename, mode, create);
+    if (!file) {
+        log_error(TAG, "Could not open %s in '%s' mode", filename, mode);
+        return false;
+    }
+    return true;
+}
+
+static bool is_aligned(const char* filename) {
+    File file {};
+    if (! open_file(file, filename, "r")) {
+        return false;
+    }
+    size_t file_size = file.size();
+    file.close();
+    return file_size % sizeof(ClimateReading) == 0;
+}
+
+// static bool repair_file(const char* path) {
+//     // int truncate(const char *, off_t __length);
+//     File file {};
+//     if (!open_file(file, path, "r")) {
+//         return false;
+//     }
+//     const size_t file_size = file.size();
+//     const size_t remainder = file_size % sizeof(ClimateReading);
+//     if (remainder > 0) {
+//         const size_t valid_size = file_size - remainder;
+//         if (::truncate("/littlefs/climate.bin", valid_size) != 0) {
+//         // if (truncate(path, valid_size) != 0) {
+//             log_error(TAG, "Truncate failed: %s", std::strerror(errno));
+//             return false;
+//         }
+//     }
+//     file.close();
+//     log_info(TAG, "Repaired %s, removed %zu bytes", path, remainder);
+//     return true;
+// }
+// POSIX, so without needing to open the file first
+// needs to return the file size, not just print it
+static std::size_t file_size() {
+    struct stat info {};
+
+    if (::stat("/littlefs/climate.bin", &info) != 0) {
+        log_error(TAG, "Could not get file size");
+        return 0;   // not ideal?
+        // log_info(TAG, "File size: %zu",
+        //     static_cast<std::size_t>(info.st_size));
+    }
+    return static_cast<std::size_t>(info.st_size);
+}
+
+
+static bool repair_file(const char* path) {
+    // int truncate(const char *, off_t __length);
+    // File file {};
+    // if (!open_file(file, path, "r")) {
+    //     return false;
+    // }
+    const size_t filesize = file_size();
+    const size_t remainder = filesize % sizeof(ClimateReading);
+    if (remainder > 0) {
+        const size_t valid_size = filesize - remainder;
+        if (::truncate("/littlefs/climate.bin", valid_size) != 0) {
+        // if (truncate(path, valid_size) != 0) {
+            log_error(TAG, "Truncate failed: %s", std::strerror(errno));
+            return false;
+        }
+    }
+    // file.close();
+    log_info(TAG, "Repaired %s, removed %zu bytes", path, remainder);
+    return true;
+}
+
+// ------------------------------
+// Experiments
+// ------------------------------
 static void write_file_test() {
-  // create file if not found
-    File file = LittleFS.open(FILENAME, "w", true);
-    if (!file){
-        log_error(TAG, "Failed to open/create file %s", FILENAME);
+    // create file if not found
+    File file {};
+    if (! open_file(file, FILENAME, "w", true)) {
         return;
     }
     
@@ -53,9 +137,8 @@ static void write_file_test() {
 
 static void append_file_test() {
     // open for append, don't create if not found (error)
-    File file = LittleFS.open(FILENAME, "a", false);
-    if (!file) {
-        log_error(TAG, "Failed to open file %s", FILENAME);
+    File file {};
+    if (!open_file(file, FILENAME, "a")) {
         return;
     }
     
@@ -282,7 +365,7 @@ static bool read_row(File& log, ClimateReading& row) {
         sizeof(row)
     );
     if (bytes_read != sizeof(row)) {
-        log_error(TAG, "Incomplete record in %s", filename);
+        log_error(TAG, "Incomplete record in %s, bytes read %zu, should be %zu", filename, bytes_read, sizeof(row));
         return false;
     }
     return true;
@@ -527,9 +610,8 @@ static void create_persistence_file() {
 
     // Write some data
     const char* filename = CLIMATE_BIN;
-    File log = LittleFS.open(filename, "w", true);
-    if (!log) {
-        log_error(TAG, "Could not open %s in write mode", filename);
+    File log {};
+    if (!open_file(log, filename, "w", true)) {
         return;
     }
 
@@ -544,20 +626,81 @@ static void read_persisted_file() {
     log_info(TAG, "--- Read persisted file ---");
 
     const char* filename = CLIMATE_BIN;
-    File log = LittleFS.open(filename, "r");
-    if (!log) {
-        log_error(TAG, "Could not open %s in read mode", filename);
+    File log {};
+    if (!open_file(log, filename, "r")) {
         return;
     }
 
     // Read the whole file
     ClimateReading samples[10] {};
-    std::size_t count = read_samples(log, 0, samples);
+    size_t count = read_samples(log, 0, samples);
+    size_t file_size = log.size();
     log.close();
     display_samples(samples, count);
 
     log_info(TAG, "Read total of %zu records from %s", count, filename);
-    log_info(TAG, "Size %s: %zu bytes", filename, log.size());
+    log_info(TAG, "Size %s: %zu bytes", filename, file_size);
+}
+
+static void write_incomplete_record() {
+    log_info(TAG, "--- Writing incomplete record ---");
+
+    // Write some data
+    const char* filename = CLIMATE_BIN;
+    File log {};
+    if (!open_file(log, filename, "w", true)) {
+        return;
+    }
+
+    size_t count = write_rows(log, readings);
+    const uint8_t somejunk[] = "somejunk";
+    size_t bytes_written = log.write(
+        reinterpret_cast<const uint8_t *>(&somejunk), 
+        sizeof(somejunk)
+    );
+    log.close();
+    log_info(TAG, "Wrote %zu records and %zu bytes to %s ", count, bytes_written, filename);
+}
+
+static void incomplete_record_experiment() {
+    write_incomplete_record();
+
+    const char* filename = CLIMATE_BIN;    
+    bool aligned = is_aligned(filename);
+    log_info(TAG, "The file %s is aligned: %s ", filename, true_false(aligned));
+    // file.close();
+    
+    if (!aligned) {
+        log_info(TAG, "Repairing %s %zu bytes", filename, file_size());
+        if (!repair_file(filename)) {
+            log_error(TAG, "Error repairing %s", filename);
+        } else {
+            aligned = is_aligned(filename);
+            log_info(TAG, "The file %s is aligned: %s %zu bytes", filename, true_false(aligned), file_size());
+        }
+    }    
+    
+    // Append more records
+    File log {};
+    if (!open_file(log, filename, "a")) {
+        return;
+    }
+
+    write_rows(log, extra_readings);
+    log.close();
+    
+    // Reopen and read all the records
+    if (!open_file(log, filename, "r")) {
+        return;
+    }
+    ClimateReading samples[10] {};
+    size_t count = read_samples(log, 0, samples);
+    log.close();
+
+    display_samples(samples, count);
+
+    log_info(TAG, "Size %s: records: %zu bytes: %zu", filename, count, file_size());
+
 }
 
 void setup() {
@@ -580,7 +723,9 @@ void setup() {
     // fewer_available_than_requested_experiment();
 
     // create_persistence_file();
-    read_persisted_file();
+    // read_persisted_file();
+
+    incomplete_record_experiment();
 
     log_info(TAG, "");
     log_info(TAG, "--- Directory listing ---");

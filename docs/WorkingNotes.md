@@ -2029,6 +2029,22 @@ RecordStore<ClimateReading> climate_store(
 );
 ```
 
+#### RecordStore ctor
+std::string path_;
+std::string posix_path_;
+
+
+Consider how you would:
+- Initialise both strings in the constructor.
+- Construct the second from the mount point and the first.
+- Ensure that the caller cannot subsequently change either path.
+- Avoid needing a custom destructor.
+I'd be quite comfortable using std::string here, incidentally. These are small, long-lived strings constructed once per store, rather than repeatedly allocated temporary strings in a frequently executed loop.
+
+This is a good opportunity to experiment with constructor initialiser lists and member initialisation order. There's a small but important C++ rule concerning that last point which is worth looking up.
+
+And notice that constructing the paths doesn't require LittleFS to be mounted yet. Your constructor can still be entirely concerned with configuration, without performing any filesystem operations. 
+
 ## 20261228
 - got one of the new boards talking yesterday. Meet Heron, almost exactly the same as Wren but uses a UART port (which seems fractionally quicker). BoardStatus works and can now leave Swift alone for a while.
 - tidied up pio.ini. moved (and renamed) all the wokwi stuff, got enough real boards to play with
@@ -2040,21 +2056,23 @@ RecordStore<ClimateReading> climate_store(
     - [x] empty file, 
     - [x] single record, 
     - [x] requesting more records than are available.
-- [] Persistence: 
-    - [] restart and power-cycle Heron, 
-    - [] then retrieve records without recreating the file.
+- [x] Persistence: 
+    - [x] restart and power-cycle Heron, 
+    - [x] then retrieve records without recreating the file.
 - [] Incomplete records: 
-    - [] deliberately append a few stray bytes 
-    - [] and detect the misalignment.
+    - [x] deliberately append a few stray bytes 
+    - [x] and detect the misalignment.
     - [] what guarantees can append() provide?
 - [] Recovery: 
-    - [] investigate truncation and 
+    - [x] investigate truncation and 
     - [] verify that subsequent appends remain correctly aligned.
 - [] File headers: 
     - [] write and retrieve the proposed 16-byte header,
     - [] including deliberately incompatible versions and record types.
 
 Then start working on the RecordStore class
+
+
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
