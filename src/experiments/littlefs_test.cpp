@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <cstdio>
+// #include <cstdlib>
 #include <cinttypes>
 #include "LittleFS.h"
 #include "utilities/heartbeat.h"
@@ -287,6 +288,7 @@ static bool read_row(File& log, ClimateReading& row) {
     return true;
 }
 
+// NOTE WELL: caller is responsible for supplying a non-negative start_index
 template <size_t N>
 static std::size_t read_samples(
     File& log,
@@ -294,6 +296,7 @@ static std::size_t read_samples(
     ClimateReading (&readings)[N],
     std::size_t count = N
 ) {
+    log_info(TAG, "start-index: %zu count %zu", start_index, count);
     // const size_t requested_records = 2;
     // const size_t returned_records = std::min(records, requested_records);
 
@@ -301,7 +304,7 @@ static std::size_t read_samples(
     std::size_t read_records = 0;
     const std::size_t offset = start_index * sizeof(ClimateReading);
     if (!log.seek(offset)) {
-        log_error(TAG, "Seek failed");
+        log_error(TAG, "Seek failed, offset %zu", offset);
         return read_records;
     }
 
@@ -349,13 +352,13 @@ static size_t display_rows(File& log) {
 }
 
 template <size_t N>
-static void display_samples(const ClimateReading (&readings)[N]) {
-    size_t count = 0;
-    for (const auto& row : readings) {
+static void display_samples(const ClimateReading (&readings)[N], std::size_t count = N) {
+    std::size_t how_many = std::min(count, N);
+    for (std::size_t i = 0; i < how_many; i++) {
         log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
-            row.timestamp,
-            row.temperature,
-            row.humidity
+            readings[i].timestamp,
+            readings[i].temperature,
+            readings[i].humidity
         );
     }
 }
@@ -363,7 +366,6 @@ static void display_samples(const ClimateReading (&readings)[N]) {
 static std::size_t record_count(File& log) {
     std::size_t file_size = log.size();
     return file_size / sizeof(ClimateReading);
-    // std::size_t remaining_bytes = file_size % sizeof(ClimateReading);
 }
 
 void binary_file_experiment() {
@@ -427,7 +429,6 @@ void binary_append_seek_experiment() {
     // How many records written?
     size_t file_size = log.size();
     size_t records = record_count(log);
-    // size_t records = file_size / sizeof(ClimateReading);
     size_t remaining_bytes = file_size % sizeof(ClimateReading);
     log_info(TAG, "Size %s: %zu bytes, records: %zu, remaining bytes: %zu", 
         filename, 
@@ -443,20 +444,10 @@ void binary_append_seek_experiment() {
 
     // Try to read back the last 2 records
     ClimateReading samples[10] {};
-    count = read_samples(log, 3, samples);
+    std::size_t how_many = 2;
+    count = read_samples(log, records - how_many, samples);
     log.close();
-    display_samples(samples);
-    // const size_t requested_records = 2;
-    // const size_t returned_records = std::min(records, requested_records);
-    // const size_t offset = 
-    //     (records - returned_records) * sizeof(ClimateReading);
-    // if (!log.seek(offset)) {
-    //     log_error(TAG, "Seek failed %s", filename);
-    //     return;
-    // }
-    
-    // count = display_rows(log);
-    // log.close();
+    display_samples(samples, how_many);
 
     log_info(TAG, "Read total of %zu extra records from %s", count, filename);
     log_info(TAG, "Size %s: %zu bytes", filename, file_size);
@@ -487,7 +478,7 @@ void empty_file_experiment() {
 void fewer_available_than_requested_experiment() {
     log_info(TAG, "--- Fewer requested than available ---");
 
-    // Write some data
+    // Write a single record
     const char* filename = "/another_test.bin";
     File log = LittleFS.open(filename, "a", true);
     if (!log) {
@@ -499,47 +490,26 @@ void fewer_available_than_requested_experiment() {
     log.close();
     log_info(TAG, "Wrote %zu record(s) to %s", count, filename);
 
-    // Read back just the last 2 records
-    log_info(TAG, "Reading %s", filename);
+    // Try to read back the last 2 records
     log = LittleFS.open(filename, "r");
     if (!log) {
         log_error(TAG, "Could not open %s in read mode", filename);
         return;
     }
 
-    // How many records written?
-    size_t file_size = log.size();
-    size_t records = record_count(log);
-    // size_t records = file_size / sizeof(ClimateReading);
-    size_t remaining_bytes = file_size % sizeof(ClimateReading);
-    log_info(TAG, "Size %s: %zu bytes, records: %zu, remaining bytes: %zu", 
-        filename, 
-        file_size, 
-        records,
-        remaining_bytes
-    );
-
-    if (remaining_bytes != 0) {
-        log_info(TAG, "SHOULD DO SOMETHING ABOUT THIS, incomplete record");
-        // ???
-    }
-
-    // Try to read back the last 2 records
-    const size_t requested_records = 2;
-    const size_t returned_records = std::min(records, requested_records);
-    const size_t offset = 
-        (records - returned_records) * sizeof(ClimateReading);
-    if (!log.seek(offset)) {
-        log_error(TAG, "Seek failed %s", filename);
-        return;
-    }
-    
-    count = display_rows(log);
+    ClimateReading samples[10] {};
+    std::size_t requested = 2;
+    std::size_t available = record_count(log);
+    std::size_t start_index = available > requested ? (available - requested) : 0;
+    std::size_t how_many = std::min(requested, available);
+    count = read_samples(log, start_index, samples, how_many);
     log.close();
+    display_samples(samples, count);
+    log_info(TAG, "Read total of %zu srecords from %s", count, filename);
 
-    log_info(TAG, "Read total of %zu extra records from %s", count, filename);
-    log_info(TAG, "Size %s: %zu bytes", filename, file_size);
-
+    if (LittleFS.exists(filename)) {
+        LittleFS.remove(filename);
+    }
 }
 
 
@@ -557,10 +527,10 @@ void setup() {
 
     // fundamental_experiments();
     // csv_file_experiment();
-    binary_file_experiment();
-    binary_append_seek_experiment();
+    // binary_file_experiment();
+    // binary_append_seek_experiment();
     // empty_file_experiment();
-    // fewer_available_than_requested_experiment();
+    fewer_available_than_requested_experiment();
 
     log_info(TAG, "");
     log_info(TAG, "--- Directory listing ---");

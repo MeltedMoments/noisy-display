@@ -2036,10 +2036,10 @@ RecordStore<ClimateReading> climate_store(
 
 ### today's experiments
 - [x] Reorg littlefs_test so it's a little saner
-- [] Boundary conditions: 
+- [x] Boundary conditions: 
     - [x] empty file, 
-    - [] single record, 
-    - [] requesting more records than are available.
+    - [x] single record, 
+    - [x] requesting more records than are available.
 - [] Persistence: 
     - [] restart and power-cycle Heron, 
     - [] then retrieve records without recreating the file.
