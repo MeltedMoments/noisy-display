@@ -10,6 +10,7 @@ static constexpr char TAG[] = "LittleFSTest";    // Logging
 
 static const char FILENAME[] = "/test.txt";
 static const char NEW_FILENAME[] = "/was_test.txt";
+static const char CLIMATE_BIN[] = "/climate.bin";
 
 struct ClimateReading {
     uint32_t timestamp;
@@ -21,6 +22,16 @@ static_assert(
     "Unexpected ClimateReading size"
 );
 
+ClimateReading readings[] = {
+    {1797496466, 19.48, 57.63},
+    {1797496481, 19.49, 56.98},
+    {1797496496, 19.49, 57.35},
+};
+
+ClimateReading extra_readings[] = {
+    {1797496541, 19.47, 57.51},
+    {1797496556, 19.48, 57.98},
+};
 
 static void write_file_test() {
   // create file if not found
@@ -163,20 +174,9 @@ static void fundamental_experiments() {
     delete_test_files();
 }
 
-
+// ------------------------
 // -- csv file
-
-ClimateReading readings[] = {
-    {1797496466, 19.48, 57.63},
-    {1797496481, 19.49, 56.98},
-    {1797496496, 19.49, 57.35},
-};
-
-ClimateReading extra_readings[] = {
-    {1797496541, 19.47, 57.51},
-    {1797496556, 19.48, 57.98},
-};
-
+// ------------------------
 void csv_file_experiment() {
     log_info(TAG, "--- CSV File ---");
 
@@ -240,8 +240,11 @@ void csv_file_experiment() {
     log_info(TAG, "Size %s: %u bytes", filename, file_size);
 }
 
+// ------------------------
+// -- binary file
+// ------------------------
 static bool write_row(File log, const ClimateReading& row) {
-    const char filename[] = "/climate.bin";
+    const char* filename = CLIMATE_BIN;
     size_t bytes_written = log.write(
         reinterpret_cast<const uint8_t *>(&row), 
         sizeof(row)
@@ -253,8 +256,23 @@ static bool write_row(File log, const ClimateReading& row) {
     return true;
 }
 
+// return number of rows written 
+template <size_t N>
+static size_t write_rows(File& log, const ClimateReading (&readings)[N]) {
+// static size_t write_rows(File log, const ClimateReading[] readings) {
+    size_t count = 0;
+    for (const auto& row : readings) {
+        if (!write_row(log, row)) {
+            return count;
+            // break;
+        }
+        ++count;
+    }
+    return count;
+}
+
 static bool read_row(File log, ClimateReading& row) {
-    const char filename[] = "/climate.bin";
+    const char* filename = CLIMATE_BIN;
     size_t bytes_read = log.read(
         reinterpret_cast<uint8_t *>(&row), 
         sizeof(row)
@@ -266,24 +284,44 @@ static bool read_row(File log, ClimateReading& row) {
     return true;
 }
 
+// The file pointer is set before calling this function
+static size_t display_rows(File log) {
+    size_t count = 0;
+    while (log.available()) {
+        ClimateReading row {};
+        if (!read_row(log, row)) {
+            return count;
+        }
+
+        ++count;
+        log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
+            row.timestamp,
+            row.temperature,
+            row.humidity
+        );
+    }
+    return count;
+}
+
 void binary_file_experiment() {
     log_info(TAG, "--- Binary File ---");
 
     // Write some data
-    const char filename[] = "/climate.bin";
+    const char* filename = CLIMATE_BIN;
     File log = LittleFS.open(filename, "w", true);
     if (!log) {
         log_error(TAG, "Could not open %s in write mode", filename);
         return;
     }
 
-    size_t count = 0;
-    for (const auto& row : readings) {
-        if (!write_row(log, row)) {
-            break;
-        }
-        ++count;
-    }
+    size_t count = write_rows(log, readings);
+    // size_t count = 0;
+    // for (const auto& row : readings) {
+    //     if (!write_row(log, row)) {
+    //         break;
+    //     }
+    //     ++count;
+    // }
     log.close();
     log_info(TAG, "Wrote %d records to %s", count, filename);
 
@@ -294,19 +332,20 @@ void binary_file_experiment() {
         log_error(TAG, "Could not open %s in read mode", filename);
         return;
     }
-    count = 0;
-    while (log.available()) {
-        ClimateReading row {};
-        if (!read_row(log, row)) {
-            break;
-        }
-        ++count;
-        log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
-            row.timestamp,
-            row.temperature,
-            row.humidity
-        );
-    }
+    count = display_rows(log);
+    // count = 0;
+    // while (log.available()) {
+    //     ClimateReading row {};
+    //     if (!read_row(log, row)) {
+    //         break;
+    //     }
+    //     ++count;
+    //     log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
+    //         row.timestamp,
+    //         row.temperature,
+    //         row.humidity
+    //     );
+    // }
 
     size_t file_size = log.size();
     log.close();
@@ -319,20 +358,21 @@ void binary_append_seek_experiment() {
     log_info(TAG, "--- Binary append and seek ---");
 
     // Write some data
-    const char filename[] = "/climate.bin";
+    const char* filename = CLIMATE_BIN;
     File log = LittleFS.open(filename, "a");
     if (!log) {
         log_error(TAG, "Could not open %s in append mode", filename);
         return;
     }
 
-    size_t count = 0;
-    for (const auto& row : extra_readings) {
-        if (!write_row(log, row)) {
-            break;
-        }
-        ++count;
-    }
+    size_t count = write_rows(log, extra_readings);
+    // size_t count = 0;
+    // for (const auto& row : extra_readings) {
+    //     if (!write_row(log, row)) {
+    //         break;
+    //     }
+    //     ++count;
+    // }
     log.close();
     log_info(TAG, "Wrote another %zu records to %s", count, filename);
 
@@ -371,21 +411,22 @@ void binary_append_seek_experiment() {
     }
     // log.seek((records - 2) * sizeof(ClimateReading));
 
-    count = 0;
-    while (log.available()) {
-        ClimateReading row {};
-        if (!read_row(log, row)) {
-            break;
-        }
+    // count = 0;
+    // while (log.available()) {
+    //     ClimateReading row {};
+    //     if (!read_row(log, row)) {
+    //         break;
+    //     }
 
-        ++count;
-        log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
-            row.timestamp,
-            row.temperature,
-            row.humidity
-        );
-    }
-
+    //     ++count;
+    //     log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
+    //         row.timestamp,
+    //         row.temperature,
+    //         row.humidity
+    //     );
+    // }
+    
+    count = display_rows(log);
     log.close();
 
     log_info(TAG, "Read total of %zu extra records from %s", count, filename);
