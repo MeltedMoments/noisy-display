@@ -2059,14 +2059,16 @@ And notice that constructing the paths doesn't require LittleFS to be mounted ye
 - [x] Persistence: 
     - [x] restart and power-cycle Heron, 
     - [x] then retrieve records without recreating the file.
-- [] Incomplete records: 
+- [x] Incomplete records: 
     - [x] deliberately append a few stray bytes 
     - [x] and detect the misalignment.
-    - [] what guarantees can append() provide?
-- [] Recovery: 
+    - [x] what guarantees can append() provide?
+        - detect if record was incomplete 
+- [x] Recovery: 
     - [x] investigate truncation and 
-    - [] verify that subsequent appends remain correctly aligned.
+    - [x] verify that subsequent appends remain correctly aligned.
 - [] File headers: 
+    - [] start new test file: littlefs_header_test.cpp, duplicate structs and functions, but without all the excess fluff and rewriting of the read/write functions
     - [] write and retrieve the proposed 16-byte header,
     - [] including deliberately incompatible versions and record types.
 
