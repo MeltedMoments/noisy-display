@@ -33,6 +33,10 @@ ClimateReading extra_readings[] = {
     {1797496556, 19.48, 57.98},
 };
 
+ClimateReading single_reading[] = {
+    {1797496631, 19.51, 58.61},
+};
+
 static void write_file_test() {
   // create file if not found
     File file = LittleFS.open(FILENAME, "w", true);
@@ -283,42 +287,46 @@ static bool read_row(File& log, ClimateReading& row) {
     return true;
 }
 
-// template <size_t N>
-// static std::size_t read_samples(
-//     File& log,
-//     std::size_t start_index,
-//     ClimateReading (&readings)[N],
-//     std::size_t count
-// ) {
-//     // const size_t requested_records = 2;
-//     // const size_t returned_records = std::min(records, requested_records);
-//     std::size_t read_records = 0;
-//     const std::size_t offset = start_index * sizeof(ClimateReading);
-//     if (!log.seek(offset)) {
-//         log_error(TAG, "Seek failed");
-//         return read_records;
-//     }
+template <size_t N>
+static std::size_t read_samples(
+    File& log,
+    std::size_t start_index,
+    ClimateReading (&readings)[N],
+    std::size_t count = N
+) {
+    // const size_t requested_records = 2;
+    // const size_t returned_records = std::min(records, requested_records);
 
-//     for (std::size_t i = 0; i < count; i++) {
-//         if (!log.available()) {
-//             // probably ran out of records, but let caller deal with it
-//             return read_records;
-//         }
+    // what if start_index is unreasonable? later, need to account for header
+    std::size_t read_records = 0;
+    const std::size_t offset = start_index * sizeof(ClimateReading);
+    if (!log.seek(offset)) {
+        log_error(TAG, "Seek failed");
+        return read_records;
+    }
 
-//         ClimateReading row {};
-//         if (!read_row(log, row)) {
-//             return read_records;
-//         }
+    std::size_t how_many = std::min(count, N);
+    for (std::size_t i = 0; i < how_many; i++) {
+        if (!log.available()) {
+            // probably ran out of records, but let caller deal with it
+            return read_records;
+        }
 
-//         readings[i] = row;
-//         ++read_records;
-//         // log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
-//         //     row.timestamp,
-//         //     row.temperature,
-//         //     row.humidity
-//         // );
-//     }
-// }
+        ClimateReading row {};
+        if (!read_row(log, row)) {
+            return read_records;
+        }
+
+        readings[i] = row;
+        ++read_records;
+        // log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
+        //     row.timestamp,
+        //     row.temperature,
+        //     row.humidity
+        // );
+    }
+    return read_records;
+}
 
 
 // The file pointer is set before calling this function
@@ -341,7 +349,7 @@ static size_t display_rows(File& log) {
 }
 
 template <size_t N>
-static void display_readings(const ClimateReading (&readings)[N]) {
+static void display_samples(const ClimateReading (&readings)[N]) {
     size_t count = 0;
     for (const auto& row : readings) {
         log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
@@ -434,17 +442,21 @@ void binary_append_seek_experiment() {
     }
 
     // Try to read back the last 2 records
-    const size_t requested_records = 2;
-    const size_t returned_records = std::min(records, requested_records);
-    const size_t offset = 
-        (records - returned_records) * sizeof(ClimateReading);
-    if (!log.seek(offset)) {
-        log_error(TAG, "Seek failed %s", filename);
-        return;
-    }
-    
-    count = display_rows(log);
+    ClimateReading samples[10] {};
+    count = read_samples(log, 3, samples);
     log.close();
+    display_samples(samples);
+    // const size_t requested_records = 2;
+    // const size_t returned_records = std::min(records, requested_records);
+    // const size_t offset = 
+    //     (records - returned_records) * sizeof(ClimateReading);
+    // if (!log.seek(offset)) {
+    //     log_error(TAG, "Seek failed %s", filename);
+    //     return;
+    // }
+    
+    // count = display_rows(log);
+    // log.close();
 
     log_info(TAG, "Read total of %zu extra records from %s", count, filename);
     log_info(TAG, "Size %s: %zu bytes", filename, file_size);
@@ -466,7 +478,70 @@ void empty_file_experiment() {
     if (display_rows(file) == 0) {
         log_error(TAG, "Empty file %s", filename);
     }
+
+    if (LittleFS.exists(filename)) {
+        LittleFS.remove(filename);
+    }
 }
+
+void fewer_available_than_requested_experiment() {
+    log_info(TAG, "--- Fewer requested than available ---");
+
+    // Write some data
+    const char* filename = "/another_test.bin";
+    File log = LittleFS.open(filename, "a", true);
+    if (!log) {
+        log_error(TAG, "Could not open %s in append mode", filename);
+        return;
+    }
+
+    size_t count = write_rows(log, single_reading);
+    log.close();
+    log_info(TAG, "Wrote %zu record(s) to %s", count, filename);
+
+    // Read back just the last 2 records
+    log_info(TAG, "Reading %s", filename);
+    log = LittleFS.open(filename, "r");
+    if (!log) {
+        log_error(TAG, "Could not open %s in read mode", filename);
+        return;
+    }
+
+    // How many records written?
+    size_t file_size = log.size();
+    size_t records = record_count(log);
+    // size_t records = file_size / sizeof(ClimateReading);
+    size_t remaining_bytes = file_size % sizeof(ClimateReading);
+    log_info(TAG, "Size %s: %zu bytes, records: %zu, remaining bytes: %zu", 
+        filename, 
+        file_size, 
+        records,
+        remaining_bytes
+    );
+
+    if (remaining_bytes != 0) {
+        log_info(TAG, "SHOULD DO SOMETHING ABOUT THIS, incomplete record");
+        // ???
+    }
+
+    // Try to read back the last 2 records
+    const size_t requested_records = 2;
+    const size_t returned_records = std::min(records, requested_records);
+    const size_t offset = 
+        (records - returned_records) * sizeof(ClimateReading);
+    if (!log.seek(offset)) {
+        log_error(TAG, "Seek failed %s", filename);
+        return;
+    }
+    
+    count = display_rows(log);
+    log.close();
+
+    log_info(TAG, "Read total of %zu extra records from %s", count, filename);
+    log_info(TAG, "Size %s: %zu bytes", filename, file_size);
+
+}
+
 
 void setup() {
     Serial.begin(115200);
@@ -482,9 +557,10 @@ void setup() {
 
     // fundamental_experiments();
     // csv_file_experiment();
-    // binary_file_experiment();
-    // binary_append_seek_experiment();
-    empty_file_experiment();
+    binary_file_experiment();
+    binary_append_seek_experiment();
+    // empty_file_experiment();
+    // fewer_available_than_requested_experiment();
 
     log_info(TAG, "");
     log_info(TAG, "--- Directory listing ---");

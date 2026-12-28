@@ -2037,7 +2037,7 @@ RecordStore<ClimateReading> climate_store(
 ### today's experiments
 - [x] Reorg littlefs_test so it's a little saner
 - [] Boundary conditions: 
-    - [] empty file, 
+    - [x] empty file, 
     - [] single record, 
     - [] requesting more records than are available.
 - [] Persistence: 
