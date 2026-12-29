@@ -416,6 +416,65 @@ static void file_header_validation() {
     log.close();
 }
 
+static void empty_file() {
+    log_info(TAG, "--- Empty file ---");
+    const char* filename = "/empty.bin";
+
+    // Create a file with only the header
+    // const char* filename = "/empty.bin";
+    File file = LittleFS.open(filename, "w", true);
+    if (!file) {
+        log_error(TAG, "Could not open %s in write mode", filename);
+        return;
+    }
+    file.close();
+
+    if (!open_file(file, filename, "r")) {
+        return;
+    }
+
+    bool is_valid = is_header_valid(
+        file, 
+        MAGIC, 
+        RECORD_HEADER_VERSION,
+        static_cast<uint32_t>(RecordType::CLIMATE),
+        sizeof(ClimateReading)
+    );
+    log_info(TAG, "The header of file %s is valid: %s", filename, true_false(is_valid));
+
+    file.close();
+}
+
+static void header_no_records() {
+    log_info(TAG, "--- Header without records ---");
+    const char* filename = "/empty.bin";
+
+    // Create a file with only the header
+    // const char* filename = "/empty.bin";
+    File file = LittleFS.open(filename, "w", true);
+    if (!file) {
+        log_error(TAG, "Could not open %s in write mode", filename);
+        return;
+    }
+    write_header(file, climate_header);
+    file.close();
+
+    if (!open_file(file, filename, "r")) {
+        return;
+    }
+
+    bool is_valid = is_header_valid(
+        file, 
+        MAGIC, 
+        RECORD_HEADER_VERSION,
+        static_cast<uint32_t>(RecordType::CLIMATE),
+        sizeof(ClimateReading)
+    );
+    log_info(TAG, "The header of file %s is valid: %s", filename, true_false(is_valid));
+
+    file.close();
+}
+
 void setup() {
     Serial.begin(115200);
     set_log_level("Heartbeat", LogLevel::NONE);
@@ -430,7 +489,9 @@ void setup() {
 
     create_persistence_file();
     read_persisted_file();
-    file_header_experiment();
+    file_header_validation();
+    empty_file();
+    header_no_records();
 
     log_info(TAG, "");
     log_info(TAG, "--- Directory listing ---");

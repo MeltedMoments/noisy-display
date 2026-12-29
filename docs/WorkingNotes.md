@@ -2092,10 +2092,10 @@ Then start working on the RecordStore class
 - okay, keep working on the header: retrieve and validate
 
 ### header validations
-- [] Correct header, no records	Valid
+- [x] Correct header, no records	Valid
 - [x] Correct header, several records	Valid
-- [] Empty file	Invalid
-- [] Incomplete header	Invalid
+- [x] Empty file	Invalid
+- [x] Incomplete header	Invalid
 - [] Incorrect magic	Invalid
 - [] Incorrect header version	Invalid
 - [] Incorrect record version	Invalid
@@ -2103,6 +2103,7 @@ Then start working on the RecordStore class
 - [] Incorrect record size	Invalid
 - [] Correct header, incomplete final record	Valid header
 
+- okay that's good enough. When I get back from lunch start on the RecordStore class
 
 
 # ===> I AM HERE MARKER HERE AM I <===
