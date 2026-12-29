@@ -10,6 +10,7 @@
 #include <unistd.h>
 
 #include "storage/record_store.h"
+#include "storage/record_file_header.h"
 
 struct ClimateReading {
     uint32_t timestamp;
@@ -52,7 +53,29 @@ static void create_test_file(const char* path) {
     TEST_ASSERT_EQUAL_INT(0, std::fclose(file));
 }
 
+static RecordFileHeader read_test_header(const char* path) {
+    RecordFileHeader header {};
 
+    FILE* file = std::fopen(path, "rb");
+    TEST_ASSERT_NOT_NULL(file);
+
+    const std::size_t bytes_read = std::fread(
+        &header, 1, sizeof(header), file
+    );
+
+    TEST_ASSERT_EQUAL_INT(0, std::fclose(file));
+    TEST_ASSERT_EQUAL_UINT(sizeof(header), bytes_read);
+
+    return header;
+}
+
+static RecordStore<ClimateReading> make_climate_store() {
+    return RecordStore<ClimateReading>(
+        first_path.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+}
 // Fixtures
 
 void setUp() {
@@ -555,6 +578,161 @@ static void test_file_survives_object_destruction() {
     TEST_ASSERT_TRUE(reopened.exists());
 }
 
+// --------------------------------------------------
+// Write header
+// --------------------------------------------------
+static void test_header_size() {
+    TEST_ASSERT_EQUAL_UINT(16, sizeof(RecordFileHeader));
+}
+
+static void test_create_writes_header_only() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    struct stat info {};
+
+    TEST_ASSERT_EQUAL_INT(
+        0, ::stat(first_path.c_str(), &info)
+    );
+
+    TEST_ASSERT_EQUAL_UINT(
+        sizeof(RecordFileHeader), info.st_size
+    );
+}
+
+static void test_header_magic() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    const auto header = read_test_header(store.path());
+
+    const char expected[] = {'R', 'S', 'T', 'R'};
+
+    TEST_ASSERT_EQUAL_MEMORY(
+        expected,
+        header.magic.data(),
+        sizeof(expected)
+    );
+}
+
+static void test_header_version() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    const auto header = read_test_header(store.path());
+
+    TEST_ASSERT_EQUAL_UINT16(1, header.header_version);
+}
+
+static void test_header_record_type() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    const auto header = read_test_header(store.path());
+
+    TEST_ASSERT_EQUAL_UINT32(
+        CLIMATE_RECORD_TYPE,
+        header.record_type
+    );
+}
+
+static void test_header_record_version() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    const auto header = read_test_header(store.path());
+
+    TEST_ASSERT_EQUAL_UINT16(
+        CLIMATE_RECORD_VERSION,
+        header.record_version
+    );
+}
+
+static void test_header_record_size() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    const auto header = read_test_header(store.path());
+
+    TEST_ASSERT_EQUAL_UINT32(
+        sizeof(ClimateReading),
+        header.record_size
+    );
+}
+
+static void test_header_different_record_type() {
+    RecordStore<NoiseReading> store(
+        first_path.c_str(),
+        NOISE_RECORD_TYPE,
+        NOISE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_TRUE(store.create());
+
+    const auto header = read_test_header(store.path());
+
+    TEST_ASSERT_EQUAL_UINT32(
+        NOISE_RECORD_TYPE, header.record_type
+    );
+
+    TEST_ASSERT_EQUAL_UINT16(
+        NOISE_RECORD_VERSION, header.record_version
+    );
+
+    TEST_ASSERT_EQUAL_UINT32(
+        sizeof(NoiseReading), header.record_size
+    );
+}
+
+static void test_header_independent_configuration() {
+    RecordStore<ClimateReading> first(
+        first_path.c_str(), 100, 2
+    );
+
+    RecordStore<ClimateReading> second(
+        second_path.c_str(), 200, 3
+    );
+
+    TEST_ASSERT_TRUE(first.create());
+    TEST_ASSERT_TRUE(second.create());
+
+    const auto first_header = read_test_header(first.path());
+    const auto second_header = read_test_header(second.path());
+
+    TEST_ASSERT_EQUAL_UINT32(100, first_header.record_type);
+    TEST_ASSERT_EQUAL_UINT16(2, first_header.record_version);
+
+    TEST_ASSERT_EQUAL_UINT32(200, second_header.record_type);
+    TEST_ASSERT_EQUAL_UINT16(3, second_header.record_version);
+}
+
+static void test_recreate_writes_new_header() {
+    {
+        RecordStore<ClimateReading> store(
+            first_path.c_str(), 100, 1
+        );
+
+        TEST_ASSERT_TRUE(store.create());
+        TEST_ASSERT_TRUE(store.remove());
+    }
+
+    RecordStore<ClimateReading> store(
+        first_path.c_str(), 200, 2
+    );
+
+    TEST_ASSERT_TRUE(store.create());
+
+    const auto header = read_test_header(store.path());
+
+    TEST_ASSERT_EQUAL_UINT32(200, header.record_type);
+    TEST_ASSERT_EQUAL_UINT16(2, header.record_version);
+}
 
 // --------------------------------------------------
 // Test runner
@@ -605,6 +783,18 @@ int main() {
     RUN_TEST(test_recreate_after_removal);
     RUN_TEST(test_file_operations_are_independent);
     RUN_TEST(test_file_survives_object_destruction);
+    
+    // write header
+    RUN_TEST(test_header_size);
+    RUN_TEST(test_create_writes_header_only);
+    RUN_TEST(test_header_magic);
+    RUN_TEST(test_header_version);
+    RUN_TEST(test_header_record_type);
+    RUN_TEST(test_header_record_version);
+    RUN_TEST(test_header_record_size);
+    RUN_TEST(test_header_different_record_type);
+    RUN_TEST(test_header_independent_configuration);
+    RUN_TEST(test_recreate_writes_new_header);
 
     return UNITY_END();
 }

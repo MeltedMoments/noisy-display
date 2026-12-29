@@ -8,6 +8,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include "utilities/logger.h"   // how to log??
+#include "record_file_header.h"
 
 template <typename T>
 class RecordStore {
@@ -36,6 +38,9 @@ private:
     std::string _path;
     uint32_t _record_type;
     uint16_t _record_version;
+
+    bool write_header(int fd) const;
+    bool close_file(int fd) const;
 };
 
 template <typename T>
@@ -46,6 +51,11 @@ bool RecordStore<T>::exists() const {
 }
 
 template <typename T>
+bool close_file(int fd) {
+    return ::close(fd) >=0;
+}
+
+template <typename T>
 bool RecordStore<T>::create() {
     int fd = ::open(
         _path.c_str(),
@@ -53,17 +63,58 @@ bool RecordStore<T>::create() {
         S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH   //0644
     );
     if (fd < 0) {
-        // error creating
         return false;
     }
-    if (::close(fd) < 0) {
-        // error closing
-        return false;
-    }
-    return true;
+
+    // all okay so far, write the header
+    const bool result = write_header(fd);
+
+    return result && (::close(fd) >= 0);
+    // if (::close(fd) < 0) {
+    //     // error closing
+    //     return false;
+    // }
+    // return true;
 }
 
 template <typename T>
 bool RecordStore<T>::remove() {
     return ::unlink(_path.c_str()) == 0;
+}
+
+template <typename T>
+bool RecordStore<T>::write_header(int fd) const {
+    RecordFileHeader header {};
+    //     MAGIC,
+    //     RECORD_HEADER_VERSION,
+    //     _record_version,
+    //     _record_type,
+    //     _record_size
+    // };
+    header.magic = MAGIC;
+    header.header_version = RECORD_HEADER_VERSION;
+    header.record_version = _record_version;
+    header.record_type = _record_type;
+    header.record_size = record_size();
+    off_t pos = lseek(fd, 0, SEEK_CUR);
+    if (pos != 0) {
+        // log_error(TAG, "Write header seek failed ");
+        return false;
+    }
+
+    ssize_t bytes_written = ::write(
+        fd,
+        &header,
+        // reinterpret_cast<const uint8_t *>(&header), 
+        sizeof(header)
+    );
+
+    if (bytes_written != sizeof(header)) {
+        // log_error(TAG, "Incomplete write, bytes written %zu, should be %zu", 
+        //     bytes_written,
+        //     sizeof(header)
+        // );
+        return false;
+    }
+    return true;
 }
