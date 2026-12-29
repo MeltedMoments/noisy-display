@@ -4,6 +4,9 @@
 #include <string>
 #include <cstddef>
 #include <fcntl.h>
+// // #include "utilities/logger_esp32.h"
+
+// static constexpr char TAG[] = "RecordStore";    // Logging
 
 template <typename T>
 class RecordStore {
@@ -36,9 +39,27 @@ private:
 
 template <typename T>
 bool RecordStore<T>::exists() const {
-    struct stat info;   
-    int result = ::stat(_path.c_str(), &info);
+    struct stat info {};   
+    const int result = ::stat(_path.c_str(), &info);
     return result == 0 && S_ISREG(info.st_mode); 
+}
+
+template <typename T>
+bool RecordStore<T>::create() {
+    int fd = ::open(
+        _path.c_str(),
+        O_WRONLY | O_CREAT | O_EXCL, 
+        S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH   //0644
+    );
+    if (fd < 0) {
+        // error creating
+        return false;
+    }
+    if (::close(fd) < 0) {
+        // error closing
+        return false;
+    }
+    return true;
 }
 
 // int file_desc; 
