@@ -76,6 +76,46 @@ static void test_record_version() {
     );
 }
 
+static void test_climate_record_size() {
+    RecordStore<ClimateReading> store(
+        "/climate.bin",
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_EQUAL_UINT(
+        sizeof(ClimateReading),
+        store.record_size()
+    );
+}
+
+static void test_noise_record_size() {
+    RecordStore<NoiseReading> store(
+        "/noise.bin",
+        NOISE_RECORD_TYPE,
+        NOISE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_EQUAL_UINT(
+        sizeof(NoiseReading),
+        store.record_size()
+    );
+}
+
+static void test_nested_path() {
+    RecordStore<ClimateReading> store(
+        "/measurements/climate/history.bin",
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_EQUAL_STRING(
+        "/measurements/climate/history.bin",
+        store.path()
+    );
+}
+
+
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -86,6 +126,9 @@ int main() {
     RUN_TEST(test_path);
     RUN_TEST(test_record_type);
     RUN_TEST(test_record_version);
+    RUN_TEST(test_climate_record_size);
+    RUN_TEST(test_noise_record_size);
+    RUN_TEST(test_nested_path);
 
     return UNITY_END();
 }
