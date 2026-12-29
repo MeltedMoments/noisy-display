@@ -152,8 +152,12 @@ static bool write_header(File& file, const RecordFileHeader& header) {
 
 }
 
-static bool read_header(File& log, RecordFileHeader& header) {
-    size_t bytes_read = log.read(
+static bool read_header(File& file, RecordFileHeader& header) {
+    if (!file.seek(0)) {
+        log_error(TAG, "Write header seek failed ");
+        return false;
+    }
+    size_t bytes_read = file.read(
         reinterpret_cast<uint8_t *>(&header), 
         sizeof(header)
     );
@@ -317,24 +321,6 @@ static std::size_t read_samples(
     return read_records;
 }
 
-// The file pointer is set before calling this function
-// static size_t display_rows(File& log) {
-//     size_t count = 0;
-//     while (log.available()) {
-//         ClimateReading row {};
-//         if (!read_row(log, row)) {
-//             return count;
-//         }
-
-//         ++count;
-//         log_info(TAG, "Timestamp: %u, temperature: %.2f, humidity %.2f",
-//             row.timestamp,
-//             row.temperature,
-//             row.humidity
-//         );
-//     }
-//     return count;
-// }
 
 template <size_t N>
 static void display_samples(const ClimateReading (&readings)[N], std::size_t count = N) {
@@ -392,9 +378,42 @@ static void read_persisted_file() {
     log_info(TAG, "The file %s is aligned: %s %zu bytes", filename, true_false(aligned), file_size());
 }
 
+static void file_header_validation() {
+    log_info(TAG, "--- File header experiments ---");
+    const char* filename = CLIMATE_BIN;
+    File log {};
+    if (!open_file(log, filename, "r")) {
+        return;
+    }
 
-static void file_header_experiment() {
-    
+    bool is_valid = is_header_valid(
+        log, 
+        MAGIC, 
+        RECORD_HEADER_VERSION,
+        static_cast<uint32_t>(RecordType::CLIMATE),
+        sizeof(ClimateReading)
+    );
+    log_info(TAG, "The header of file %s is valid: %s", filename, true_false(is_valid));
+
+    is_valid = is_header_valid(
+        log, 
+        MAGIC, 
+        RECORD_HEADER_VERSION,
+        static_cast<uint32_t>(RecordType::NOISE),
+        sizeof(ClimateReading)
+    );
+    log_info(TAG, "The header of file %s is valid: %s", filename, true_false(is_valid));
+
+    is_valid = is_header_valid(
+        log, 
+        {'R', 'S', 'T', 'X'}, 
+        RECORD_HEADER_VERSION,
+        static_cast<uint32_t>(RecordType::CLIMATE),
+        sizeof(ClimateReading)
+    );
+    log_info(TAG, "The header of file %s is valid: %s", filename, true_false(is_valid));
+
+    log.close();
 }
 
 void setup() {
@@ -411,6 +430,7 @@ void setup() {
 
     create_persistence_file();
     read_persisted_file();
+    file_header_experiment();
 
     log_info(TAG, "");
     log_info(TAG, "--- Directory listing ---");

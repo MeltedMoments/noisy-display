@@ -2091,6 +2091,19 @@ Then start working on the RecordStore class
 ## 20261229
 - okay, keep working on the header: retrieve and validate
 
+### header validations
+- [] Correct header, no records	Valid
+- [x] Correct header, several records	Valid
+- [] Empty file	Invalid
+- [] Incomplete header	Invalid
+- [] Incorrect magic	Invalid
+- [] Incorrect header version	Invalid
+- [] Incorrect record version	Invalid
+- [x] Incorrect record type	Invalid
+- [] Incorrect record size	Invalid
+- [] Correct header, incomplete final record	Valid header
+
+
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
