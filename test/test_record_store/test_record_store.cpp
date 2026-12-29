@@ -50,6 +50,31 @@ static void test_path() {
     );
 }
 
+static void test_record_type() {
+    RecordStore<ClimateReading> store(
+        "/climate.bin",
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_EQUAL_UINT32(
+        CLIMATE_RECORD_TYPE,
+        store.record_type()
+    );
+}
+
+static void test_record_version() {
+    RecordStore<ClimateReading> store(
+        "/climate.bin",
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_EQUAL_UINT16(
+        CLIMATE_RECORD_VERSION,
+        store.record_version()
+    );
+}
 
 // --------------------------------------------------
 // Test runner
@@ -59,6 +84,8 @@ int main() {
     UNITY_BEGIN();
 
     RUN_TEST(test_path);
+    RUN_TEST(test_record_type);
+    RUN_TEST(test_record_version);
 
     return UNITY_END();
 }

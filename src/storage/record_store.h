@@ -10,7 +10,9 @@ public:
         const char* path,
         uint32_t record_type,
         uint16_t record_version
-    ) : _path {path}
+    ) : _path {path},
+        _record_type {record_type},
+        _record_version {record_version}
     {}
 
     const char* path() const;
@@ -19,9 +21,21 @@ public:
 
 private:
     const char* _path;
+    uint32_t _record_type;
+    uint16_t _record_version;
 };
 
 template <typename T>
 const char* RecordStore<T>::path() const {
     return _path; 
+}
+
+template <typename T>
+uint32_t RecordStore<T>::record_type() const {
+    return _record_type; 
+}
+
+template <typename T>
+uint16_t RecordStore<T>::record_version() const {
+    return _record_version; 
 }
