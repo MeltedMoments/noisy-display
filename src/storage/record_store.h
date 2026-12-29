@@ -3,6 +3,7 @@
 
 #include <string>
 #include <cstddef>
+#include <fcntl.h>
 
 template <typename T>
 class RecordStore {
@@ -23,8 +24,28 @@ public:
     uint32_t record_type() const {return _record_type;}
     uint16_t record_version() const {return _record_version;}
 
+    bool exists() const;
+    bool create();
+    bool remove();
+
 private:
     std::string _path;
     uint32_t _record_type;
     uint16_t _record_version;
 };
+
+template <typename T>
+bool RecordStore<T>::exists() const {
+    struct stat info;   
+    int result = ::stat(_path.c_str(), &info);
+    return result == 0 && S_ISREG(info.st_mode); 
+}
+
+// int file_desc; 
+// file_desc = ::open(_path.c_str(), O_RDONLY | O_CREAT | O_EXCL);
+// return file_desc != -1;
+
+// inline bool exists_test3 (const std::string& name) {
+//   struct stat buffer;   
+//   return (stat (name.c_str(), &buffer) == 0); 
+// }

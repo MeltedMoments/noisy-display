@@ -4,6 +4,10 @@
 #include <cstddef>
 #include <cstring>
 #include <string>
+#include <cstdio>
+#include <cstdlib>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include "storage/record_store.h"
 
@@ -24,10 +28,51 @@ static constexpr uint32_t NOISE_RECORD_TYPE = 2;
 static constexpr uint16_t CLIMATE_RECORD_VERSION = 1;
 static constexpr uint16_t NOISE_RECORD_VERSION = 2;
 
+static std::string test_directory;
+static std::string first_path;
+static std::string second_path;
 
-void setUp() {}
+// Independent filesystem helpers
+static bool file_exists(const char* path) {
+    struct stat info {};
+    return ::stat(path, &info) == 0
+        && S_ISREG(info.st_mode);
+}
 
-void tearDown() {}
+static void create_test_file(const char* path) {
+    FILE* file = std::fopen(path, "wb");
+
+    TEST_ASSERT_NOT_NULL(file);
+    TEST_ASSERT_EQUAL_INT(0, std::fclose(file));
+}
+
+
+// Fixtures
+
+void setUp() {
+    char directory[] = "/tmp/record_store_test_XXXXXX";
+
+    char* result = ::mkdtemp(directory);
+    TEST_ASSERT_NOT_NULL(result);
+
+    test_directory = result;
+    first_path = test_directory + "/climate.bin";
+    second_path = test_directory + "/second.bin";
+}
+
+
+void tearDown() {
+    if (!test_directory.empty()) {
+        std::remove(first_path.c_str());
+        std::remove(second_path.c_str());
+
+        ::rmdir(test_directory.c_str());
+    }
+
+    test_directory.clear();
+    first_path.clear();
+    second_path.clear();
+}
 
 // --------------------------------
 // Test helpers
@@ -219,6 +264,77 @@ static void test_independent_configuration() {
     );
 }
 
+// --------------------------------------------------
+// Construction and filesystem side effects
+// --------------------------------------------------
+
+static void test_constructor_does_not_create_file() {
+    RecordStore<ClimateReading> store(
+        first_path.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_FALSE(file_exists(first_path.c_str()));
+}
+
+// --------------------------------------------------
+// Existence
+// --------------------------------------------------
+
+static void test_exists_missing_file() {
+    RecordStore<ClimateReading> store(
+        first_path.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_FALSE(store.exists());
+}
+
+static void test_exists_directory_not_file() {
+    RecordStore<ClimateReading> store(
+        test_directory.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_FALSE(store.exists());
+}
+
+static void test_exists_existing_file() {
+    create_test_file(first_path.c_str());
+
+    RecordStore<ClimateReading> store(
+        first_path.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_TRUE(store.exists());
+}
+
+static void test_exists_reflects_external_changes() {
+    RecordStore<ClimateReading> store(
+        first_path.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_FALSE(store.exists());
+
+    create_test_file(first_path.c_str());
+
+    TEST_ASSERT_TRUE(store.exists());
+
+    TEST_ASSERT_EQUAL_INT(
+        0,
+        std::remove(first_path.c_str())
+    );
+
+    TEST_ASSERT_FALSE(store.exists());
+}
+
 
 // --------------------------------------------------
 // Test runner
@@ -242,6 +358,15 @@ int main() {
     // instance independence
     RUN_TEST(test_independent_paths);
     RUN_TEST(test_independent_configuration);
+    
+    // construction and filesystem side effects
+    RUN_TEST(test_constructor_does_not_create_file);
+
+    // existence
+    RUN_TEST(test_exists_missing_file);
+    RUN_TEST(test_exists_directory_not_file);
+    RUN_TEST(test_exists_existing_file);
+    RUN_TEST(test_exists_reflects_external_changes);
 
     return UNITY_END();
 }
