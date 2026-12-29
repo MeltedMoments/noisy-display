@@ -1982,6 +1982,7 @@ public:
     explicit RecordStore(const char* path);
 
     const char* path() const;
+    const char* full_path() const; // for littlefs posix 
 
     bool exists() const;
     bool create();
@@ -2078,6 +2079,17 @@ And notice that constructing the paths doesn't require LittleFS to be mounted ye
 
 Then start working on the RecordStore class
 
+### eod
+- got through most of the experiments.
+- now working on header, have written it and can skip it on read
+
+### next time
+- but now need to work on validation before read/write
+- and the remainder of the experiments from today
+- then RecordStore
+
+## 20261229
+- okay, keep working on the header: retrieve and validate
 
 
 # ===> I AM HERE MARKER HERE AM I <===

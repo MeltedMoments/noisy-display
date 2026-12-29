@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <cstdio>
+#include <array>
 #include <cinttypes>
 #include <cerrno>
 #include <cstring>
@@ -14,7 +15,9 @@ static constexpr char TAG[] = "LittleFSTest";    // Logging
 
 static const char CLIMATE_BIN[] = "/climate.bin";
 
+// this belongs where ClimateReading is defined
 static constexpr uint32_t CLIMATE_RECORD_VERSION = 1;
+// this is owned by, and internal to, the Storage module, 
 static constexpr uint32_t RECORD_HEADER_VERSION = 1;
 
 enum class RecordType : uint32_t {
@@ -35,15 +38,23 @@ static_assert(
 );
 
 struct RecordFileHeader {
-    char magic[4];
-    uint16_t header_version;
-    uint16_t record_version;
+    // char magic[4];
+    std::array<char, 4> magic;
+    uint16_t header_version;        // determined by and internal to storage module
+    uint16_t record_version;        // determined by app using storage module 
     uint32_t record_type;
-    uint16_t record_size;
+    uint32_t record_size;
 };
+static_assert(
+    sizeof(RecordFileHeader) == 16,
+    "Unexpected RecordFileHeader size"
+);
 
-RecordFileHeader header {
-    {'R', 'S', 'T', 'R'},
+std::array<char, 4> MAGIC {'R', 'S', 'T', 'R'};
+
+RecordFileHeader climate_header {
+    MAGIC,
+    // {'R', 'S', 'T', 'R'},
     RECORD_HEADER_VERSION,
     CLIMATE_RECORD_VERSION,
     static_cast<uint32_t>(RecordType::CLIMATE),
@@ -95,11 +106,7 @@ static std::size_t file_size(const char* path = "/littlefs/climate.bin") {
 
 static bool is_aligned(const char* filename) {
     size_t filesize = file_size();
-    return (filesize - sizeof(header)) % header.record_size == 0;
-}
-
-static bool is_header_valid(const char* path) {
-
+    return (filesize - sizeof(climate_header)) % climate_header.record_size == 0;
 }
 
 
@@ -123,11 +130,17 @@ static bool is_header_valid(const char* path) {
 // ------------------------
 // -- binary file helpers
 // ------------------------
-static bool write_header(File& file) {
+static bool write_header(File& file, const RecordFileHeader& header) {
+    if (!file.seek(0)) {
+        log_error(TAG, "Write header seek failed ");
+        return false;
+    }
+
     size_t bytes_written = file.write(
         reinterpret_cast<const uint8_t *>(&header), 
         sizeof(header)
     );
+
     if (bytes_written != sizeof(header)) {
         log_error(TAG, "Incomplete write, bytes written %zu, should be %zu", 
             bytes_written,
@@ -151,6 +164,61 @@ static bool read_header(File& log, RecordFileHeader& header) {
     return true;
 }
 
+static void log_validation_error(const char* msg, uint32_t expected, uint32_t actual){
+    log_error(TAG, "%s, expected %" PRIu32 ", actual %" PRIu32,
+        msg, expected, actual);
+    // log_error(TAG, "File header version incompatible, expected %" PRIu32 
+    //     ", actual %" PRIu32,
+    //     RECORD_HEADER_VERSION, header.header_version);
+}
+    
+static bool is_header_valid(
+    File& file, 
+    std::array<char, 4> magic,
+    uint16_t record_version,
+    uint32_t record_type,
+    uint32_t record_size
+) {
+    RecordFileHeader header {};
+    if (!read_header(file, header)) {
+        return false;
+    }
+
+    if (header.magic != magic) {
+        log_error(TAG, "Invalid record file signature");
+        return false;
+    }
+
+    if (header.header_version != RECORD_HEADER_VERSION) {
+        log_error(TAG, "File header version incompatible, expected %" PRIu32 
+            ", actual %" PRIu32,
+            RECORD_HEADER_VERSION, header.header_version);
+        return false;
+    }
+
+    if (header.record_version != record_version) {
+        log_error(TAG, "File record version incompatible, expected %" PRIu32 
+            ", actual %" PRIu32,
+            record_version, header.record_version);
+        return false;
+    }
+
+    if (header.record_type != record_type) {
+        log_error(TAG, "RecordType incompatible, expected %" PRIu32 
+            ", actual %" PRIu32,
+            record_type, header.record_type);
+        return false;
+    }
+
+    if (header.record_size != record_size) {
+        log_error(TAG, "Record size incompatible, expected %" PRIu32 
+            ", actual %" PRIu32,
+            record_size, header.record_size);
+        return false;
+    }
+
+    return true;
+}
 
 static bool write_row(File& log, const ClimateReading& row) {
     // const char* filename = CLIMATE_BIN;
@@ -193,6 +261,13 @@ static bool read_row(File& log, ClimateReading& row) {
     return true;
 }
 
+
+static std::size_t record_count(File& log) {
+    std::size_t file_size = log.size();
+    return file_size - sizeof(climate_header) / climate_header.record_size;
+    // return file_size / sizeof(ClimateReading);
+}
+
 // NOTE WELL: caller is responsible for supplying a non-negative start_index
 template <size_t N>
 static std::size_t read_samples(
@@ -205,10 +280,9 @@ static std::size_t read_samples(
 
     log_info(TAG, "start-index: %zu count %zu", start_index, count);
     // check the start-index is reasonable; also, later need to account for header
-    // huh? can't call record_count(log)
+    // huh? can't call record_count(log)  need to figure this out later
     std::size_t file_size = log.size();
-    std::size_t records = file_size - sizeof(header) / header.record_size;
-    // std::size_t records = file_size - sizeof(header) / sizeof(ClimateReading);
+    std::size_t records = file_size - sizeof(climate_header) / sizeof(ClimateReading);
 
     // std::size_t records = record_count(log);
     if (start_index > records) {
@@ -217,7 +291,8 @@ static std::size_t read_samples(
     }
 
     // Position the file pointer, first skip the header
-    const std::size_t offset = sizeof(header) + start_index * sizeof(ClimateReading);
+    // make seek into a function !!
+    const std::size_t offset = sizeof(climate_header) + start_index * sizeof(ClimateReading);
     if (!log.seek(offset)) {
         log_error(TAG, "Seek failed, offset %zu", offset);
         return read_records;
@@ -273,11 +348,6 @@ static void display_samples(const ClimateReading (&readings)[N], std::size_t cou
     }
 }
 
-static std::size_t record_count(File& log) {
-    std::size_t file_size = log.size();
-    return file_size / sizeof(ClimateReading);
-}
-
 static void create_persistence_file() {
     log_info(TAG, "--- Create persisted file ---");
     const char* filename = CLIMATE_BIN;
@@ -288,7 +358,7 @@ static void create_persistence_file() {
     }
 
     // Write the header
-    if (!write_header(log)) {
+    if (!write_header(log, climate_header)) {
         return;
     }
     
