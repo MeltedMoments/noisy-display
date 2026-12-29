@@ -62,6 +62,17 @@ bool RecordStore<T>::create() {
     return true;
 }
 
+
+template <typename T>
+bool RecordStore<T>::remove() {
+    if (! exists()) {
+        return false;
+    }
+    if (::unlink(_path.c_str()) < 0) {
+        return false;
+    }
+    return true;
+}
 // int file_desc; 
 // file_desc = ::open(_path.c_str(), O_RDONLY | O_CREAT | O_EXCL);
 // return file_desc != -1;

@@ -39,6 +39,12 @@ static bool file_exists(const char* path) {
         && S_ISREG(info.st_mode);
 }
 
+static bool dir_exists(const char* path) {
+    struct stat info {};
+    return ::stat(path, &info) == 0
+        && S_ISDIR(info.st_mode);
+}
+
 static void create_test_file(const char* path) {
     FILE* file = std::fopen(path, "wb");
 
@@ -363,7 +369,6 @@ static void test_create_existing_file_fails() {
     TEST_ASSERT_TRUE(file_exists(first_path.c_str()));
 }
 
-
 static void test_create_directory_not_file() {
     RecordStore<ClimateReading> store(
         test_directory.c_str(),
@@ -372,6 +377,7 @@ static void test_create_directory_not_file() {
     );
 
     TEST_ASSERT_FALSE(store.create());
+    TEST_ASSERT_TRUE(dir_exists(test_directory.c_str()));
 }
 
 static void test_create_preserves_existing_contents() {
@@ -434,6 +440,123 @@ static void test_create_missing_parent_directory() {
 
 
 // --------------------------------------------------
+// Removal
+// --------------------------------------------------
+
+static void test_remove_existing_file() {
+    create_test_file(first_path.c_str());
+
+    RecordStore<ClimateReading> store(
+        first_path.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_TRUE(store.remove());
+    TEST_ASSERT_FALSE(file_exists(first_path.c_str()));
+    TEST_ASSERT_FALSE(store.exists());
+}
+
+static void test_remove_missing_file() {
+    RecordStore<ClimateReading> store(
+        first_path.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_FALSE(store.remove());
+}
+
+static void test_remove_twice() {
+    RecordStore<ClimateReading> store(
+        first_path.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_TRUE(store.create());
+    TEST_ASSERT_TRUE(store.remove());
+    TEST_ASSERT_FALSE(store.remove());
+}
+
+static void test_remove_directory_not_file() {
+    RecordStore<ClimateReading> store(
+        test_directory.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_FALSE(store.remove());
+    TEST_ASSERT_TRUE(dir_exists(test_directory.c_str()));
+}
+
+// --------------------------------------------------
+// Lifecycle and instance independence
+// --------------------------------------------------
+
+static void test_recreate_after_removal() {
+    RecordStore<ClimateReading> store(
+        first_path.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_TRUE(store.create());
+    TEST_ASSERT_TRUE(store.remove());
+    TEST_ASSERT_TRUE(store.create());
+
+    TEST_ASSERT_TRUE(file_exists(first_path.c_str()));
+}
+
+static void test_file_operations_are_independent() {
+    RecordStore<ClimateReading> first(
+        first_path.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    RecordStore<ClimateReading> second(
+        second_path.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_TRUE(first.create());
+
+    TEST_ASSERT_TRUE(first.exists());
+    TEST_ASSERT_FALSE(second.exists());
+
+    TEST_ASSERT_TRUE(second.create());
+    TEST_ASSERT_TRUE(first.remove());
+
+    TEST_ASSERT_FALSE(first.exists());
+    TEST_ASSERT_TRUE(second.exists());
+}
+
+static void test_file_survives_object_destruction() {
+    {
+        RecordStore<ClimateReading> store(
+            first_path.c_str(),
+            CLIMATE_RECORD_TYPE,
+            CLIMATE_RECORD_VERSION
+        );
+
+        TEST_ASSERT_TRUE(store.create());
+    }
+
+    TEST_ASSERT_TRUE(file_exists(first_path.c_str()));
+
+    RecordStore<ClimateReading> reopened(
+        first_path.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_TRUE(reopened.exists());
+}
+
+
+// --------------------------------------------------
 // Test runner
 // --------------------------------------------------
 
@@ -471,6 +594,17 @@ int main() {
     RUN_TEST(test_create_directory_not_file);
     RUN_TEST(test_create_preserves_existing_contents);
     RUN_TEST(test_create_missing_parent_directory);
+
+    // removal
+    RUN_TEST(test_remove_existing_file);
+    RUN_TEST(test_remove_missing_file);
+    RUN_TEST(test_remove_twice);
+    RUN_TEST(test_remove_directory_not_file);
+
+    // lifecycle and instance independence
+    RUN_TEST(test_recreate_after_removal);
+    RUN_TEST(test_file_operations_are_independent);
+    RUN_TEST(test_file_survives_object_destruction);
 
     return UNITY_END();
 }
