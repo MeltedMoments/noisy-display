@@ -36,7 +36,6 @@ void tearDown() {}
 // --------------------------------------------------
 // Configuration
 // --------------------------------------------------
-
 static void test_path() {
     RecordStore<ClimateReading> store(
         "/climate.bin",
@@ -115,6 +114,40 @@ static void test_nested_path() {
     );
 }
 
+// --------------------------------------------------
+// Path ownership
+// --------------------------------------------------
+
+static void test_path_is_owned() {
+    char path[] = "/climate.bin";
+
+    RecordStore<ClimateReading> store(
+        path,
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    path[1] = 'X';
+
+    TEST_ASSERT_EQUAL_STRING(
+        "/climate.bin",
+        store.path()
+    );
+}
+
+static void test_path_from_temporary_string() {
+    RecordStore<ClimateReading> store(
+        std::string("/climate.bin").c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_EQUAL_STRING(
+        "/climate.bin",
+        store.path()
+    );
+}
+
 
 // --------------------------------------------------
 // Test runner
@@ -123,12 +156,17 @@ static void test_nested_path() {
 int main() {
     UNITY_BEGIN();
 
+    // configuration
     RUN_TEST(test_path);
     RUN_TEST(test_record_type);
     RUN_TEST(test_record_version);
     RUN_TEST(test_climate_record_size);
     RUN_TEST(test_noise_record_size);
     RUN_TEST(test_nested_path);
+
+    // path ownership
+    RUN_TEST(test_path_is_owned);
+    RUN_TEST(test_path_from_temporary_string);
 
     return UNITY_END();
 }
