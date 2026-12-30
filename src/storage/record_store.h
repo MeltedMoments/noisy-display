@@ -93,7 +93,7 @@ bool RecordStore<T>::create() {
     const bool closed = close_file(fd);
 
     if (!written || !closed) {
-        ::unlink(_path.c_str());
+        remove();
         return false;
     }
 
@@ -102,7 +102,16 @@ bool RecordStore<T>::create() {
 
 template <typename T>
 bool RecordStore<T>::remove() {
-    return ::unlink(_path.c_str()) == 0;
+    const int result = ::unlink(_path.c_str());
+    if (result < 0) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Error deleting '%s'",
+             _path.c_str()
+        );
+        return false;
+    }
+    return true;
 }
 
 // caller must pass a newly opened file-descriptor, positioned at the beginning
@@ -149,12 +158,7 @@ bool RecordStore<T>::read_header(RecordFileHeader& header) const {
     const bool read = read_header(fd, header);
     const bool closed = close_file(fd);
 
-    if (!read || !closed) {
-        ::unlink(_path.c_str());
-        return false;
-    }
-
-    return true;
+    return read && closed;
 }
 
 // private overload: read header from already-opened file descriptor
@@ -173,7 +177,7 @@ bool RecordStore<T>::read_header(int fd, RecordFileHeader& header) const {
     }
 
     if (bytes_read != sizeof(header)) {
-        log_error(TAG, "Incomplete header record, bytes read %zu, should be %zu", 
+        log_error(TAG, "Incomplete header record, bytes read %zd, should be %zd", 
             bytes_read, sizeof(header));
         return false;
     }

@@ -934,6 +934,22 @@ static void test_failed_read_preserves_output() {
     assert_headers_equal(original, actual);
 }
 
+static void test_failed_header_read_preserves_file() {
+    const auto expected = make_test_header();
+    const std::size_t size = sizeof(expected) - 1;
+
+    write_test_bytes(first_path.c_str(), &expected, size);
+
+    auto store = make_climate_store();
+    RecordFileHeader actual {};
+
+    TEST_ASSERT_FALSE(store.read_header(actual));
+    TEST_ASSERT_TRUE(file_exists(first_path.c_str()));
+
+    struct stat info {};
+    TEST_ASSERT_EQUAL_INT(0, ::stat(first_path.c_str(), &info));
+    TEST_ASSERT_EQUAL_UINT(size, info.st_size);
+}
 // --------------------------------------------------
 // read header without validation
 // --------------------------------------------------
@@ -1048,6 +1064,7 @@ int main() {
     RUN_TEST(test_read_header_incomplete);
     RUN_TEST(test_read_header_directory);
     RUN_TEST(test_failed_read_preserves_output);
+    RUN_TEST(test_failed_header_read_preserves_file);
 
     // read header without validation
     RUN_TEST(test_read_header_invalid_magic);

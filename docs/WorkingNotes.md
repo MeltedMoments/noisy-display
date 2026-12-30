@@ -2108,10 +2108,10 @@ Then start working on the RecordStore class
 ### RecordStore: Proposed TDD stages
 - [x] Construction, configuration and path ownership
 - [x] File creation, existence and removal
-- [] Header writing, reading and validation
-    - [] header definition and writing
-    - [] header reading
-    - [] header validation
+- [x] Header writing, reading and validation
+    - [x] header definition and writing
+    - [x] header reading
+    - [x] header validation
 - [] File size, record count and alignment
 - [] Appending single and multiple records
 - [] Reading records by index, first and last
@@ -2142,10 +2142,10 @@ Then start working on the RecordStore class
 - [x] Move the Arduino include into logger_esp32.cpp.
 - [x] Update existing consumers to include logger.h.
 - [x] Verify the existing ESP32 logging tests still pass.
-- [] Implement logger_native.cpp.
-- [] Adjust the native build configuration.
-- [] Test actual logging output and filtering natively.
-- [] Introduce logging into RecordStore.
+- [x] Implement logger_native.cpp.
+- [x] Adjust the native build configuration.
+- [x] Test actual logging output and filtering natively.
+- [x] Introduce logging into RecordStore.
 
 
 # ===> I AM HERE MARKER HERE AM I <===
