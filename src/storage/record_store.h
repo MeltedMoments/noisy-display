@@ -39,6 +39,9 @@ public:
     bool remove();
 
     bool read_header(RecordFileHeader& header) const;
+    std::size_t file_size() const;
+    std::size_t record_count() const;
+    bool is_aligned() const;
 
 private:
     static constexpr char TAG[] = "RecordStore";    // Logging
