@@ -111,6 +111,39 @@ RecordStore<ClimateReading> make_climate_store() {
     );
 }
 
+void create_test_record_file(
+    std::size_t complete_records,
+    std::size_t trailing_bytes = 0
+) {
+    const auto header = make_test_header();
+
+    write_test_bytes(
+        first_path.c_str(),
+        &header,
+        sizeof(header)
+    );
+
+    FILE* file = std::fopen(first_path.c_str(), "ab");
+    TEST_ASSERT_NOT_NULL(file);
+
+    const ClimateReading reading {
+        1234567890, 21.5f, 65.0f
+    };
+
+    for (std::size_t i = 0; i < complete_records; ++i) {
+        TEST_ASSERT_EQUAL_UINT(
+            sizeof(reading),
+            std::fwrite(&reading, 1, sizeof(reading), file)
+        );
+    }
+
+    for (std::size_t i = 0; i < trailing_bytes; ++i) {
+        TEST_ASSERT_EQUAL_INT(0, std::fputc(0, file));
+    }
+
+    TEST_ASSERT_EQUAL_INT(0, std::fclose(file));
+}
+
 void setUp() {
     char directory[] = "/tmp/record_store_test_XXXXXX";
 

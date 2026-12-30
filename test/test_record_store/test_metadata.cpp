@@ -1,0 +1,87 @@
+// test_metadata.cpp
+
+#include <unity.h>
+#include <string>
+
+#include "storage/record_store.h"
+#include "storage/record_file_header.h"
+#include "record_store_fixture.h"
+
+// --------------------------------------------------
+// Helpers
+// --------------------------------------------------
+static void create_test_record_file(
+    std::size_t complete_records,
+    std::size_t trailing_bytes = 0
+) {
+    const auto header = make_test_header();
+
+    write_test_bytes(
+        first_path.c_str(), &header, sizeof(header)
+    );
+
+    FILE* file = std::fopen(first_path.c_str(), "ab");
+    TEST_ASSERT_NOT_NULL(file);
+
+    const ClimateReading reading {
+        1234567890, 21.5f, 65.0f
+    };
+
+    for (std::size_t i = 0; i < complete_records; ++i) {
+        TEST_ASSERT_EQUAL_UINT(
+            sizeof(reading),
+            std::fwrite(&reading, 1, sizeof(reading), file)
+        );
+    }
+
+    for (std::size_t i = 0; i < trailing_bytes; ++i) {
+        TEST_ASSERT_EQUAL_INT(0, std::fputc(0, file));
+    }
+
+    TEST_ASSERT_EQUAL_INT(0, std::fclose(file));
+}
+
+template <typename T>
+static void assert_metadata(
+    const RecordStore<T>& store,
+    std::size_t expected_size,
+    std::size_t expected_count,
+    bool expected_alignment
+) {
+    TEST_ASSERT_EQUAL_UINT_MESSAGE(
+        expected_size,
+        store.file_size(),
+        "File size"
+    );
+
+    TEST_ASSERT_EQUAL_UINT_MESSAGE(
+        expected_count,
+        store.record_count(),
+        "Record count"
+    );
+
+    TEST_ASSERT_EQUAL_MESSAGE(
+        expected_alignment,
+        store.is_aligned(),
+        "Alignment"
+    );
+}
+// --------------------------------------------------
+// missing and incomplete files
+// --------------------------------------------------
+static void test_metadata_missing_file() {
+    auto store = make_climate_store();
+
+    assert_metadata(store, 0, 0, false);
+}
+
+
+// --------------------------------------------------
+// Test runner
+// --------------------------------------------------
+
+void run_metadata_tests() {
+    // missing and incomplete files
+    RUN_TEST(test_metadata_missing_file);
+
+}

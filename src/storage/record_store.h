@@ -14,7 +14,6 @@
 #include "record_file_header.h"
 #include "logging/logger.h"  
 
-
 template <typename T>
 class RecordStore {
 public:
@@ -29,6 +28,7 @@ public:
         _record_version {record_version}
     {}
 
+    static constexpr std::size_t header_size() {return sizeof(RecordFileHeader);}
     static constexpr std::size_t record_size() {return sizeof(T);}
     const char* path() const {return _path.c_str();}
     uint32_t record_type() const {return _record_type;}
@@ -188,3 +188,33 @@ bool RecordStore<T>::read_header(int fd, RecordFileHeader& header) const {
     header = result;
     return true;
 }
+
+template <typename T>
+std::size_t RecordStore<T>::file_size() const {
+    struct stat info {};
+
+    const int result = ::stat(_path.c_str(), &info);
+
+    if (result < 0) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Could not get file size '%s'",
+             _path.c_str()
+        );
+
+        // log_error(TAG, "Could not get file size");
+        return 0;   // not ideal?
+    }
+    return static_cast<std::size_t>(info.st_size);
+}
+
+template <typename T>
+bool RecordStore<T>::is_aligned() const {
+    return false;
+}
+
+template <typename T>
+std::size_t RecordStore<T>::record_count() const {
+    return 0;
+}
+
