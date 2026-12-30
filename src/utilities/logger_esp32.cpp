@@ -3,8 +3,9 @@
 #include <cstdarg>
 #include <cstdio>
 #include <mutex>
+#include <Arduino.h>
 
-#include "logger_esp32.h"
+#include "logger.h"
 #include "filename.h"
 
 static char log_level_char(LogLevel level) {

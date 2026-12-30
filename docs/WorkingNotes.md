@@ -2137,6 +2137,17 @@ Then start working on the RecordStore class
 - clean up the chaos of yesterday, fix write_header(), 
 - fix logging
 
+### logging reorg for logging_native
+- [] Move the macros and log_message() declaration into logger.h.
+- [] Move the Arduino include into logger_esp32.cpp.
+- [] Update existing consumers to include logger.h.
+- [] Verify the existing ESP32 logging tests still pass.
+- [] Implement logger_native.cpp.
+- [] Adjust the native build configuration.
+- [] Test actual logging output and filtering natively.
+- [] Introduce logging into RecordStore.
+
+
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

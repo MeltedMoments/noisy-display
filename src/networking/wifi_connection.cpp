@@ -5,7 +5,7 @@
 #include <WiFiClientSecure.h>
 #include "wifi_config.h"
 #include "wifi_connection.h"
-#include "utilities/logger_esp32.h"
+#include "utilities/logger.h"
 
 static constexpr char TAG[] = "WiFi";    // Logging
 

@@ -8,7 +8,7 @@
 #include "LittleFS.h"
 #include "utilities/heartbeat.h"
 #include "services/littlefs_service.h"
-#include "utilities/logger_esp32.h"
+#include "utilities/logger.h"
 
 static constexpr char TAG[] = "LittleFSTest";    // Logging
 

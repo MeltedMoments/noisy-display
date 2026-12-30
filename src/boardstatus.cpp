@@ -14,7 +14,7 @@
 #include "sensors/climate.h"
 #include "logging/climate_history.h"
 #include "utilities/heartbeat.h"
-#include "utilities/logger_esp32.h"
+#include "utilities/logger.h"
 
 static constexpr char TAG[] = "BoardStatus";    // Logging
 

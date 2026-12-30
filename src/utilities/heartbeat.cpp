@@ -1,7 +1,7 @@
 // heartbeat.cpp
 #include <Arduino.h>
 #include "heartbeat.h"
-#include "utilities/logger_esp32.h"
+#include "utilities/logger.h"
 
 static constexpr char TAG[] = "Heartbeat";    // Logging
 

@@ -6,8 +6,8 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 
-#include "heartbeat.h"
-#include "utilities/logger_esp32.h"
+#include "utilities/heartbeat.h"
+#include "utilities/logger.h"
 #include "utilities/component_log_levels.h"
 
 static constexpr char TAG[] = "LogTest";

@@ -4,7 +4,7 @@
 #include <Adafruit_AHTX0.h>        
 #include <Wire.h>
 #include "services/time_service.h"
-#include "utilities/logger_esp32.h"
+#include "utilities/logger.h"
 #include "climate.h"
 
 static constexpr const char* AHT20 = "aht20";

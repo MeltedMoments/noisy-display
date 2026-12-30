@@ -2,7 +2,7 @@
 
 #include <ESPmDNS.h>
 #include "mdns_connection.h"
-#include "utilities/logger_esp32.h"
+#include "utilities/logger.h"
 
 static constexpr char TAG[] = "mDNS";    // Logging
 
