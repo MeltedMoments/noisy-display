@@ -2105,6 +2105,37 @@ Then start working on the RecordStore class
 
 - okay that's good enough. When I get back from lunch start on the RecordStore class
 
+### RecordStore: Proposed TDD stages
+- [x] Construction, configuration and path ownership
+- [x] File creation, existence and removal
+- [] Header writing, reading and validation
+    - [] header definition and writing
+    - [] header reading
+    - [] header validation
+- [] File size, record count and alignment
+- [] Appending single and multiple records
+- [] Reading records by index, first and last
+- [] Boundary conditions and invalid operations
+- [] Incomplete record recovery
+- [] Thread safety
+- [] Heron integration and persistence tests
+
+### eod
+- okay, made some backward and forwards progress.
+- seems like we somehow decided to use all posix functions instead of the arduino ones.
+- OTOH it's more portable (can test on mac and esp), but means more messing around trying to figure out the way to do it, even after all the messing around yesterday
+- anyway, it's not a big problem
+- basic recordstore creation, existence and removal tests work
+- have started working on writing the header
+
+### next time
+- fix bugs in write_header
+- make a logger_native so logging works again
+- log errno, not nec. log_error(), depends....
+
+## 20261230
+- clean up the chaos of yesterday, fix write_header(), 
+- fix logging
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

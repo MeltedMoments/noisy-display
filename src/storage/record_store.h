@@ -67,14 +67,16 @@ bool RecordStore<T>::create() {
     }
 
     // all okay so far, write the header
-    const bool result = write_header(fd);
+    const bool written = write_header(fd);
+    const bool closed = ::close(fd) == 0;
 
-    return result && (::close(fd) >= 0);
-    // if (::close(fd) < 0) {
-    //     // error closing
-    //     return false;
-    // }
-    // return true;
+    if (!written || !closed) {
+        // log it
+        ::unlink(_path.c_str());
+        return false;
+    }
+
+    return true;
 }
 
 template <typename T>
@@ -82,6 +84,7 @@ bool RecordStore<T>::remove() {
     return ::unlink(_path.c_str()) == 0;
 }
 
+// caller must pass a newly opened file-descriptor, positioned at the beginning
 template <typename T>
 bool RecordStore<T>::write_header(int fd) const {
     RecordFileHeader header {};
@@ -96,11 +99,11 @@ bool RecordStore<T>::write_header(int fd) const {
     header.record_version = _record_version;
     header.record_type = _record_type;
     header.record_size = record_size();
-    off_t pos = lseek(fd, 0, SEEK_CUR);
-    if (pos != 0) {
-        // log_error(TAG, "Write header seek failed ");
-        return false;
-    }
+    // off_t pos = lseek(fd, 0, SEEK_CUR);
+    // if (pos != 0) {
+    //     // log_error(TAG, "Write header seek failed ");
+    //     return false;
+    // }
 
     ssize_t bytes_written = ::write(
         fd,
@@ -109,12 +112,5 @@ bool RecordStore<T>::write_header(int fd) const {
         sizeof(header)
     );
 
-    if (bytes_written != sizeof(header)) {
-        // log_error(TAG, "Incomplete write, bytes written %zu, should be %zu", 
-        //     bytes_written,
-        //     sizeof(header)
-        // );
-        return false;
-    }
-    return true;
+    return bytes_written == static_cast<ssize_t>(sizeof(header));
 }
