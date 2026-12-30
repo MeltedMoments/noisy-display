@@ -2,6 +2,7 @@
 #include <unity.h>
 
 void run_construction_tests();
+void run_file_lifecycle_tests();
 
 // --------------------------------------------------
 // Test runner
@@ -11,6 +12,7 @@ int main() {
     UNITY_BEGIN();
 
     run_construction_tests();
+    run_file_lifecycle_tests();
 
     return UNITY_END();
 }
