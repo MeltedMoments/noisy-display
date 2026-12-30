@@ -860,6 +860,81 @@ static void test_read_header_repeatedly() {
 }
 
 // --------------------------------------------------
+// Unsuccessful read header
+// --------------------------------------------------
+
+static void test_read_header_missing_file() {
+    auto store = make_climate_store();
+
+    RecordFileHeader actual {};
+
+    TEST_ASSERT_FALSE(store.read_header(actual));
+}
+
+static void test_read_header_empty_file() {
+    create_test_file(first_path.c_str());
+
+    auto store = make_climate_store();
+
+    RecordFileHeader actual {};
+
+    TEST_ASSERT_FALSE(store.read_header(actual));
+}
+
+static void test_read_header_incomplete() {
+    const auto expected = make_test_header();
+
+    auto store = make_climate_store();
+
+    // Test every possible incomplete header length.
+    for (std::size_t size = 1;
+         size < sizeof(RecordFileHeader);
+         ++size) {
+
+        write_test_bytes(
+            first_path.c_str(), &expected, size
+        );
+
+        RecordFileHeader actual {};
+
+        TEST_ASSERT_FALSE(store.read_header(actual));
+    }
+}
+
+static void test_read_header_directory() {
+    RecordStore<ClimateReading> store(
+        test_directory.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    RecordFileHeader actual {};
+
+    TEST_ASSERT_FALSE(store.read_header(actual));
+}
+
+static void test_failed_read_preserves_output() {
+    const auto original = make_test_header();
+
+    RecordFileHeader incomplete = original;
+    incomplete.magic = {'X', 'X', 'X', 'X'};
+
+    write_test_bytes(
+        first_path.c_str(),
+        &incomplete,
+        sizeof(incomplete) - 1
+    );
+
+    auto store = make_climate_store();
+
+    RecordFileHeader actual = original;
+
+    TEST_ASSERT_FALSE(store.read_header(actual));
+
+    assert_headers_equal(original, actual);
+}
+
+// --------------------------------------------------
 // Test runner
 // --------------------------------------------------
 
@@ -926,6 +1001,13 @@ int main() {
     RUN_TEST(test_read_independently_written_header);
     RUN_TEST(test_read_header_with_records);
     RUN_TEST(test_read_header_repeatedly);
+
+    // Unsuccessful read header
+    RUN_TEST(test_read_header_missing_file);
+    RUN_TEST(test_read_header_empty_file);
+    RUN_TEST(test_read_header_incomplete);
+    RUN_TEST(test_read_header_directory);
+    RUN_TEST(test_failed_read_preserves_output);
 
     return UNITY_END();
 }
