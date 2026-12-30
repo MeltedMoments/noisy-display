@@ -148,6 +148,125 @@ static void test_metadata_multiple_records() {
     }
 }
 
+
+// --------------------------------------------------
+// Partial records
+// --------------------------------------------------
+static void test_metadata_partial_record_only() {
+    auto store = make_climate_store();
+
+    for (std::size_t tail = 1;
+         tail < sizeof(ClimateReading);
+         ++tail) {
+
+        create_test_record_file(0, tail);
+
+        assert_metadata(
+            store,
+            sizeof(RecordFileHeader) + tail,
+            0,
+            false
+        );
+    }
+}
+
+static void test_metadata_partial_tail() {
+    auto store = make_climate_store();
+
+    constexpr std::size_t count = 3;
+
+    for (std::size_t tail = 1;
+         tail < sizeof(ClimateReading);
+         ++tail) {
+
+        create_test_record_file(count, tail);
+
+        assert_metadata(
+            store,
+            sizeof(RecordFileHeader) +
+                count * sizeof(ClimateReading) + tail,
+            count,
+            false
+        );
+    }
+}
+
+// --------------------------------------------------
+// Behavioural tests
+// --------------------------------------------------
+static void test_metadata_external_changes() {
+    auto store = make_climate_store();
+
+    assert_metadata(store, 0, 0, false);
+
+    create_test_record_file(2);
+
+    assert_metadata(
+        store,
+        sizeof(RecordFileHeader) + 2 * sizeof(ClimateReading),
+        2,
+        true
+    );
+
+    create_test_record_file(5);
+
+    assert_metadata(
+        store,
+        sizeof(RecordFileHeader) + 5 * sizeof(ClimateReading),
+        5,
+        true
+    );
+
+    TEST_ASSERT_TRUE(store.remove());
+
+    assert_metadata(store, 0, 0, false);
+}
+
+static void test_metadata_different_record_type() {
+    RecordStore<NoiseReading> store(
+        first_path.c_str(),
+        NOISE_RECORD_TYPE,
+        NOISE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_TRUE(store.create());
+
+    const NoiseReading reading {1234567890, 65.0f};
+
+    FILE* file = std::fopen(first_path.c_str(), "ab");
+    TEST_ASSERT_NOT_NULL(file);
+
+    for (int i = 0; i < 5; ++i) {
+        TEST_ASSERT_EQUAL_UINT(
+            sizeof(reading),
+            std::fwrite(&reading, 1, sizeof(reading), file)
+        );
+    }
+
+    TEST_ASSERT_EQUAL_INT(0, std::fclose(file));
+
+    assert_metadata(
+        store,
+        sizeof(RecordFileHeader) + 5 * sizeof(NoiseReading),
+        5,
+        true
+    );
+}
+
+static void test_metadata_invalid_header() {
+    auto header = make_test_header();
+    header.magic = {'B', 'A', 'D', '!'};
+
+    write_test_bytes(
+        first_path.c_str(), &header, sizeof(header)
+    );
+
+    auto store = make_climate_store();
+
+    // Structurally aligned, but not a valid RecordStore file.
+    assert_metadata(store, sizeof(header), 0, true);
+}
+
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -163,4 +282,13 @@ void run_metadata_tests() {
     RUN_TEST(test_metadata_header_only);
     RUN_TEST(test_metadata_one_record);
     RUN_TEST(test_metadata_multiple_records);
+
+    // partial records
+    RUN_TEST(test_metadata_partial_record_only);
+    RUN_TEST(test_metadata_partial_tail);
+
+    // behavioural tests
+    RUN_TEST(test_metadata_external_changes);
+    RUN_TEST(test_metadata_different_record_type);
+    RUN_TEST(test_metadata_invalid_header);
 }
