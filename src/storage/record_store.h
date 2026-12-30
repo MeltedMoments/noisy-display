@@ -198,14 +198,15 @@ std::size_t RecordStore<T>::file_size() const {
     if (result < 0) {
         const int error = errno;
         log_error_with_errno(TAG, error, 
-            "Could not get file size '%s'",
+            "Could not get file info '%s'",
              _path.c_str()
         );
-
-        // log_error(TAG, "Could not get file size");
-        return 0;   // not ideal?
+        return 0;  
     }
-    return static_cast<std::size_t>(info.st_size);
+
+    return S_ISREG(info.st_mode)
+        ? static_cast<std::size_t>(info.st_size)
+        : 0;
 }
 
 template <typename T>

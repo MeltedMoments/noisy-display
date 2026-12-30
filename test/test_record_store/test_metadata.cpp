@@ -75,6 +75,38 @@ static void test_metadata_missing_file() {
     assert_metadata(store, 0, 0, false);
 }
 
+static void test_metadata_directory() {
+    RecordStore<ClimateReading> store(
+        test_directory.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    assert_metadata(store, 0, 0, false);
+}
+
+static void test_metadata_empty_file() {
+    create_test_file(first_path.c_str());
+
+    auto store = make_climate_store();
+
+    assert_metadata(store, 0, 0, false);
+}
+
+static void test_metadata_incomplete_header() {
+    const auto header = make_test_header();
+    auto store = make_climate_store();
+
+    for (std::size_t size = 1;
+         size < sizeof(header);
+         ++size) {
+
+        write_test_bytes(first_path.c_str(), &header, size);
+
+        assert_metadata(store, size, 0, false);
+    }
+}
+
 
 // --------------------------------------------------
 // Test runner
@@ -83,5 +115,7 @@ static void test_metadata_missing_file() {
 void run_metadata_tests() {
     // missing and incomplete files
     RUN_TEST(test_metadata_missing_file);
-
+    RUN_TEST(test_metadata_directory);
+    RUN_TEST(test_metadata_empty_file);
+    RUN_TEST(test_metadata_incomplete_header);
 }
