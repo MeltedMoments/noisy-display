@@ -109,6 +109,46 @@ static void test_metadata_incomplete_header() {
 
 
 // --------------------------------------------------
+// Complete files
+// --------------------------------------------------
+static void test_metadata_header_only() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    assert_metadata(store, sizeof(RecordFileHeader), 0, true);
+}
+
+static void test_metadata_one_record() {
+    create_test_record_file(1);
+
+    auto store = make_climate_store();
+
+    assert_metadata(
+        store,
+        sizeof(RecordFileHeader) + sizeof(ClimateReading),
+        1,
+        true
+    );
+}
+
+static void test_metadata_multiple_records() {
+    auto store = make_climate_store();
+
+    for (std::size_t count = 2; count <= 10; ++count) {
+        create_test_record_file(count);
+
+        assert_metadata(
+            store,
+            sizeof(RecordFileHeader) +
+                count * sizeof(ClimateReading),
+            count,
+            true
+        );
+    }
+}
+
+// --------------------------------------------------
 // Test runner
 // --------------------------------------------------
 
@@ -118,4 +158,9 @@ void run_metadata_tests() {
     RUN_TEST(test_metadata_directory);
     RUN_TEST(test_metadata_empty_file);
     RUN_TEST(test_metadata_incomplete_header);
+
+    // complete files
+    RUN_TEST(test_metadata_header_only);
+    RUN_TEST(test_metadata_one_record);
+    RUN_TEST(test_metadata_multiple_records);
 }

@@ -52,6 +52,7 @@ private:
     bool close_file(int fd) const;
     bool write_header(int fd) const;
     bool read_header(int fd, RecordFileHeader& header) const;
+    bool valid_size() const;
 };
 
 template <typename T>
@@ -210,12 +211,25 @@ std::size_t RecordStore<T>::file_size() const {
 }
 
 template <typename T>
+bool RecordStore<T>::valid_size() const {
+    const std::size_t filesize = file_size();
+    return filesize > 0 && filesize >= header_size();
+}
+
+
+template <typename T>
 bool RecordStore<T>::is_aligned() const {
-    return false;
+    if (!valid_size()) {
+        return false;
+    }
+    return (file_size() - header_size()) % record_size() == 0;
 }
 
 template <typename T>
 std::size_t RecordStore<T>::record_count() const {
-    return 0;
+    if (!valid_size()) {
+        return 0;
+    }
+    return (file_size() - header_size()) / record_size();
 }
 
