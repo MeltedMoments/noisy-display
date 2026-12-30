@@ -7,7 +7,7 @@
 #include <HTTPClient.h>
 #include "networking/wifi_connection.h"
 #include "services/time_service.h"
-#include "utilities/logger.h"
+#include "logging/logger.h"
 #include "openweather.h"
 #include "caCert.h"
 

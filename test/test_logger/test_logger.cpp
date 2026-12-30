@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdio>
 
-#include "utilities/logger.h"
+#include "logging/logger.h"
 
 static constexpr LogLevel LOG_LEVELS[] = {
     LogLevel::NONE,

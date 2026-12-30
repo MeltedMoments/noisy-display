@@ -8,9 +8,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#include "utilities/logger.h"   // how to log??
+#include "logging/logger.h"   // how to log??
 #include "record_file_header.h"
-#include "utilities/logger.h"
+#include "logging/logger.h"
 
 static constexpr char TAG[] = "RecordStore";    // Logging
 

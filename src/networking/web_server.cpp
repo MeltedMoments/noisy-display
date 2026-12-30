@@ -6,7 +6,7 @@
 #include <ArduinoJson.h>
 #include <WebServer.h>
 #include <LittleFS.h>
-#include "utilities/logger.h"
+#include "logging/logger.h"
 
 static constexpr char TAG[] = "WebServer";    // Logging
 static WebServer server(80);

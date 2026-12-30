@@ -2,7 +2,7 @@
 
 #include "LittleFS.h"
 #include "littlefs_service.h"
-#include "utilities/logger.h"
+#include "logging/logger.h"
 
 static constexpr char TAG[] = "LittleFSServices";    // Logging
 

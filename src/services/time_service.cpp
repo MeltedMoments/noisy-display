@@ -3,7 +3,7 @@
 #include <Arduino.h>
 #include <time.h>
 #include "time_service.h"
-#include "utilities/logger.h"
+#include "logging/logger.h"
 
 static constexpr char TAG[] = "NetworkTime";    // Logging
 

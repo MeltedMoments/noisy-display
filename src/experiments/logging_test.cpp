@@ -7,8 +7,8 @@
 #include <freertos/task.h>
 
 #include "utilities/heartbeat.h"
-#include "utilities/logger.h"
-#include "utilities/component_log_levels.h"
+#include "logging/logger.h"
+#include "logging/component_log_levels.h"
 
 static constexpr char TAG[] = "LogTest";
 static ComponentLogLevels components;
