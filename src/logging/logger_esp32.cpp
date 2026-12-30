@@ -6,7 +6,7 @@
 #include <Arduino.h>
 
 #include "logger.h"
-#include "filename.h"
+#include "utilities/filename.h"
 
 static char log_level_char(LogLevel level) {
     switch (level) {
