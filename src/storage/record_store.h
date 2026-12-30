@@ -6,6 +6,7 @@
 #include <cstring>
 #include <cstddef>
 #include <cstdint>
+#include <cinttypes>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -214,13 +215,6 @@ std::size_t RecordStore<T>::file_size() const {
         : 0;
 }
 
-// template <typename T>
-// bool RecordStore<T>::valid_size(std::size_t filesize) const {
-//     // const std::size_t filesize = file_size();
-//     return filesize > 0 && filesize >= header_size();
-// }
-
-
 template <typename T>
 bool RecordStore<T>::is_aligned() const {
     const std::size_t filesize = file_size();
@@ -238,9 +232,53 @@ bool RecordStore<T>::is_header_valid() const {
 
 template <typename T>
 bool RecordStore<T>::is_header_valid(const RecordFileHeader& header) const {
-    return false;
-}
+// static bool is_header_valid(
+//     File& file, 
+//     std::array<char, 4> magic,
+//     uint16_t record_version,
+//     uint32_t record_type,
+//     uint32_t record_size
+// ) {
+//     RecordFileHeader header {};
+//     if (!read_header(file, header)) {
+//         return false;
+//     }
 
+    if (header.magic != MAGIC) {
+        log_error(TAG, "Invalid record file signature");
+        return false;
+    }
+
+    if (header.header_version != RECORD_HEADER_VERSION) {
+        log_error(TAG, "File header version incompatible, expected %" PRIu32 
+            ", actual %" PRIu32,
+            RECORD_HEADER_VERSION, header.header_version);
+        return false;
+    }
+
+    if (header.record_version != _record_version) {
+        log_error(TAG, "File record version incompatible, expected %" PRIu32 
+            ", actual %" PRIu32,
+            _record_version, header.record_version);
+        return false;
+    }
+
+    if (header.record_type != _record_type) {
+        log_error(TAG, "RecordType incompatible, expected %" PRIu32 
+            ", actual %" PRIu32,
+            _record_type, header.record_type);
+        return false;
+    }
+
+    if (header.record_size != record_size()) {
+        log_error(TAG, "Record size incompatible, expected %" PRIu32 
+            ", actual %" PRIu32,
+            record_size(), header.record_size);
+        return false;
+    }
+
+    return true;
+}
 
 template <typename T>
 std::size_t RecordStore<T>::record_count() const {
