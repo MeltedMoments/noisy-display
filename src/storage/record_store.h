@@ -54,6 +54,7 @@ private:
     uint16_t _record_version;
 
     bool close_file(int fd) const;
+    bool open_existing_file(int& fd, int oflag) const;
     bool write_header(int fd) const;
     bool read_header(int fd, RecordFileHeader& header) const;
     bool is_header_valid(const RecordFileHeader& header) const;
@@ -78,6 +79,22 @@ bool RecordStore<T>::close_file(int fd) const {
         );
     }
     return closed;
+}
+
+
+template <typename T>
+bool RecordStore<T>::open_existing_file(int& fd, int oflag) const {
+    int desc = ::open(_path.c_str(), oflag);
+    if (desc < 0) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Cannot open '%s'",
+             _path.c_str()
+        );
+        return false;
+    }
+    fd = desc;
+    return true;
 }
 
 template <typename T>
@@ -153,17 +170,20 @@ bool RecordStore<T>::write_header(int fd) const {
 // public function: opens file, reads header, closes file
 template <typename T>
 bool RecordStore<T>::read_header(RecordFileHeader& header) const {
-    int fd = ::open(_path.c_str(), O_RDONLY);
-    if (fd < 0) {
-        const int error = errno;
-        log_error_with_errno(TAG, error, 
-            "Cannot open '%s'",
-             _path.c_str()
-        );
+    int fd {};
+    if (!open_existing_file(fd, O_RDONLY)) {
         return false;
     }
+    // int fd = ::open(_path.c_str(), O_RDONLY);
+    // if (fd < 0) {
+    //     const int error = errno;
+    //     log_error_with_errno(TAG, error, 
+    //         "Cannot open '%s'",
+    //          _path.c_str()
+    //     );
+    //     return false;
+    // }
 
-    // all okay so far, write the header (it deals with its own errors)
     const bool read = read_header(fd, header);
     const bool closed = close_file(fd);
 
@@ -286,15 +306,19 @@ bool RecordStore<T>::append(const T& record) {
 
 template <typename T>
 bool RecordStore<T>::append(const T* records, std::size_t count) {
-    int fd = ::open(_path.c_str(), O_WRONLY | O_APPEND) ;
-    if (fd < 0) {
-        const int error = errno;
-        log_error_with_errno(TAG, error, 
-            "Cannot open '%s'",
-             _path.c_str()
-        );
+    int fd {};
+    if (!open_existing_file(fd, O_WRONLY | O_APPEND)) {
         return false;
     }
+    // int fd = ::open(_path.c_str(), O_WRONLY | O_APPEND) ;
+    // if (fd < 0) {
+    //     const int error = errno;
+    //     log_error_with_errno(TAG, error, 
+    //         "Cannot open '%s'",
+    //          _path.c_str()
+    //     );
+    //     return false;
+    // }
 
     const std::size_t bytes_to_write = count * sizeof(T);
     ssize_t bytes_written = ::write(
