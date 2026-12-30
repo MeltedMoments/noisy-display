@@ -12,7 +12,7 @@
 #include "networking/mdns_connection.h"
 #include "clients/openweather.h"
 #include "sensors/climate.h"
-#include "logging/climate_history.h"
+#include "sensors/climate_history.h"
 #include "utilities/heartbeat.h"
 #include "utilities/logger.h"
 
