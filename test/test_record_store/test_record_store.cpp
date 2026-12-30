@@ -5,6 +5,7 @@ void run_construction_tests();
 void run_file_lifecycle_tests();
 void run_header_tests();
 void run_metadata_tests();
+void run_append_tests();
 
 // --------------------------------------------------
 // Test runner
@@ -17,6 +18,7 @@ int main() {
     run_file_lifecycle_tests();
     run_header_tests();
     run_metadata_tests();
+    run_append_tests();
 
     return UNITY_END();
 }

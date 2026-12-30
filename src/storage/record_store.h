@@ -42,7 +42,10 @@ public:
     std::size_t file_size() const;
     std::size_t record_count() const;
     bool is_aligned() const;
+    bool is_header_valid() const;
 
+    bool append(const T& record);
+    bool append(const T* records, std::size_t count);
 private:
     static constexpr char TAG[] = "RecordStore";    // Logging
     std::string _path;
@@ -52,7 +55,8 @@ private:
     bool close_file(int fd) const;
     bool write_header(int fd) const;
     bool read_header(int fd, RecordFileHeader& header) const;
-    bool valid_size() const;
+    bool is_header_valid(const RecordFileHeader& header) const;
+    // bool valid_size(std::size_t filesize) const;
 };
 
 template <typename T>
@@ -181,7 +185,7 @@ bool RecordStore<T>::read_header(int fd, RecordFileHeader& header) const {
     }
 
     if (bytes_read != sizeof(header)) {
-        log_error(TAG, "Incomplete header record, bytes read %zd, should be %zd", 
+        log_error(TAG, "Incomplete header record, bytes read %zu, should be %zu", 
             bytes_read, sizeof(header));
         return false;
     }
@@ -210,26 +214,53 @@ std::size_t RecordStore<T>::file_size() const {
         : 0;
 }
 
-template <typename T>
-bool RecordStore<T>::valid_size() const {
-    const std::size_t filesize = file_size();
-    return filesize > 0 && filesize >= header_size();
-}
+// template <typename T>
+// bool RecordStore<T>::valid_size(std::size_t filesize) const {
+//     // const std::size_t filesize = file_size();
+//     return filesize > 0 && filesize >= header_size();
+// }
 
 
 template <typename T>
 bool RecordStore<T>::is_aligned() const {
-    if (!valid_size()) {
+    const std::size_t filesize = file_size();
+    const std::size_t headersize = header_size();
+    if (filesize < headersize) {
         return false;
     }
-    return (file_size() - header_size()) % record_size() == 0;
+    return (filesize - headersize) % record_size() == 0;
 }
 
 template <typename T>
+bool RecordStore<T>::is_header_valid() const {
+    return false;
+}
+
+template <typename T>
+bool RecordStore<T>::is_header_valid(const RecordFileHeader& header) const {
+    return false;
+}
+
+
+template <typename T>
 std::size_t RecordStore<T>::record_count() const {
-    if (!valid_size()) {
+    const std::size_t filesize = file_size();
+    const std::size_t headersize = header_size();
+    if (filesize < headersize) {
         return 0;
     }
-    return (file_size() - header_size()) / record_size();
+    return (filesize - headersize) / record_size();
 }
+
+
+template <typename T>
+bool RecordStore<T>::append(const T& record) {
+    return false;
+}
+
+template <typename T>
+bool RecordStore<T>::append(const T* records, std::size_t count) {
+    return false;
+}
+
 
