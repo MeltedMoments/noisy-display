@@ -935,6 +935,46 @@ static void test_failed_read_preserves_output() {
 }
 
 // --------------------------------------------------
+// read header without validation
+// --------------------------------------------------
+static void test_read_header_invalid_magic() {
+    auto expected = make_test_header();
+
+    expected.magic = {'B', 'A', 'D', '!'};
+
+    write_test_bytes(
+        first_path.c_str(), &expected, sizeof(expected)
+    );
+
+    auto store = make_climate_store();
+
+    RecordFileHeader actual {};
+
+    TEST_ASSERT_TRUE(store.read_header(actual));
+    assert_headers_equal(expected, actual);
+}
+
+static void test_read_header_incompatible_configuration() {
+    auto expected = make_test_header();
+
+    expected.header_version = 99;
+    expected.record_version = 98;
+    expected.record_type = 97;
+    expected.record_size = 96;
+
+    write_test_bytes(
+        first_path.c_str(), &expected, sizeof(expected)
+    );
+
+    auto store = make_climate_store();
+
+    RecordFileHeader actual {};
+
+    TEST_ASSERT_TRUE(store.read_header(actual));
+    assert_headers_equal(expected, actual);
+}
+
+// --------------------------------------------------
 // Test runner
 // --------------------------------------------------
 
@@ -1008,6 +1048,10 @@ int main() {
     RUN_TEST(test_read_header_incomplete);
     RUN_TEST(test_read_header_directory);
     RUN_TEST(test_failed_read_preserves_output);
+
+    // read header without validation
+    RUN_TEST(test_read_header_invalid_magic);
+    RUN_TEST(test_read_header_incompatible_configuration);
 
     return UNITY_END();
 }
