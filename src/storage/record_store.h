@@ -9,11 +9,11 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <type_traits>
 
 #include "record_file_header.h"
 #include "logging/logger.h"  
 
-static constexpr char TAG[] = "RecordStore";    // Logging
 
 template <typename T>
 class RecordStore {
@@ -39,6 +39,7 @@ public:
     bool remove();
 
 private:
+    static constexpr char TAG[] = "RecordStore";    // Logging
     std::string _path;
     uint32_t _record_type;
     uint16_t _record_version;
@@ -55,8 +56,16 @@ bool RecordStore<T>::exists() const {
 }
 
 template <typename T>
-bool close_file(int fd) {
-    return ::close(fd) >=0;
+bool RecordStore<T>::close_file(int fd) const {
+    const bool closed = ::close(fd) == 0;
+    if (!closed) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Error closing '%s'",
+             _path.c_str()
+        );
+    }
+    return closed;
 }
 
 template <typename T>
@@ -76,9 +85,9 @@ bool RecordStore<T>::create() {
         return false;
     }
 
-    // all okay so far, write the header
+    // all okay so far, write the header (it deals with its own errors)
     const bool written = write_header(fd);
-    const bool closed = ::close(fd) == 0;
+    const bool closed = close_file(fd);
 
     if (!written || !closed) {
         ::unlink(_path.c_str());
