@@ -38,14 +38,17 @@ public:
     bool create();
     bool remove();
 
+    bool read_header(RecordFileHeader& header) const;
+
 private:
     static constexpr char TAG[] = "RecordStore";    // Logging
     std::string _path;
     uint32_t _record_type;
     uint16_t _record_version;
 
-    bool write_header(int fd) const;
     bool close_file(int fd) const;
+    bool write_header(int fd) const;
+    bool read_header(int fd, RecordFileHeader& header) const;
 };
 
 template <typename T>
@@ -127,4 +130,54 @@ bool RecordStore<T>::write_header(int fd) const {
     }
 
     return bytes_written == static_cast<ssize_t>(sizeof(header));
+}
+
+// public function: opens file, reads header, closes file
+template <typename T>
+bool RecordStore<T>::read_header(RecordFileHeader& header) const {
+    int fd = ::open(_path.c_str(), O_RDONLY);
+    if (fd < 0) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Cannot open '%s'",
+             _path.c_str()
+        );
+        return false;
+    }
+
+    // all okay so far, write the header (it deals with its own errors)
+    const bool read = read_header(fd, header);
+    const bool closed = close_file(fd);
+
+    if (!read || !closed) {
+        ::unlink(_path.c_str());
+        return false;
+    }
+
+    return true;
+}
+
+// private overload: read header from already-opened file descriptor
+// caller must pass a newly opened file-descriptor, positioned at the beginning
+template <typename T>
+bool RecordStore<T>::read_header(int fd, RecordFileHeader& header) const {
+    RecordFileHeader result {};
+    ssize_t bytes_read = ::read(fd, &result, sizeof(result)); 
+    if (bytes_read < 0) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Cannot read '%s'",
+             _path.c_str()
+        );
+        return false;     
+    }
+
+    if (bytes_read != sizeof(header)) {
+        log_error(TAG, "Incomplete header record, bytes read %zu, should be %zu", 
+            bytes_read, sizeof(header));
+        return false;
+    }
+
+    header = result;
+    return true;
 }

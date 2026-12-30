@@ -70,6 +70,62 @@ static RecordFileHeader read_test_header(const char* path) {
     return header;
 }
 
+static void write_test_bytes(
+    const char* path,
+    const void* data,
+    std::size_t count
+) {
+    FILE* file = std::fopen(path, "wb");
+    TEST_ASSERT_NOT_NULL(file);
+
+    const std::size_t written =
+        std::fwrite(data, 1, count, file);
+
+    TEST_ASSERT_EQUAL_INT(0, std::fclose(file));
+    TEST_ASSERT_EQUAL_UINT(count, written);
+}
+
+
+static RecordFileHeader make_test_header() {
+    RecordFileHeader header {};
+
+    header.magic = {'R', 'S', 'T', 'R'};
+    header.header_version = 1;
+    header.record_version = CLIMATE_RECORD_VERSION;
+    header.record_type = CLIMATE_RECORD_TYPE;
+    header.record_size = sizeof(ClimateReading);
+
+    return header;
+}
+
+
+static void assert_headers_equal(
+    const RecordFileHeader& expected,
+    const RecordFileHeader& actual
+) {
+    TEST_ASSERT_EQUAL_MEMORY(
+        expected.magic.data(),
+        actual.magic.data(),
+        expected.magic.size()
+    );
+
+    TEST_ASSERT_EQUAL_UINT16(
+        expected.header_version, actual.header_version
+    );
+
+    TEST_ASSERT_EQUAL_UINT16(
+        expected.record_version, actual.record_version
+    );
+
+    TEST_ASSERT_EQUAL_UINT32(
+        expected.record_type, actual.record_type
+    );
+
+    TEST_ASSERT_EQUAL_UINT32(
+        expected.record_size, actual.record_size
+    );
+}
+
 static RecordStore<ClimateReading> make_climate_store() {
     return RecordStore<ClimateReading>(
         first_path.c_str(),
@@ -736,6 +792,74 @@ static void test_recreate_writes_new_header() {
 }
 
 // --------------------------------------------------
+// Successful read header
+// --------------------------------------------------
+static void test_read_created_header() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    RecordFileHeader actual {};
+
+    TEST_ASSERT_TRUE(store.read_header(actual));
+
+    assert_headers_equal(make_test_header(), actual);
+}
+
+static void test_read_independently_written_header() {
+    const auto expected = make_test_header();
+
+    write_test_bytes(
+        first_path.c_str(), &expected, sizeof(expected)
+    );
+
+    auto store = make_climate_store();
+
+    RecordFileHeader actual {};
+
+    TEST_ASSERT_TRUE(store.read_header(actual));
+    assert_headers_equal(expected, actual);
+}
+
+static void test_read_header_with_records() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    // Independently append a record.
+    const ClimateReading reading {
+        1234567890, 21.5f, 65.0f
+    };
+
+    FILE* file = std::fopen(first_path.c_str(), "ab");
+    TEST_ASSERT_NOT_NULL(file);
+
+    const std::size_t written =
+        std::fwrite(&reading, 1, sizeof(reading), file);
+
+    TEST_ASSERT_EQUAL_INT(0, std::fclose(file));
+    TEST_ASSERT_EQUAL_UINT(sizeof(reading), written);
+
+    RecordFileHeader actual {};
+
+    TEST_ASSERT_TRUE(store.read_header(actual));
+    assert_headers_equal(make_test_header(), actual);
+}
+
+static void test_read_header_repeatedly() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    for (int i = 0; i < 10; ++i) {
+        RecordFileHeader actual {};
+
+        TEST_ASSERT_TRUE(store.read_header(actual));
+        assert_headers_equal(make_test_header(), actual);
+    }
+}
+
+// --------------------------------------------------
 // Test runner
 // --------------------------------------------------
 
@@ -796,6 +920,12 @@ int main() {
     RUN_TEST(test_header_different_record_type);
     RUN_TEST(test_header_independent_configuration);
     RUN_TEST(test_recreate_writes_new_header);
+
+    // Successful read header
+    RUN_TEST(test_read_created_header);
+    RUN_TEST(test_read_independently_written_header);
+    RUN_TEST(test_read_header_with_records);
+    RUN_TEST(test_read_header_repeatedly);
 
     return UNITY_END();
 }
