@@ -1,16 +1,17 @@
 // record_store.h
 #pragma once
 
+#include <cerrno>
 #include <string>
+#include <cstring>
 #include <cstddef>
 #include <cstdint>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
-#include "logging/logger.h"   // how to log??
 #include "record_file_header.h"
-#include "logging/logger.h"
+#include "logging/logger.h"  
 
 static constexpr char TAG[] = "RecordStore";    // Logging
 
@@ -60,13 +61,18 @@ bool close_file(int fd) {
 
 template <typename T>
 bool RecordStore<T>::create() {
-    log_info(TAG, "Hello from create()");
+    // Attempt to open in create mode, fail if it exists
     int fd = ::open(
         _path.c_str(),
         O_WRONLY | O_CREAT | O_EXCL, 
         S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH   //0644
     );
     if (fd < 0) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Cannot create '%s'",
+             _path.c_str()
+        );
         return false;
     }
 
@@ -75,7 +81,6 @@ bool RecordStore<T>::create() {
     const bool closed = ::close(fd) == 0;
 
     if (!written || !closed) {
-        // log it
         ::unlink(_path.c_str());
         return false;
     }
@@ -92,29 +97,25 @@ bool RecordStore<T>::remove() {
 template <typename T>
 bool RecordStore<T>::write_header(int fd) const {
     RecordFileHeader header {};
-    //     MAGIC,
-    //     RECORD_HEADER_VERSION,
-    //     _record_version,
-    //     _record_type,
-    //     _record_size
-    // };
     header.magic = MAGIC;
     header.header_version = RECORD_HEADER_VERSION;
     header.record_version = _record_version;
     header.record_type = _record_type;
     header.record_size = record_size();
-    // off_t pos = lseek(fd, 0, SEEK_CUR);
-    // if (pos != 0) {
-    //     // log_error(TAG, "Write header seek failed ");
-    //     return false;
-    // }
 
     ssize_t bytes_written = ::write(
         fd,
         &header,
-        // reinterpret_cast<const uint8_t *>(&header), 
         sizeof(header)
     );
+
+    if (bytes_written < 0) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Error writing header to '%s'",
+             _path.c_str()
+        );
+    }
 
     return bytes_written == static_cast<ssize_t>(sizeof(header));
 }

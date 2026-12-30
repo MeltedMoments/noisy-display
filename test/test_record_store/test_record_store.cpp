@@ -11,6 +11,7 @@
 
 #include "storage/record_store.h"
 #include "storage/record_file_header.h"
+#include "logging/logger.h"
 
 struct ClimateReading {
     uint32_t timestamp;

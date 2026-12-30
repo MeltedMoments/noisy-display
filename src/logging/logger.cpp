@@ -2,6 +2,9 @@
 
 #include <atomic>
 #include <array>
+#include <cstdarg>
+
+#include "logger.h"
 #include "component_log_levels.h"
 
 static std::atomic<LogLevel> current_log_level = DEFAULT_LOG_LEVEL;
@@ -25,6 +28,40 @@ static_assert(
     "Log level names table does not match LogLevel enum"
 );
 
+
+//--------------------------------
+// 
+//--------------------------------
+
+void log_message_with_errno(
+    LogLevel level,
+    const char* tag,
+    const char* file,
+    int line,
+    const char* function,
+    int error,
+    const char* format,
+    ...
+) {
+    char message[256];
+
+    va_list args;
+    va_start(args, format);
+    vsnprintf(message, sizeof(message), format, args);
+    va_end(args);
+
+    log_message(
+        level,
+        tag,
+        file, 
+        line, 
+        function,
+        "%s: [%d] %s",
+        message,
+        error,
+        std::strerror(error)
+    );
+}
 
 //--------------------------------
 // LogLevel to string converions

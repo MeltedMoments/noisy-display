@@ -43,23 +43,44 @@ constexpr LogLevel COMPILE_LOG_LEVEL =
         } \
     } while (0)
 
+#define LOG_IMPL_ERRNO(level, tag, error, ...) \
+    do { \
+        if (level <= COMPILE_LOG_LEVEL) { \
+            const char* const log_impl_tag = (tag); \
+            if (is_log_enabled(log_impl_tag, level)) { \
+                log_message_with_errno( \
+                    level, \
+                    log_impl_tag, \
+                    __FILE__, \
+                    __LINE__, \
+                    __func__, \
+                    error, \
+                    __VA_ARGS__ \
+                ); \
+            } \
+        } \
+    } while (0)
+
 // Somewhat unconventional, but use lowercase for our logging macros
-#define log_error(tag, ...)                 \
+#define log_error(tag, ...) \
     LOG_IMPL(LogLevel::ERROR, tag, __VA_ARGS__)
 
-#define log_warning(tag, ...)               \
+#define log_error_with_errno(tag, error, ...) \
+    LOG_IMPL_ERRNO(LogLevel::ERROR, tag, error, __VA_ARGS__)
+
+#define log_warning(tag, ...) \
     LOG_IMPL(LogLevel::WARNING, tag, __VA_ARGS__)
 
-#define log_info(tag, ...)                  \
+#define log_info(tag, ...) \
     LOG_IMPL(LogLevel::INFO, tag, __VA_ARGS__)
 
-#define log_debug(tag, ...)                 \
+#define log_debug(tag, ...) \
     LOG_IMPL(LogLevel::DEBUG, tag, __VA_ARGS__)
 
-#define log_verbose(tag, ...)               \
+#define log_verbose(tag, ...) \
     LOG_IMPL(LogLevel::VERBOSE, tag, __VA_ARGS__)
 
-#define log_trace(tag, ...)                 \
+#define log_trace(tag, ...) \
     LOG_IMPL(LogLevel::TRACE, tag, __VA_ARGS__)
 
 // Custom backend 
@@ -69,6 +90,17 @@ void log_message(
     const char* file,
     int line,
     const char* function,
+    const char* format,
+    ...
+);
+
+void log_message_with_errno(
+    LogLevel level,
+    const char* tag,
+    const char* file,
+    int line,
+    const char* function,
+    int error,
     const char* format,
     ...
 );
