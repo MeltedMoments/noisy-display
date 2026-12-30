@@ -232,18 +232,6 @@ bool RecordStore<T>::is_header_valid() const {
 
 template <typename T>
 bool RecordStore<T>::is_header_valid(const RecordFileHeader& header) const {
-// static bool is_header_valid(
-//     File& file, 
-//     std::array<char, 4> magic,
-//     uint16_t record_version,
-//     uint32_t record_type,
-//     uint32_t record_size
-// ) {
-//     RecordFileHeader header {};
-//     if (!read_header(file, header)) {
-//         return false;
-//     }
-
     if (header.magic != MAGIC) {
         log_error(TAG, "Invalid record file signature");
         return false;
@@ -293,12 +281,45 @@ std::size_t RecordStore<T>::record_count() const {
 
 template <typename T>
 bool RecordStore<T>::append(const T& record) {
-    return false;
+    return append(&record, 1);
 }
 
 template <typename T>
 bool RecordStore<T>::append(const T* records, std::size_t count) {
-    return false;
+    int fd = ::open(_path.c_str(), O_WRONLY | O_APPEND) ;
+    if (fd < 0) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Cannot open '%s'",
+             _path.c_str()
+        );
+        return false;
+    }
+
+    const std::size_t bytes_to_write = count * sizeof(T);
+    ssize_t bytes_written = ::write(
+        fd,
+        records,
+        bytes_to_write
+    );
+
+    bool written = false;
+    if (bytes_written < 0) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Error writing records to '%s'",
+             _path.c_str()
+        );
+    } else if (bytes_written != bytes_to_write) {
+        log_error(TAG, "Incomplete write, bytes written %zu, should be %zu",
+            bytes_written, bytes_to_write
+        );
+    } else {
+        written = true;
+    }
+    const bool closed = close_file(fd);
+
+    return written && closed;
 }
 
 

@@ -78,6 +78,68 @@ static void test_append_single_record() {
     assert_file_contents(readings, 1);
 }
 
+static void test_append_single_records_repeatedly() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    for (std::size_t i = 0; i < 5; ++i) {
+        TEST_ASSERT_TRUE(store.append(readings[i]));
+
+        assert_file_contents(readings, i + 1);
+    }
+}
+
+static void test_append_multiple_records() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+    TEST_ASSERT_TRUE(store.append(readings, 5));
+
+    assert_file_contents(readings, 5);
+}
+
+static void test_append_multiple_batches() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    TEST_ASSERT_TRUE(store.append(readings, 2));
+    assert_file_contents(readings, 2);
+
+    TEST_ASSERT_TRUE(store.append(readings + 2, 3));
+    assert_file_contents(readings, 5);
+}
+
+static void test_append_mixed_single_and_multiple() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    TEST_ASSERT_TRUE(store.append(readings[0]));
+    TEST_ASSERT_TRUE(store.append(readings + 1, 3));
+    TEST_ASSERT_TRUE(store.append(readings[4]));
+
+    assert_file_contents(readings, 5);
+}
+
+static void test_append_after_object_recreation() {
+    {
+        auto store = make_climate_store();
+
+        TEST_ASSERT_TRUE(store.create());
+        TEST_ASSERT_TRUE(store.append(readings, 2));
+    }
+
+    {
+        auto store = make_climate_store();
+
+        TEST_ASSERT_TRUE(store.append(readings + 2, 3));
+    }
+
+    assert_file_contents(readings, 5);
+}
+
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -85,4 +147,9 @@ static void test_append_single_record() {
 void run_append_tests() {    
     // 
     RUN_TEST(test_append_single_record);
+    RUN_TEST(test_append_single_records_repeatedly);
+    RUN_TEST(test_append_multiple_records);
+    RUN_TEST(test_append_multiple_batches);
+    RUN_TEST(test_append_mixed_single_and_multiple);
+    RUN_TEST(test_append_after_object_recreation);
 }
