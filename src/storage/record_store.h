@@ -10,6 +10,9 @@
 
 #include "utilities/logger.h"   // how to log??
 #include "record_file_header.h"
+#include "utilities/logger.h"
+
+static constexpr char TAG[] = "RecordStore";    // Logging
 
 template <typename T>
 class RecordStore {
@@ -57,6 +60,7 @@ bool close_file(int fd) {
 
 template <typename T>
 bool RecordStore<T>::create() {
+    log_info(TAG, "Hello from create()");
     int fd = ::open(
         _path.c_str(),
         O_WRONLY | O_CREAT | O_EXCL, 
