@@ -58,7 +58,6 @@ private:
     bool write_header(int fd) const;
     bool read_header(int fd, RecordFileHeader& header) const;
     bool is_header_valid(const RecordFileHeader& header) const;
-    // bool valid_size(std::size_t filesize) const;
 };
 
 template <typename T>
@@ -80,7 +79,6 @@ bool RecordStore<T>::close_file(int fd) const {
     }
     return closed;
 }
-
 
 template <typename T>
 bool RecordStore<T>::open_existing_file(int& fd, int oflag) const {
@@ -174,15 +172,6 @@ bool RecordStore<T>::read_header(RecordFileHeader& header) const {
     if (!open_existing_file(fd, O_RDONLY)) {
         return false;
     }
-    // int fd = ::open(_path.c_str(), O_RDONLY);
-    // if (fd < 0) {
-    //     const int error = errno;
-    //     log_error_with_errno(TAG, error, 
-    //         "Cannot open '%s'",
-    //          _path.c_str()
-    //     );
-    //     return false;
-    // }
 
     const bool read = read_header(fd, header);
     const bool closed = close_file(fd);
@@ -306,19 +295,14 @@ bool RecordStore<T>::append(const T& record) {
 
 template <typename T>
 bool RecordStore<T>::append(const T* records, std::size_t count) {
+    // if (records == nullptr && count == 0) {
+    //     return false;
+    // }
+
     int fd {};
     if (!open_existing_file(fd, O_WRONLY | O_APPEND)) {
         return false;
     }
-    // int fd = ::open(_path.c_str(), O_WRONLY | O_APPEND) ;
-    // if (fd < 0) {
-    //     const int error = errno;
-    //     log_error_with_errno(TAG, error, 
-    //         "Cannot open '%s'",
-    //          _path.c_str()
-    //     );
-    //     return false;
-    // }
 
     const std::size_t bytes_to_write = count * sizeof(T);
     ssize_t bytes_written = ::write(

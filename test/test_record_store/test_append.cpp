@@ -141,15 +141,56 @@ static void test_append_after_object_recreation() {
 }
 
 // --------------------------------------------------
+// Argument boundary
+// --------------------------------------------------
+
+static void test_append_zero_records() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+    TEST_ASSERT_TRUE(store.append(readings, 2));
+
+    TEST_ASSERT_TRUE(store.append(readings, 0));
+
+    assert_file_contents(readings, 2);
+}
+
+static void test_append_null_zero_records() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    TEST_ASSERT_TRUE(store.append(nullptr, 0));
+
+    assert_file_contents(nullptr, 0);
+}
+
+static void test_append_null_positive_count() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+    TEST_ASSERT_TRUE(store.append(readings[0]));
+
+    TEST_ASSERT_FALSE(store.append(nullptr, 1));
+
+    assert_file_contents(readings, 1);
+}
+
+// --------------------------------------------------
 // Test runner
 // --------------------------------------------------
 
 void run_append_tests() {    
-    // 
+    // successful append
     RUN_TEST(test_append_single_record);
     RUN_TEST(test_append_single_records_repeatedly);
     RUN_TEST(test_append_multiple_records);
     RUN_TEST(test_append_multiple_batches);
     RUN_TEST(test_append_mixed_single_and_multiple);
     RUN_TEST(test_append_after_object_recreation);
+
+    // argument boundary
+    RUN_TEST(test_append_zero_records);
+    RUN_TEST(test_append_null_zero_records);
+    RUN_TEST(test_append_null_positive_count);
 }

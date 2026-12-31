@@ -2112,7 +2112,7 @@ Then start working on the RecordStore class
     - [x] header definition and writing
     - [x] header reading
     - [x] header validation
-- [] File size, record count and alignment
+- [x] File size, record count and alignment
 - [] Appending single and multiple records
 - [] Reading records by index, first and last
 - [] Boundary conditions and invalid operations
@@ -2147,6 +2147,32 @@ Then start working on the RecordStore class
 - [x] Test actual logging output and filtering natively.
 - [x] Introduce logging into RecordStore.
 
+- logging reorged and fixed, moved stuff around and added logging_native
+- working on record-store: create() with header working
+- but tests need reorg, before moving on
+
+- [x] reorg test-record-store
+- [x] rewrite ? metadata tests
+- [x] move on to file size tests
+
+### eod
+- didn't get quite as much done as I would have liked, but too tired to finish
+- logger reorganised
+- test-record-store reorganised (and much saner)
+- completed header and metadata tests
+- working on append
+- successful-appends work, but getting stuck on nullptr and count=0
+
+### next time
+- sort out nullptr and count=0
+- [] complete boundary tests
+- [] invalid destination
+
+## 20261231
+- yeah, I think I was just super tired, nullptr/count=0 is simple enough
+- make sure the file is valid and aligned before attempting to write
+- starting to get curious about a RAII implementation, poss a worthwhile sidetrack?
+- start to throw together a design-notes.md. The "contracts" are a good idea to centralise
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
