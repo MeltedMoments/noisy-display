@@ -370,7 +370,7 @@ bool RecordStore<T>::append(const T* records, std::size_t count) {
     if (count == 0) {
         return true;
     }
-    
+
     const std::size_t bytes_to_write = count * sizeof(T);
     int fd {};
     if (!open_existing_file(fd, O_WRONLY | O_APPEND)) {
@@ -406,6 +406,18 @@ bool RecordStore<T>::append(const T* records, std::size_t count) {
 // --------------------------------------------------
 // Read records
 // --------------------------------------------------
+template <typename T>
+ssize_t RecordStore<T>::first(T* records, std::size_t count) const {
+    return read(0, records, count);
+}
+
+template <typename T>
+ssize_t RecordStore<T>::last(T* records, std::size_t count) const {
+    std::size_t rec_count = record_count();
+    std::size_t start_index = count > rec_count ? 0 : rec_count - count;
+    return read(start_index, records, count);
+}
+
 
 template <typename T>
 ssize_t RecordStore<T>::read(

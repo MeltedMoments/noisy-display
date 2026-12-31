@@ -267,6 +267,96 @@ static void test_read_partial_tail() {
     );
 }
 
+
+// --------------------------------------------------
+// Read first records
+// --------------------------------------------------
+static void test_first_records() {
+    create_read_test_file();
+
+    auto store = make_climate_store();
+    ClimateReading results[3] {};
+
+    TEST_ASSERT_EQUAL_INT(3, store.first(results, 3));
+
+    assert_readings_equal(readings, results, 3);
+}
+
+static void test_first_all_records() {
+    create_read_test_file();
+
+    auto store = make_climate_store();
+    ClimateReading results[5] {};
+
+    TEST_ASSERT_EQUAL_INT(5, store.first(results, 5));
+
+    assert_readings_equal(readings, results, 5);
+}
+
+static void test_first_more_than_available() {
+    create_read_test_file(2);
+
+    auto store = make_climate_store();
+    ClimateReading results[3] {
+        sentinel, sentinel, sentinel
+    };
+
+    TEST_ASSERT_EQUAL_INT(2, store.first(results, 3));
+
+    assert_readings_equal(readings, results, 2);
+    assert_readings_equal(&sentinel, results + 2, 1);
+}
+
+// --------------------------------------------------
+// Last records
+// --------------------------------------------------
+static void test_last_single_record() {
+    create_read_test_file();
+
+    auto store = make_climate_store();
+    ClimateReading result {};
+
+    TEST_ASSERT_EQUAL_INT(1, store.last(&result, 1));
+
+    assert_readings_equal(readings + 4, &result, 1);
+}
+
+static void test_last_records() {
+    create_read_test_file();
+
+    auto store = make_climate_store();
+    ClimateReading results[3] {};
+
+    TEST_ASSERT_EQUAL_INT(3, store.last(results, 3));
+
+    assert_readings_equal(readings + 2, results, 3);
+}
+
+static void test_last_all_records() {
+    create_read_test_file();
+
+    auto store = make_climate_store();
+    ClimateReading results[5] {};
+
+    TEST_ASSERT_EQUAL_INT(5, store.last(results, 5));
+
+    assert_readings_equal(readings, results, 5);
+}
+
+static void test_last_more_than_available() {
+    create_read_test_file(2);
+
+    auto store = make_climate_store();
+    ClimateReading results[3] {
+        sentinel, sentinel, sentinel
+    };
+
+    TEST_ASSERT_EQUAL_INT(2, store.last(results, 3));
+
+    assert_readings_equal(readings, results, 2);
+    assert_readings_equal(&sentinel, results + 2, 1);
+}
+
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -291,11 +381,15 @@ void run_read_tests() {
     RUN_TEST(test_read_invalid_header);
     RUN_TEST(test_read_incomplete_header);
     RUN_TEST(test_read_partial_tail);
-    // RUN_TEST(test_append_wrong_record_type);
-    // RUN_TEST(test_append_wrong_record_size);
-    // RUN_TEST(test_append_partial_tail);
-    // RUN_TEST(test_append_directory);
-    // RUN_TEST(test_append_zero_records_missing_file);
-    // RUN_TEST(test_append_zero_records_invalid_header);
-    // RUN_TEST(test_append_zero_records_unaligned_file);
+
+    // first records
+    RUN_TEST(test_first_records);
+    RUN_TEST(test_first_all_records);
+    RUN_TEST(test_first_more_than_available);
+
+    // last records
+    RUN_TEST(test_last_single_record);
+    RUN_TEST(test_last_records);
+    RUN_TEST(test_last_all_records);
+    RUN_TEST(test_last_more_than_available);
 }
