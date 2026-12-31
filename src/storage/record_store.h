@@ -203,7 +203,7 @@ bool RecordStore<T>::read_header(int fd, RecordFileHeader& header) const {
     }
 
     if (bytes_read != sizeof(header)) {
-        log_error(TAG, "Incomplete header record, bytes read %zu, should be %zu", 
+        log_error(TAG, "Incomplete header record, bytes read %zd, should be %zu", 
             bytes_read, sizeof(header));
         return false;
     }
@@ -293,7 +293,6 @@ bool RecordStore<T>::is_aligned() const {
     return (filesize - headersize) % record_size() == 0;
 }
 
-
 template <typename T>
 std::size_t RecordStore<T>::record_count() const {
     const std::size_t filesize = file_size();
@@ -322,13 +321,16 @@ bool RecordStore<T>::append(const T* records, std::size_t count) {
 
     // check for potential overflow
     const std::size_t bytes_to_write = count * sizeof(T);
-    if (count != 0 && bytes_to_write / count != sizeof(T)) {
+    if (count > static_cast<std::size_t>(
+            std::numeric_limits<ssize_t>::max()
+        ) / record_size()) {
+        // if (count != 0 && bytes_to_write / count != sizeof(T)) {
         log_warning(TAG, "Unreasonable count %zu", count);
         return false;
     }
 
     // Does the recordstore have a valid header and aligned correctly?
-    // is there a valid existing file?
+    // this opens and closes so prob won't work in multi-thread
     if (! is_header_valid()) {
         log_warning(TAG, "The RecordStore %s header is invalid", _path.c_str());
         return false;
@@ -341,8 +343,11 @@ bool RecordStore<T>::append(const T* records, std::size_t count) {
 
     // Check the parameters
     // passing a nullptr with count 0 is valid (and then there's nothing to do)
+    if (count == 0) {
+        return true;
+    }
     if (records == nullptr) {
-        return count == 0;
+        return false;
     }
 
     // Finally, write the records
@@ -365,14 +370,13 @@ bool RecordStore<T>::append(const T* records, std::size_t count) {
              _path.c_str()
         );
     } else if (bytes_written != bytes_to_write) {
-        log_error(TAG, "Incomplete write, bytes written %zu, should be %zu",
+        log_error(TAG, "Incomplete write, bytes written %zd, should be %zu",
             bytes_written, bytes_to_write
         );
     } else {
         written = true;
     }
 
-    // could close immediately after the write() but then errno would be confused?  or could check and save errno immediately after write()?
     const bool closed = close_file(fd);
 
     return written && closed;

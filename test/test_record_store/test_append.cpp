@@ -332,11 +332,15 @@ static void test_append_zero_records_missing_file() {
 static void test_append_zero_records_invalid_header() {
     auto header = make_test_header();
     ++header.record_size;
+    write_test_bytes(
+        first_path.c_str(), &header, sizeof(header)
+    );
 
     auto store = make_climate_store();
 
     TEST_ASSERT_FALSE(store.append(nullptr, 0));
-    TEST_ASSERT_FALSE(file_exists(first_path.c_str()));
+    TEST_ASSERT_TRUE(file_exists(first_path.c_str()));
+    TEST_ASSERT_EQUAL_UINT(sizeof(header), store.file_size());
 }
 
 static void test_append_zero_records_unaligned_file() {
