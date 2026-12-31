@@ -147,3 +147,15 @@ There are a few deliberate design decisions here:
 
 Notice an important difference from appending: I would allow reading from an unaligned file.
 The limitation of our chosen return type is that zero can mean either an empty result or an error. For now, our logging provides diagnostic information.
+
+| Condition                            | Return value          |
+| ------------------------------------ | --------------------- |
+| Request three of five records        | 3                     |
+| Request ten of five records          | 5                     |
+| Header-only file                     | 0                     |
+| Zero count, valid file               | 0                     |
+| Null pointer, zero count, valid file | 0                     |
+| Null pointer, positive count         | \-1                   |
+| Missing file                         | \-1                   |
+| Invalid header                       | \-1                   |
+| Partial trailing record              | Complete records only |

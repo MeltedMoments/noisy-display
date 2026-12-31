@@ -4,6 +4,8 @@
 #include <cerrno>
 #include <string>
 #include <cstring>
+#include <algorithm>
+#include <limits>
 #include <cstddef>
 #include <cstdint>
 #include <cinttypes>
@@ -49,6 +51,8 @@ public:
     bool append(const T* records, std::size_t count);
 
     ssize_t read(std::size_t start_index, T* records, std::size_t count) const;
+    ssize_t first(T* records, std::size_t count) const;
+    ssize_t last(T* records, std::size_t count) const;    
 private:
     static constexpr char TAG[] = "RecordStore";    // Logging
     std::string _path;
@@ -60,7 +64,7 @@ private:
     bool write_header(int fd) const;
     bool read_header(int fd, RecordFileHeader& header) const;
     bool is_header_valid(const RecordFileHeader& header) const;
-    bool is_file_valid(const T* records, std::size_t count, bool check_alignment = false) const;
+    bool validate_request(const T* records, std::size_t count, bool check_alignment = false) const;
 };
 
 // --------------------------------------------------
@@ -307,7 +311,7 @@ std::size_t RecordStore<T>::record_count() const {
 }
 
 template <typename T>
-bool RecordStore<T>::is_file_valid(
+bool RecordStore<T>::validate_request(
     const T* records, 
     std::size_t count, 
     bool check_alignment
@@ -360,10 +364,13 @@ bool RecordStore<T>::append(const T& record) {
 
 template <typename T>
 bool RecordStore<T>::append(const T* records, std::size_t count) {
-    if (! is_file_valid(records, count, true)) {
+    if (! validate_request(records, count, true)) {
         return false;
     }
-
+    if (count == 0) {
+        return true;
+    }
+    
     const std::size_t bytes_to_write = count * sizeof(T);
     int fd {};
     if (!open_existing_file(fd, O_WRONLY | O_APPEND)) {
@@ -406,11 +413,9 @@ ssize_t RecordStore<T>::read(
     T* records, 
     std::size_t count
 ) const {
-    if (! is_file_valid(records, count)) {
+    if (! validate_request(records, count)) {
         return -1;
     }
-
-    const std::size_t bytes_to_read = count * sizeof(T);
 
     // Check the start index against the number of available records
     const std::size_t rec_count = record_count();
@@ -423,6 +428,7 @@ ssize_t RecordStore<T>::read(
     // Clamp the count, calculate the offset
     std::size_t available = std::min(rec_count - start_index, count);
     off_t offset = header_size() + start_index * record_size();
+    const std::size_t bytes_to_read = available * sizeof(T);
 
     // Finally, attempt to read the records
     int fd {};
@@ -439,6 +445,7 @@ ssize_t RecordStore<T>::read(
              _path.c_str(),
              offset
         );
+        close_file(fd);
         return -1;
     }
 
@@ -448,6 +455,7 @@ ssize_t RecordStore<T>::read(
              _path.c_str(),
              offset
         );
+        close_file(fd);
         return -1;
     }
 
@@ -460,6 +468,7 @@ ssize_t RecordStore<T>::read(
             "Cannot read '%s'",
              _path.c_str()
         );
+        close_file(fd);
         return -1;     
     }
 
@@ -468,5 +477,6 @@ ssize_t RecordStore<T>::read(
             bytes_read, bytes_to_read);
     }
 
+    const bool closed = close_file(fd);
     return bytes_read / record_size();
 }
