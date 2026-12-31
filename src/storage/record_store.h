@@ -60,6 +60,10 @@ private:
     bool is_header_valid(const RecordFileHeader& header) const;
 };
 
+// --------------------------------------------------
+// CRUD functions
+// --------------------------------------------------
+
 template <typename T>
 bool RecordStore<T>::exists() const {
     struct stat info {};   
@@ -138,6 +142,10 @@ bool RecordStore<T>::remove() {
     return true;
 }
 
+// --------------------------------------------------
+// RecordStore header
+// --------------------------------------------------
+
 // caller must pass a newly opened file-descriptor, positioned at the beginning
 template <typename T>
 bool RecordStore<T>::write_header(int fd) const {
@@ -205,36 +213,6 @@ bool RecordStore<T>::read_header(int fd, RecordFileHeader& header) const {
 }
 
 template <typename T>
-std::size_t RecordStore<T>::file_size() const {
-    struct stat info {};
-
-    const int result = ::stat(_path.c_str(), &info);
-
-    if (result < 0) {
-        const int error = errno;
-        log_error_with_errno(TAG, error, 
-            "Could not get file info '%s'",
-             _path.c_str()
-        );
-        return 0;  
-    }
-
-    return S_ISREG(info.st_mode)
-        ? static_cast<std::size_t>(info.st_size)
-        : 0;
-}
-
-template <typename T>
-bool RecordStore<T>::is_aligned() const {
-    const std::size_t filesize = file_size();
-    const std::size_t headersize = header_size();
-    if (filesize < headersize) {
-        return false;
-    }
-    return (filesize - headersize) % record_size() == 0;
-}
-
-template <typename T>
 bool RecordStore<T>::is_header_valid() const {
     return false;
 }
@@ -277,6 +255,42 @@ bool RecordStore<T>::is_header_valid(const RecordFileHeader& header) const {
     return true;
 }
 
+
+// --------------------------------------------------
+// RecordStore characteristics
+// --------------------------------------------------
+
+template <typename T>
+std::size_t RecordStore<T>::file_size() const {
+    struct stat info {};
+
+    const int result = ::stat(_path.c_str(), &info);
+
+    if (result < 0) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Could not get file info '%s'",
+             _path.c_str()
+        );
+        return 0;  
+    }
+
+    return S_ISREG(info.st_mode)
+        ? static_cast<std::size_t>(info.st_size)
+        : 0;
+}
+
+template <typename T>
+bool RecordStore<T>::is_aligned() const {
+    const std::size_t filesize = file_size();
+    const std::size_t headersize = header_size();
+    if (filesize < headersize) {
+        return false;
+    }
+    return (filesize - headersize) % record_size() == 0;
+}
+
+
 template <typename T>
 std::size_t RecordStore<T>::record_count() const {
     const std::size_t filesize = file_size();
@@ -287,6 +301,9 @@ std::size_t RecordStore<T>::record_count() const {
     return (filesize - headersize) / record_size();
 }
 
+// --------------------------------------------------
+// Append records
+// --------------------------------------------------
 
 template <typename T>
 bool RecordStore<T>::append(const T& record) {
