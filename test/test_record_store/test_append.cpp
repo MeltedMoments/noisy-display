@@ -333,11 +333,31 @@ static void test_append_zero_records_invalid_header() {
     auto header = make_test_header();
     ++header.record_size;
 
-    // assert_append_rejected(&header, sizeof(header));
     auto store = make_climate_store();
 
     TEST_ASSERT_FALSE(store.append(nullptr, 0));
     TEST_ASSERT_FALSE(file_exists(first_path.c_str()));
+}
+
+static void test_append_zero_records_unaligned_file() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    // Independently write an incomplete record.
+    FILE* file = std::fopen(first_path.c_str(), "ab");
+    TEST_ASSERT_NOT_NULL(file);
+    constexpr std::size_t tail_size = 5;
+
+    TEST_ASSERT_EQUAL_UINT(
+        tail_size,
+        std::fwrite(&readings[0], 1, tail_size, file)
+    );
+
+    TEST_ASSERT_EQUAL_INT(0, std::fclose(file));
+
+    TEST_ASSERT_FALSE(store.append(nullptr, 0));
+    TEST_ASSERT_TRUE(file_exists(first_path.c_str()));
 }
 
 // --------------------------------------------------
@@ -372,4 +392,6 @@ void run_append_tests() {
     RUN_TEST(test_append_partial_tail);
     RUN_TEST(test_append_directory);
     RUN_TEST(test_append_zero_records_missing_file);
+    RUN_TEST(test_append_zero_records_invalid_header);
+    RUN_TEST(test_append_zero_records_unaligned_file);
 }

@@ -315,13 +315,12 @@ bool RecordStore<T>::append(const T& record) {
 
 template <typename T>
 bool RecordStore<T>::append(const T* records, std::size_t count) {
-    // Check the parameters
-    // passing a nullptr with count 0 is valid (and then there's nothing to do)
-    if (records == nullptr) {
-        return count == 0;
+    // Has the file been created?
+    if (! exists()) {
+        return false;
     }
 
-    // check for overflow
+    // check for potential overflow
     const std::size_t bytes_to_write = count * sizeof(T);
     if (count != 0 && bytes_to_write / count != sizeof(T)) {
         log_warning(TAG, "Unreasonable count %zu", count);
@@ -329,14 +328,21 @@ bool RecordStore<T>::append(const T* records, std::size_t count) {
     }
 
     // Does the recordstore have a valid header and aligned correctly?
+    // is there a valid existing file?
     if (! is_header_valid()) {
         log_warning(TAG, "The RecordStore %s header is invalid", _path.c_str());
         return false;
     }
 
     if (! is_aligned()) {
-        log_warning(TAG, "The RecordStore %s is invalid", _path.c_str());
+        log_warning(TAG, "The RecordStore %s is unaligned", _path.c_str());
         return false;
+    }
+
+    // Check the parameters
+    // passing a nullptr with count 0 is valid (and then there's nothing to do)
+    if (records == nullptr) {
+        return count == 0;
     }
 
     // Finally, write the records
