@@ -2178,10 +2178,21 @@ Then start working on the RecordStore class
 ```
 $ cd playground
 # create raii.cpp
-$ clang++ -std=c++17 -Wall -Wextra -g raii.cpp -o raii
-$ ./raii
-*
+$ clang++ -std=c++17 -Wall -Wextra -g raii.cpp -o raii && ./raii
 ```
+
+### getting to grips with RAII
+- have made FileDescriptor into a RAII class
+- now to integrate it into RecordStore
+
+- [x] Include FileDescriptor and resolve header/linkage issues
+- [] Convert public read_header()
+- [] Convert read()
+- [] Convert append()
+- [] Convert create()
+- [] Remove obsolete descriptor-management helpers
+- [] Run full native test suite
+- [] Verify on Heron
 
 
 # ===> I AM HERE MARKER HERE AM I <===

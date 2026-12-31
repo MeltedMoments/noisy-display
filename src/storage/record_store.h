@@ -15,6 +15,7 @@
 #include <type_traits>
 
 #include "record_file_header.h"
+#include "file_descriptor.h"
 #include "logging/logger.h"  
 
 template <typename T>
@@ -183,16 +184,42 @@ bool RecordStore<T>::write_header(int fd) const {
 // public function: opens file, reads header, closes file
 template <typename T>
 bool RecordStore<T>::read_header(RecordFileHeader& header) const {
-    int fd {};
-    if (!open_existing_file(fd, O_RDONLY)) {
+    FileDescriptor file{
+        ::open(_path.c_str(), O_RDONLY)
+    };
+
+    if (!file.is_valid()) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Cannot open '%s'",
+             _path.c_str()
+        );
         return false;
     }
+    // int fd {};
+    // if (!open_existing_file(fd, O_RDONLY)) {
+    //     return false;
+    // }
 
-    const bool read = read_header(fd, header);
-    const bool closed = close_file(fd);
+    const bool read = read_header(file.get(), header);
+    const bool closed = file.close();
 
     return read && closed;
 }
+
+// // public function: opens file, reads header, closes file
+// template <typename T>
+// bool RecordStore<T>::read_header(RecordFileHeader& header) const {
+//     int fd {};
+//     if (!open_existing_file(fd, O_RDONLY)) {
+//         return false;
+//     }
+
+//     const bool read = read_header(fd, header);
+//     const bool closed = close_file(fd);
+
+//     return read && closed;
+// }
 
 // private overload: read header from already-opened file descriptor
 // caller must pass a newly opened file-descriptor, positioned at the beginning
