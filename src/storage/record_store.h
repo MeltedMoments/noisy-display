@@ -214,6 +214,10 @@ bool RecordStore<T>::read_header(int fd, RecordFileHeader& header) const {
 
 template <typename T>
 bool RecordStore<T>::is_header_valid() const {
+    RecordFileHeader header {};
+    if (read_header(header)) {
+        return is_header_valid(header);
+    }
     return false;
 }
 
@@ -311,45 +315,33 @@ bool RecordStore<T>::append(const T& record) {
 
 template <typename T>
 bool RecordStore<T>::append(const T* records, std::size_t count) {
-    // Open the file and check that it is aligned
-    int fd {};
-    if (!open_existing_file(fd, O_WRONLY | O_APPEND)) {
+    // Check the parameters
+    // passing a nullptr with count 0 is valid (and then there's nothing to do)
+    if (records == nullptr) {
+        return count == 0;
+    }
+
+    // check for overflow
+    const std::size_t bytes_to_write = count * sizeof(T);
+    if (count != 0 && bytes_to_write / count != sizeof(T)) {
+        log_warning(TAG, "Unreasonable count %zu", count);
+        return false;
+    }
+
+    // Does the recordstore have a valid header and aligned correctly?
+    if (! is_header_valid()) {
+        log_warning(TAG, "The RecordStore %s header is invalid", _path.c_str());
         return false;
     }
 
     if (! is_aligned()) {
-        log_warning(TAG, "The RecordStore is not aligned correctly");
-        close_file(fd);
+        log_warning(TAG, "The RecordStore %s is invalid", _path.c_str());
         return false;
     }
 
-    // Check the parameters, passing a nullptr with count 0 is valid
-    // std::size_t param_count = sizeof(T) / record_size();
-    // log_info(TAG, "T %zu rec-size %zu", sizeof(T), record_size());
-    // log_info(TAG, "count %zu param %zu", count, param_count);
-    if (records == nullptr) {
-        close_file(fd);
-        return count == 0;
-    }
-
-    // std::size_t param_count = sizeof(T) / record_size();
-    // log_info(TAG, "T %zu rec-size %zu", sizeof(T), record_size());
-    // log_info(TAG, "count %zu param %zu", count, param_count);
-    // if (count >= param_count) {
-    //     close_file(fd);
-    //     return false;
-    // }
-
-// x = a * b;
-// if (a != 0 && x / a != b) {
-//     // overflow handling
-// }
     // Finally, write the records
-    const std::size_t bytes_to_write = count * sizeof(T);
-    // check for overflow
-    if (count != 0 && bytes_to_write / count != sizeof(T)) {
-        log_warning(TAG, "Unreasonable count %zu", count);
-        close_file(fd);
+    int fd {};
+    if (!open_existing_file(fd, O_WRONLY | O_APPEND)) {
         return false;
     }
     ssize_t bytes_written = ::write(
@@ -358,6 +350,7 @@ bool RecordStore<T>::append(const T* records, std::size_t count) {
         bytes_to_write
     );
 
+    // check whether the records were completely written
     bool written = false;
     if (bytes_written < 0) {
         const int error = errno;
@@ -372,6 +365,8 @@ bool RecordStore<T>::append(const T* records, std::size_t count) {
     } else {
         written = true;
     }
+
+    // could close immediately after the write() but then errno would be confused?  or could check and save errno immediately after write()?
     const bool closed = close_file(fd);
 
     return written && closed;

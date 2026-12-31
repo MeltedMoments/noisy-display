@@ -68,6 +68,41 @@ static void assert_file_contents(
     TEST_ASSERT_TRUE(store.is_aligned());
 }
 
+static void assert_append_rejected(
+    const void* original_data,
+    std::size_t original_size
+) {
+    write_test_bytes(
+        first_path.c_str(),
+        original_data,
+        original_size
+    );
+
+    auto store = make_climate_store();
+
+    TEST_ASSERT_FALSE(store.append(readings[0]));
+
+    TEST_ASSERT_TRUE(file_exists(first_path.c_str()));
+
+    TEST_ASSERT_EQUAL_UINT(
+        original_size, store.file_size()
+    );
+
+    FILE* file = std::fopen(first_path.c_str(), "rb");
+    TEST_ASSERT_NOT_NULL(file);
+
+    const auto* expected =
+        static_cast<const unsigned char*>(original_data);
+
+    for (std::size_t i = 0; i < original_size; ++i) {
+        TEST_ASSERT_EQUAL_INT(
+            expected[i], std::fgetc(file)
+        );
+    }
+
+    TEST_ASSERT_EQUAL_INT(EOF, std::fgetc(file));
+    TEST_ASSERT_EQUAL_INT(0, std::fclose(file));
+}
 // --------------------------------------------------
 // successful append 
 // --------------------------------------------------
@@ -194,6 +229,117 @@ static void test_append_count_overflow() {
 
     assert_file_contents(nullptr, 0);
 }
+
+// --------------------------------------------------
+// Invalid destination
+// --------------------------------------------------
+
+static void test_append_missing_file() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_FALSE(store.append(readings[0]));
+    TEST_ASSERT_FALSE(file_exists(first_path.c_str()));
+}
+
+static void test_append_empty_file() {
+    const char unused = 0;
+
+    assert_append_rejected(&unused, 0);
+}
+
+static void test_append_invalid_magic() {
+    auto header = make_test_header();
+    header.magic = {'B', 'A', 'D', '!'};
+
+    assert_append_rejected(&header, sizeof(header));
+}
+
+static void test_append_wrong_header_version() {
+    auto header = make_test_header();
+    ++header.header_version;
+
+    assert_append_rejected(&header, sizeof(header));
+}
+
+static void test_append_wrong_record_version() {
+    auto header = make_test_header();
+    ++header.record_version;
+
+    assert_append_rejected(&header, sizeof(header));
+}
+
+static void test_append_wrong_record_type() {
+    auto header = make_test_header();
+    ++header.record_type;
+
+    assert_append_rejected(&header, sizeof(header));
+}
+
+static void test_append_wrong_record_size() {
+    auto header = make_test_header();
+    ++header.record_size;
+
+    assert_append_rejected(&header, sizeof(header));
+}
+
+static void test_append_partial_tail() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    // Independently write an incomplete record.
+    FILE* file = std::fopen(first_path.c_str(), "ab");
+    TEST_ASSERT_NOT_NULL(file);
+
+    constexpr std::size_t tail_size = 5;
+
+    TEST_ASSERT_EQUAL_UINT(
+        tail_size,
+        std::fwrite(&readings[0], 1, tail_size, file)
+    );
+
+    TEST_ASSERT_EQUAL_INT(0, std::fclose(file));
+
+    TEST_ASSERT_FALSE(store.append(readings[1]));
+
+    TEST_ASSERT_EQUAL_UINT(
+        sizeof(RecordFileHeader) + tail_size,
+        store.file_size()
+    );
+
+    TEST_ASSERT_EQUAL_UINT(0, store.record_count());
+    TEST_ASSERT_FALSE(store.is_aligned());
+}
+
+static void test_append_directory() {
+    RecordStore<ClimateReading> store(
+        test_directory.c_str(),
+        CLIMATE_RECORD_TYPE,
+        CLIMATE_RECORD_VERSION
+    );
+
+    TEST_ASSERT_FALSE(store.append(readings[0]));
+    TEST_ASSERT_TRUE(dir_exists(test_directory.c_str()));
+}
+
+static void test_append_zero_records_missing_file() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_FALSE(store.append(nullptr, 0));
+    TEST_ASSERT_FALSE(file_exists(first_path.c_str()));
+}
+
+static void test_append_zero_records_invalid_header() {
+    auto header = make_test_header();
+    ++header.record_size;
+
+    // assert_append_rejected(&header, sizeof(header));
+    auto store = make_climate_store();
+
+    TEST_ASSERT_FALSE(store.append(nullptr, 0));
+    TEST_ASSERT_FALSE(file_exists(first_path.c_str()));
+}
+
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -214,4 +360,16 @@ void run_append_tests() {
 
     // overflow
     RUN_TEST(test_append_count_overflow);
+
+    // invalid destination
+    RUN_TEST(test_append_missing_file);
+    RUN_TEST(test_append_empty_file);
+    RUN_TEST(test_append_invalid_magic);
+    RUN_TEST(test_append_wrong_header_version);
+    RUN_TEST(test_append_wrong_record_version);
+    RUN_TEST(test_append_wrong_record_type);
+    RUN_TEST(test_append_wrong_record_size);
+    RUN_TEST(test_append_partial_tail);
+    RUN_TEST(test_append_directory);
+    RUN_TEST(test_append_zero_records_missing_file);
 }
