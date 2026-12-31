@@ -60,7 +60,7 @@ private:
     bool write_header(int fd) const;
     bool read_header(int fd, RecordFileHeader& header) const;
     bool is_header_valid(const RecordFileHeader& header) const;
-    bool is_valid_file(const T* records, std::size_t count, bool check_alignment = false) const;
+    bool is_file_valid(const T* records, std::size_t count, bool check_alignment = false) const;
 };
 
 // --------------------------------------------------
@@ -309,11 +309,12 @@ std::size_t RecordStore<T>::record_count() const {
 // --------------------------------------------------
 // Append records
 // --------------------------------------------------
-/// JENNIE JENNIE As yet unused, but can be called by both append() and read()?
-/// JENNIE JENNIE As yet unused, but can be called by both append() and read()?
-/// JENNIE JENNIE As yet unused, but can be called by both append() and read()?
 template <typename T>
-bool RecordStore<T>::is_valid_file(const T* records, std::size_t count, bool check_alignment) const {
+bool RecordStore<T>::is_file_valid(
+    const T* records, 
+    std::size_t count, 
+    bool check_alignment
+) const {
     // Has the file been created?
     if (! exists()) {
         return false;
@@ -327,13 +328,14 @@ bool RecordStore<T>::is_valid_file(const T* records, std::size_t count, bool che
         return false;
     }
 
-    // Does the recordstore have a valid header and aligned correctly?
+    // Does the recordstore have a valid header
     // this opens and closes so prob won't work in multi-thread
     if (! is_header_valid()) {
         log_warning(TAG, "The RecordStore %s header is invalid", _path.c_str());
         return false;
     }
 
+    // Check alignment if required
     if (check_alignment && ! is_aligned()) {
         log_warning(TAG, "The RecordStore %s is unaligned", _path.c_str());
         return false;
@@ -358,43 +360,11 @@ bool RecordStore<T>::append(const T& record) {
 
 template <typename T>
 bool RecordStore<T>::append(const T* records, std::size_t count) {
-    // Has the file been created?
-    if (! exists()) {
+    if (! is_file_valid(records, count, true)) {
         return false;
     }
 
-    // check for potential overflow
     const std::size_t bytes_to_write = count * sizeof(T);
-    if (count > static_cast<std::size_t>(
-            std::numeric_limits<ssize_t>::max()
-        ) / record_size()) {
-        // if (count != 0 && bytes_to_write / count != sizeof(T)) {
-        log_warning(TAG, "Unreasonable count %zu", count);
-        return false;
-    }
-
-    // Does the recordstore have a valid header and aligned correctly?
-    // this opens and closes so prob won't work in multi-thread
-    if (! is_header_valid()) {
-        log_warning(TAG, "The RecordStore %s header is invalid", _path.c_str());
-        return false;
-    }
-
-    if (! is_aligned()) {
-        log_warning(TAG, "The RecordStore %s is unaligned", _path.c_str());
-        return false;
-    }
-
-    // Check the parameters
-    // passing a nullptr with count 0 is valid (and then there's nothing to do)
-    if (count == 0) {
-        return true;
-    }
-    if (records == nullptr) {
-        return false;
-    }
-
-    // Finally, write the records
     int fd {};
     if (!open_existing_file(fd, O_WRONLY | O_APPEND)) {
         return false;
@@ -436,36 +406,11 @@ ssize_t RecordStore<T>::read(
     T* records, 
     std::size_t count
 ) const {
-    // Has the file been created?
-    if (! exists()) {
-        log_error(TAG, "File does not exist for RecordStore %s", _path.c_str());
+    if (! is_file_valid(records, count)) {
         return -1;
     }
 
-    // check for potential overflow
     const std::size_t bytes_to_read = count * sizeof(T);
-    if (count > static_cast<std::size_t>(
-            std::numeric_limits<ssize_t>::max()
-        ) / record_size()) {
-        log_warning(TAG, "Unreasonable count %zu", count);
-        return -1;
-    }
-
-    // Does the recordstore have a valid header?
-    // this opens and closes so prob won't work in multi-thread
-    if (! is_header_valid()) {
-        log_warning(TAG, "The RecordStore %s header is invalid", _path.c_str());
-        return -1;
-    }
-
-    // Check the parameters
-    // passing a nullptr with count 0 is valid (and then there's nothing to do)
-    if (count == 0) {
-        return 0;
-    }
-    if (records == nullptr) {
-        return -1;
-    }
 
     // Check the start index against the number of available records
     const std::size_t rec_count = record_count();
