@@ -7,13 +7,13 @@
 #include "storage/record_file_header.h"
 #include "record_store_fixture.h"
 
-static constexpr ClimateReading readings[] {
-    {1234567890, 21.5f, 65.0f},
-    {1234567905, 22.0f, 64.5f},
-    {1234567920, 22.5f, 63.0f},
-    {1234567935, 23.0f, 62.5f},
-    {1234567950, 23.5f, 61.0f}
-};
+// static constexpr ClimateReading readings[] {
+//     {1234567890, 21.5f, 65.0f},
+//     {1234567905, 22.0f, 64.5f},
+//     {1234567920, 22.5f, 63.0f},
+//     {1234567935, 23.0f, 62.5f},
+//     {1234567950, 23.5f, 61.0f}
+// };
 
 static void assert_file_contents(
     const ClimateReading* expected,

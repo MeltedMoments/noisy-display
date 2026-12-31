@@ -25,10 +25,22 @@ struct NoiseReading {
     float decibels;
 };
 
-
 extern std::string test_directory;
 extern std::string first_path;
 extern std::string second_path;
+
+static constexpr ClimateReading readings[] {
+    {1234567890, 21.5f, 65.0f},
+    {1234567905, 22.0f, 64.5f},
+    {1234567920, 22.5f, 63.0f},
+    {1234567935, 23.0f, 62.5f},
+    {1234567950, 23.5f, 61.0f}
+};
+
+static constexpr ClimateReading sentinel {
+    0, -999.0f, -999.0f
+};
+
 
 // Independent filesystem helpers
 bool file_exists(const char* path);

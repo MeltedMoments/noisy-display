@@ -126,3 +126,24 @@ There are a few deliberate design decisions here:
 - append() does not implicitly create a file.
 - Appending never implicitly repairs a damaged file.
 - A failed physical write may leave a partial record. We'll address recovery separately.
+
+### Read records
+
+| Condition                     | Behaviour                     |
+| ----------------------------- | ----------------------------- |
+| Valid request                 | Return number of records read |
+| Request extends beyond EOF    | Return available records      |
+| Index equals record count     | Return 0                      |
+| Index exceeds record count    | Return -1                     |
+| Count is zero                 | Return 0                      |
+| Null output pointer, 0 count  | Return 0                      |
+| Null output pointer, positive count | Return -1               |
+| Missing file                  | Return -1                     |
+| Invalid header                | Return -1                     |
+| Seek failure                  | Return -1                     |
+| Read failure                  | Return -1                     |
+| Partial trailing record       | Read complete records only    |
+| Unused output buffer elements | Leave unchanged               |
+
+Notice an important difference from appending: I would allow reading from an unaligned file.
+The limitation of our chosen return type is that zero can mean either an empty result or an error. For now, our logging provides diagnostic information.

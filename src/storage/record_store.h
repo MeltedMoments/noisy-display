@@ -47,6 +47,8 @@ public:
 
     bool append(const T& record);
     bool append(const T* records, std::size_t count);
+
+    ssize_t read(std::size_t start_index, T* records, std::size_t count) const;
 private:
     static constexpr char TAG[] = "RecordStore";    // Logging
     std::string _path;
@@ -58,6 +60,7 @@ private:
     bool write_header(int fd) const;
     bool read_header(int fd, RecordFileHeader& header) const;
     bool is_header_valid(const RecordFileHeader& header) const;
+    bool is_valid_file(const T* records, std::size_t count, bool check_alignment = false) const;
 };
 
 // --------------------------------------------------
@@ -306,6 +309,47 @@ std::size_t RecordStore<T>::record_count() const {
 // --------------------------------------------------
 // Append records
 // --------------------------------------------------
+/// JENNIE JENNIE As yet unused, but can be called by both append() and read()?
+/// JENNIE JENNIE As yet unused, but can be called by both append() and read()?
+/// JENNIE JENNIE As yet unused, but can be called by both append() and read()?
+template <typename T>
+bool RecordStore<T>::is_valid_file(const T* records, std::size_t count, bool check_alignment) const {
+    // Has the file been created?
+    if (! exists()) {
+        return false;
+    }
+
+    // check for potential overflow
+    if (count > static_cast<std::size_t>(
+            std::numeric_limits<ssize_t>::max()
+        ) / record_size()) {
+        log_warning(TAG, "Unreasonable count %zu", count);
+        return false;
+    }
+
+    // Does the recordstore have a valid header and aligned correctly?
+    // this opens and closes so prob won't work in multi-thread
+    if (! is_header_valid()) {
+        log_warning(TAG, "The RecordStore %s header is invalid", _path.c_str());
+        return false;
+    }
+
+    if (check_alignment && ! is_aligned()) {
+        log_warning(TAG, "The RecordStore %s is unaligned", _path.c_str());
+        return false;
+    }
+
+    // Check the parameters
+    // passing a nullptr with count 0 is valid (and then there's nothing to do)
+    if (count == 0) {
+        return true;
+    }
+    if (records == nullptr) {
+        return false;
+    }
+
+    return true;
+}
 
 template <typename T>
 bool RecordStore<T>::append(const T& record) {
@@ -382,4 +426,106 @@ bool RecordStore<T>::append(const T* records, std::size_t count) {
     return written && closed;
 }
 
+// --------------------------------------------------
+// Read records
+// --------------------------------------------------
 
+template <typename T>
+ssize_t RecordStore<T>::read(
+    std::size_t start_index, 
+    T* records, 
+    std::size_t count
+) const {
+    // Has the file been created?
+    if (! exists()) {
+        log_error(TAG, "File does not exist for RecordStore %s", _path.c_str());
+        return -1;
+    }
+
+    // check for potential overflow
+    const std::size_t bytes_to_read = count * sizeof(T);
+    if (count > static_cast<std::size_t>(
+            std::numeric_limits<ssize_t>::max()
+        ) / record_size()) {
+        log_warning(TAG, "Unreasonable count %zu", count);
+        return -1;
+    }
+
+    // Does the recordstore have a valid header?
+    // this opens and closes so prob won't work in multi-thread
+    if (! is_header_valid()) {
+        log_warning(TAG, "The RecordStore %s header is invalid", _path.c_str());
+        return -1;
+    }
+
+    // Check the parameters
+    // passing a nullptr with count 0 is valid (and then there's nothing to do)
+    if (count == 0) {
+        return 0;
+    }
+    if (records == nullptr) {
+        return -1;
+    }
+
+    // Check the start index against the number of available records
+    const std::size_t rec_count = record_count();
+    if (start_index >= rec_count) {
+        log_warning(TAG, "Start index greater than the number of records %zu", records);
+        return start_index == rec_count ? 0 : -1;
+    }
+
+    // Clamp the count, calculate the offset
+    std::size_t available = std::min(rec_count - start_index, count);
+    off_t offset = header_size() + start_index * record_size();
+
+    // Finally, attempt to read the records
+    int fd {};
+    if (!open_existing_file(fd, O_RDONLY)) {
+        return -1;
+    }
+
+    // seek
+    off_t pos = ::lseek(fd, offset, SEEK_SET);
+    if (pos < 0) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Error seeking '%s' offset %zd",
+             _path.c_str(),
+             offset
+        );
+        return -1;
+    }
+
+    if (pos != offset) {
+        log_error(TAG, 
+            "Error seeking '%s' offset %zd",
+             _path.c_str(),
+             offset
+        );
+        return -1;
+    }
+
+    // read
+    ssize_t bytes_read = ::read(fd, records, bytes_to_read); 
+    if (bytes_read < 0) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Cannot read '%s'",
+             _path.c_str()
+        );
+        return -1;     
+    }
+
+    if (bytes_read != bytes_to_read) {
+        // WRONG MESSAGE
+        // WRONG MESSAGE
+        // WRONG MESSAGE
+        log_error(TAG, "Incomplete read, bytes read %zd, should be %zu", 
+            bytes_read, bytes_to_read);
+        return -1;
+    }
+
+    // more validation required
+
+    return bytes_read / record_size();
+}
