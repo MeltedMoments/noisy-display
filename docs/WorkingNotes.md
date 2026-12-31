@@ -2113,7 +2113,7 @@ Then start working on the RecordStore class
     - [x] header reading
     - [x] header validation
 - [x] File size, record count and alignment
-- [] Appending single and multiple records
+- [x] Appending single and multiple records
 - [] Reading records by index, first and last
 - [] Boundary conditions and invalid operations
 - [] Incomplete record recovery
@@ -2173,6 +2173,16 @@ Then start working on the RecordStore class
 - make sure the file is valid and aligned before attempting to write
 - starting to get curious about a RAII implementation, poss a worthwhile sidetrack?
 - start to throw together a design-notes.md. The "contracts" are a good idea to centralise
+
+### standalone native c++ 
+```
+$ cd playground
+# create raii.cpp
+$ clang++ -std=c++17 -Wall -Wextra -g raii.cpp -o raii
+$ ./raii
+*
+```
+
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

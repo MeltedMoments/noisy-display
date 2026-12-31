@@ -146,7 +146,6 @@ There are a few deliberate design decisions here:
 | Unused output buffer elements | Leave unchanged               |
 
 Notice an important difference from appending: I would allow reading from an unaligned file.
-The limitation of our chosen return type is that zero can mean either an empty result or an error. For now, our logging provides diagnostic information.
 
 | Condition                            | Return value          |
 | ------------------------------------ | --------------------- |
@@ -159,3 +158,14 @@ The limitation of our chosen return type is that zero can mean either an empty r
 | Missing file                         | \-1                   |
 | Invalid header                       | \-1                   |
 | Partial trailing record              | Complete records only |
+
+### RAII FileDescriptor
+
+| Operation    | Behaviour                                                  |
+| ------------ | ---------------------------------------------------------- |
+| Constructor  | Takes ownership of the supplied descriptor                 |
+| `get()`      | Returns the descriptor without transferring ownership      |
+| `is_valid()` | Returns whether the object holds a non-negative descriptor |
+| `close()`    | Closes the descriptor and relinquishes ownership           |
+| Destructor   | Closes the descriptor if still owned                       |
+| Copying      | Prohibited by the compiler                                 |
