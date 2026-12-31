@@ -1,5 +1,7 @@
 // test_append.cpp
+
 #include <unity.h>
+#include <limits>
 
 #include "storage/record_store.h"
 #include "storage/record_file_header.h"
@@ -177,6 +179,22 @@ static void test_append_null_positive_count() {
 }
 
 // --------------------------------------------------
+// Overflow
+// --------------------------------------------------
+static void test_append_count_overflow() {
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.create());
+
+    const std::size_t count =
+        std::numeric_limits<std::size_t>::max()
+        / sizeof(ClimateReading) + 1;
+
+    TEST_ASSERT_FALSE(store.append(readings, count));
+
+    assert_file_contents(nullptr, 0);
+}
+// --------------------------------------------------
 // Test runner
 // --------------------------------------------------
 
@@ -193,4 +211,7 @@ void run_append_tests() {
     RUN_TEST(test_append_zero_records);
     RUN_TEST(test_append_null_zero_records);
     RUN_TEST(test_append_null_positive_count);
+
+    // overflow
+    RUN_TEST(test_append_count_overflow);
 }

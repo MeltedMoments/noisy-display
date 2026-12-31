@@ -255,7 +255,6 @@ bool RecordStore<T>::is_header_valid(const RecordFileHeader& header) const {
     return true;
 }
 
-
 // --------------------------------------------------
 // RecordStore characteristics
 // --------------------------------------------------
@@ -312,16 +311,47 @@ bool RecordStore<T>::append(const T& record) {
 
 template <typename T>
 bool RecordStore<T>::append(const T* records, std::size_t count) {
-    // if (records == nullptr && count == 0) {
-    //     return false;
-    // }
-
+    // Open the file and check that it is aligned
     int fd {};
     if (!open_existing_file(fd, O_WRONLY | O_APPEND)) {
         return false;
     }
 
+    if (! is_aligned()) {
+        log_warning(TAG, "The RecordStore is not aligned correctly");
+        close_file(fd);
+        return false;
+    }
+
+    // Check the parameters, passing a nullptr with count 0 is valid
+    // std::size_t param_count = sizeof(T) / record_size();
+    // log_info(TAG, "T %zu rec-size %zu", sizeof(T), record_size());
+    // log_info(TAG, "count %zu param %zu", count, param_count);
+    if (records == nullptr) {
+        close_file(fd);
+        return count == 0;
+    }
+
+    // std::size_t param_count = sizeof(T) / record_size();
+    // log_info(TAG, "T %zu rec-size %zu", sizeof(T), record_size());
+    // log_info(TAG, "count %zu param %zu", count, param_count);
+    // if (count >= param_count) {
+    //     close_file(fd);
+    //     return false;
+    // }
+
+// x = a * b;
+// if (a != 0 && x / a != b) {
+//     // overflow handling
+// }
+    // Finally, write the records
     const std::size_t bytes_to_write = count * sizeof(T);
+    // check for overflow
+    if (count != 0 && bytes_to_write / count != sizeof(T)) {
+        log_warning(TAG, "Unreasonable count %zu", count);
+        close_file(fd);
+        return false;
+    }
     ssize_t bytes_written = ::write(
         fd,
         records,
