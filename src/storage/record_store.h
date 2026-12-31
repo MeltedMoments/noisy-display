@@ -306,9 +306,6 @@ std::size_t RecordStore<T>::record_count() const {
     return (filesize - headersize) / record_size();
 }
 
-// --------------------------------------------------
-// Append records
-// --------------------------------------------------
 template <typename T>
 bool RecordStore<T>::is_file_valid(
     const T* records, 
@@ -353,6 +350,9 @@ bool RecordStore<T>::is_file_valid(
     return true;
 }
 
+// --------------------------------------------------
+// Append records
+// --------------------------------------------------
 template <typename T>
 bool RecordStore<T>::append(const T& record) {
     return append(&record, 1);
@@ -414,8 +414,9 @@ ssize_t RecordStore<T>::read(
 
     // Check the start index against the number of available records
     const std::size_t rec_count = record_count();
+    log_trace(TAG, "records %zu start-index %zu count %zu", rec_count, start_index, count);
     if (start_index >= rec_count) {
-        log_warning(TAG, "Start index greater than the number of records %zu", records);
+        log_warning(TAG, "Start index %zu greater than the number of records %zu", start_index, rec_count);
         return start_index == rec_count ? 0 : -1;
     }
 
@@ -452,6 +453,7 @@ ssize_t RecordStore<T>::read(
 
     // read
     ssize_t bytes_read = ::read(fd, records, bytes_to_read); 
+    log_verbose(TAG, "Read: %zd requested: %zu", bytes_read, bytes_to_read);
     if (bytes_read < 0) {
         const int error = errno;
         log_error_with_errno(TAG, error, 
@@ -462,15 +464,9 @@ ssize_t RecordStore<T>::read(
     }
 
     if (bytes_read != bytes_to_read) {
-        // WRONG MESSAGE
-        // WRONG MESSAGE
-        // WRONG MESSAGE
-        log_error(TAG, "Incomplete read, bytes read %zd, should be %zu", 
+        log_warning(TAG, "Incomplete read, bytes read %zd, should be %zu", 
             bytes_read, bytes_to_read);
-        return -1;
     }
-
-    // more validation required
 
     return bytes_read / record_size();
 }
