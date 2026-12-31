@@ -1,12 +1,6 @@
 // FileDescriptor.h
 
-#include <cstdio>
 #include <unistd.h>
-// #include <cerrno>
-// #include <fcntl.h>
-// #include <string>
-// #include <memory>
-// #include <utility>
 
 class FileDescriptor {
 public:
@@ -26,9 +20,16 @@ private:
     int _fd {-1};
 };
 
+static_assert(
+    !std::is_copy_constructible_v<FileDescriptor>
+);
+
+static_assert(
+    !std::is_copy_assignable_v<FileDescriptor>
+);
+
 FileDescriptor::~FileDescriptor() {
     close();
-    std::printf("Destroyed\n");
 }
 
 bool FileDescriptor::close() {
@@ -43,11 +44,9 @@ bool FileDescriptor::close() {
     if (!closed) {
         return false; 
     }
-    std::printf("Closed\n");
     return true;
 }
 
 bool FileDescriptor::is_valid() const {
     return _fd >= 0;
 }
-
