@@ -8,7 +8,7 @@
 #include <functional>
 #include <array>
 
-#include "utilities/component_log_levels.h"
+#include "logging/component_log_levels.h"
 
 static ComponentLogLevels components;
 

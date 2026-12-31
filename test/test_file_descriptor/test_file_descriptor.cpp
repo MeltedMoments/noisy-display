@@ -9,7 +9,7 @@
 #include <type_traits>
 #include <string>
 
-#include "storage/FileDescriptor.h"
+#include "storage/file_descriptor.h"
 
 static std::string test_path;
 
