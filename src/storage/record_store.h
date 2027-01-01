@@ -62,6 +62,7 @@ private:
 
     bool close_file(int fd) const;
     bool open_existing_file(int& fd, int oflag) const;
+    FileDescriptor open_existing_file(int oflag) const;
     bool write_header(int fd) const;
     bool read_header(int fd, RecordFileHeader& header) const;
     bool is_header_valid(const RecordFileHeader& header) const;
@@ -105,6 +106,20 @@ bool RecordStore<T>::open_existing_file(int& fd, int oflag) const {
     }
     fd = desc;
     return true;
+}
+
+template <typename T>
+FileDescriptor RecordStore<T>::open_existing_file(int oflag) const {
+    const int fd = ::open(_path.c_str(), oflag);
+
+    if (fd < 0) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Cannot open '%s'",
+             _path.c_str()
+        );
+    }
+    return FileDescriptor(fd);
 }
 
 template <typename T>
@@ -184,16 +199,17 @@ bool RecordStore<T>::write_header(int fd) const {
 // public function: opens file, reads header, closes file
 template <typename T>
 bool RecordStore<T>::read_header(RecordFileHeader& header) const {
-    FileDescriptor file{
-        ::open(_path.c_str(), O_RDONLY)
-    };
+    auto file = open_existing_file(O_RDONLY);
+    // FileDescriptor file{
+    //     ::open(_path.c_str(), O_RDONLY)
+    // };
 
     if (!file.is_valid()) {
-        const int error = errno;
-        log_error_with_errno(TAG, error, 
-            "Cannot open '%s'",
-             _path.c_str()
-        );
+        // const int error = errno;
+        // log_error_with_errno(TAG, error, 
+        //     "Cannot open '%s'",
+        //      _path.c_str()
+        // );
         return false;
     }
     // int fd {};

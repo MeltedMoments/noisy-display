@@ -1912,7 +1912,7 @@ Experiment with storing dummy climate samples in two formats:
 - [x] Compare actual file sizes using file.size().
 - [x] Append additional records to both formats.
 - [x] Retrieve just the last two binary records using seek().
-- [] Deliberately create an incomplete final record and see how you can detect it.
+- [x] Deliberately create an incomplete final record and see how you can detect it.
 
 Investigate file sizes, serialisation, deserialisation, seeking to particular records and retrieving the last N records.
 
@@ -2120,6 +2120,22 @@ Then start working on the RecordStore class
 - [] Thread safety
 - [] Heron integration and persistence tests
 
+Think about, future work:
+- [x] Batch writes rather than necessarily writing every sample.
+- [x] Investigate flushing and closing files.
+- [x] Handle interrupted writes and incomplete records.
+- [] Establish a maximum storage capacity.
+- [] Implement retention or file rotation.
+- [] Consider concurrent access and flash wear.
+
+Experiment with deliberately interrupted writes and restarts.
+
+#### BoardStatus integration
+
+- [] Persist real climate samples alongside the existing circular buffer.
+- [] On startup, retrieve the most recent stored samples and populate the circular buffer before serving history requests.
+- [] Initially, no changes to the frontend should be necessary.
+
 ### eod
 - okay, made some backward and forwards progress.
 - seems like we somehow decided to use all posix functions instead of the arduino ones.
@@ -2187,6 +2203,7 @@ $ clang++ -std=c++17 -Wall -Wextra -g raii.cpp -o raii && ./raii
 
 - [x] Include FileDescriptor and resolve header/linkage issues
 - [] Convert public read_header()
+- [] split record_store into .h/cpp
 - [] Convert read()
 - [] Convert append()
 - [] Convert create()
@@ -2194,6 +2211,23 @@ $ clang++ -std=c++17 -Wall -Wextra -g raii.cpp -o raii && ./raii
 - [] Run full native test suite
 - [] Verify on Heron
 
+### eod
+- okay, getting too tired to think properly
+- have started with changing read_header() to use FileDescriptor
+- basically works, but it would be nice to change open_existing_file() to return the FileDesc
+- something something copy elision?? test it in playground
+
+### next time
+- check out copy elision and how it helps open_existing_file()
+- get record_store.cpp working
+- continue with raii integration
+
+## 20270101
+- okay, getting a bit lost, where are we?
+- Storage: basic operations are working, but running into potential bugs with the "valuable" file-descriptors
+- this is a good opportunity to learn and implement RAII
+- I've experimented with raii, have a basic understanding, and am starting to use it in RecordStore
+- really have to deal with the email problem soon, but not today
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
