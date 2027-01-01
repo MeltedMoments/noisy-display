@@ -2203,7 +2203,7 @@ $ clang++ -std=c++17 -Wall -Wextra -g raii.cpp -o raii && ./raii
 
 - [x] Include FileDescriptor and resolve header/linkage issues
 - [x] Convert public read_header()
-- [] split record_store into .h/cpp
+- [x] split record_store into .h/tpp
 - [] Convert read()
 - [] Convert append()
 - [] Convert create()

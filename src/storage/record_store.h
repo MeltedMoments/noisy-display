@@ -55,7 +55,10 @@ private:
     bool write_header(int fd) const;
     bool read_header(int fd, RecordFileHeader& header) const;
     bool is_header_valid(const RecordFileHeader& header) const;
+
     bool validate_request(const T* records, std::size_t count, bool check_alignment = false) const;
+    bool seek(int fd, off_t offset) const;
+
 };
 
 #include "record_store.tpp"
