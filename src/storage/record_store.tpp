@@ -293,6 +293,7 @@ std::size_t RecordStore<T>::record_count_unlocked() const {
     return (filesize - headersize) / record_size();
 }
 
+// caller mut hold _mutex
 template <typename T>
 bool RecordStore<T>::validate_request(
     const T* records, 
@@ -314,13 +315,13 @@ bool RecordStore<T>::validate_request(
 
     // Does the recordstore have a valid header
     // this opens and closes so prob won't work in multi-thread
-    if (! is_header_valid()) {
+    if (! is_header_valid_unlocked()) {
         log_warning(TAG, "The RecordStore %s header is invalid", _path.c_str());
         return false;
     }
 
     // Check alignment if required
-    if (check_alignment && ! is_aligned()) {
+    if (check_alignment && ! is_aligned_unlocked()) {
         log_warning(TAG, "The RecordStore %s is unaligned", _path.c_str());
         return false;
     }
@@ -400,14 +401,16 @@ bool RecordStore<T>::append_unlocked(const T* records, std::size_t count) {
 // --------------------------------------------------
 template <typename T>
 ssize_t RecordStore<T>::first(T* records, std::size_t count) const {
-    return read(0, records, count);
+    std::lock_guard<std::mutex> lock{_mutex};
+    return read_unlocked(0, records, count);
 }
 
 template <typename T>
 ssize_t RecordStore<T>::last(T* records, std::size_t count) const {
-    std::size_t rec_count = record_count();
+    std::lock_guard<std::mutex> lock{_mutex};
+    std::size_t rec_count = record_count_unlocked();
     std::size_t start_index = count > rec_count ? 0 : rec_count - count;
-    return read(start_index, records, count);
+    return read_unlocked(start_index, records, count);
 }
 
 template <typename T>
@@ -428,11 +431,21 @@ bool RecordStore<T>::seek(int fd, off_t offset) const {
              static_cast<intmax_t>(pos)
         );
     }
-    return pos > 0 && pos == offset;
+    return pos >= 0 && pos == offset;
 }
 
 template <typename T>
 ssize_t RecordStore<T>::read(
+    std::size_t start_index, 
+    T* records, 
+    std::size_t count
+) const {
+    std::lock_guard<std::mutex> lock{_mutex};
+    return read_unlocked(start_index, records, count);
+}
+
+template <typename T>
+ssize_t RecordStore<T>::read_unlocked(
     std::size_t start_index, 
     T* records, 
     std::size_t count
@@ -442,7 +455,7 @@ ssize_t RecordStore<T>::read(
     }
 
     // Check the start index against the number of available records
-    const std::size_t rec_count = record_count();
+    const std::size_t rec_count = record_count_unlocked();
     log_trace(TAG, "records %zu start-index %zu count %zu", rec_count, start_index, count);
     if (start_index > rec_count) {
         log_warning(TAG, "Start index %zu greater than the number of records %zu", start_index, rec_count);
@@ -519,13 +532,13 @@ bool RecordStore<T>::recover() {
 
     // Truncate it
     const size_t to_size = filesize - remainder;
-    const int result = ::truncate(_path.c_str(), to_size);
+    const int result = ::truncate(_path.c_str(), static_cast<off_t>(to_size));
     if (result < 0) {
         const int error = errno;
         log_error_with_errno(TAG, error, 
             "Truncate failed '%s', requested size %zu",
              _path.c_str(),
-             static_cast<off_t>(to_size)
+             to_size
         );
         return false;
     }

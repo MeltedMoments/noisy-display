@@ -70,6 +70,7 @@ private:
     bool create_unlocked();
     bool remove_unlocked();
     bool append_unlocked(const T* records, std::size_t count);
+    ssize_t read_unlocked(std::size_t start_index, T* records, std::size_t count) const;
 };
 
 #include "record_store.tpp"
