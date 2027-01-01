@@ -46,6 +46,29 @@ static void display_store_info() {
     Serial.printf("Record count:    %zu\n", store.record_count());
 }
 
+static void display_recent_records() {
+    ClimateReading readings[5];
+
+    const auto count = store.last(readings, 5);
+
+    if (count < 0) {
+        Serial.println("Failed to retrieve records");
+        return;
+    }
+
+    Serial.printf("Retrieved %d records:\n",
+                  static_cast<int>(count));
+
+    for (ssize_t i = 0; i < count; ++i) {
+        const auto& reading = readings[i];
+
+        Serial.printf("  %lu: %.2f C, %.2f %%\n",
+                      static_cast<unsigned long>(reading.timestamp),
+                      reading.temperature,
+                      reading.humidity);
+    }
+}
+
 void test_record_store() {
     if (!store.exists()) {
         if (!store.create()) {
@@ -54,20 +77,22 @@ void test_record_store() {
         }
     }
 
+    Serial.println("---- BEFORE append");
     display_store_info();
-
+    const auto index = store.record_count();
     const ClimateReading reading {
-        123456,
-        21.5f,
-        65.2f
+        static_cast<uint32_t>(123456 + index * 15),
+        21.5f + static_cast<float>(index) / 10,
+        65.2f + static_cast<float>(index) / 10
     };
 
     if (!store.append(reading)) {
         Serial.println("Failed to append record");
     }
 
+    Serial.println("---- AFTER append");
     display_store_info();
-
+    display_recent_records();
 }
 
 void setup() {

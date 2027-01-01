@@ -2260,8 +2260,8 @@ I'd start with just file_size(), exists(), record_count() and is_aligned(). Have
 
 ### RecordStore device verification
 Will it work on a real device?
-- [] Compile and run RecordStore on Heron
-- [] Create a climate record file
+- [x] Compile and run RecordStore on Heron
+- [x] Create a climate record file
 - [] Append and retrieve records
 - [] Verify persistence across restarts
 - [] Recover a deliberately incomplete record
