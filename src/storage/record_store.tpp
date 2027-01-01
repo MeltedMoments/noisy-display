@@ -515,8 +515,14 @@ ssize_t RecordStore<T>::read_unlocked(
 // --------------------------------------------------
 template <typename T>
 bool RecordStore<T>::recover() {
+    std::lock_guard<std::mutex> lock{_mutex};
+    return recover_unlocked();
+}
+
+template <typename T>
+bool RecordStore<T>::recover_unlocked() {
     // is it a valid file, with the correct size?
-    const size_t filesize = file_size();
+    const size_t filesize = file_size_unlocked();
     log_trace(TAG, "file %zu header %zu", filesize, header_size()); 
     if (filesize < header_size()) {
         return false;
@@ -528,7 +534,7 @@ bool RecordStore<T>::recover() {
     log_trace(TAG, "data %zu recs %zu remainder %zu", 
                 datasize, records, remainder);    
     // valid header?
-    if (!is_header_valid()) {
+    if (!is_header_valid_unlocked()) {
         return false;
     }
     // already aligned?
