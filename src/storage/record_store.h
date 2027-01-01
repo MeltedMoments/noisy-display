@@ -3,6 +3,7 @@
 
 #include <string>
 #include <cstdint>
+#include <mutex>
 
 #include "record_file_header.h"
 #include "file_descriptor.h"
@@ -47,6 +48,7 @@ public:
     bool recover();
 private:
     static constexpr char TAG[] = "RecordStore";    // Logging
+    mutable std::mutex _mutex {};
     std::string _path;
     uint32_t _record_type;
     uint16_t _record_version;
@@ -58,6 +60,12 @@ private:
 
     bool validate_request(const T* records, std::size_t count, bool check_alignment = false) const;
     bool seek(int fd, off_t offset) const;
+
+    // non-locking helpers
+    std::size_t file_size_unlocked() const;
+    std::size_t record_count_unlocked() const;
+    bool is_aligned_unlocked() const;
+
 };
 
 #include "record_store.tpp"

@@ -211,6 +211,12 @@ bool RecordStore<T>::is_header_valid(const RecordFileHeader& header) const {
 
 template <typename T>
 std::size_t RecordStore<T>::file_size() const {
+    std::lock_guard<std::mutex> lock{_mutex};
+    return file_size_unlocked();
+}
+
+template <typename T>
+std::size_t RecordStore<T>::file_size_unlocked() const {
     struct stat info {};
 
     const int result = ::stat(_path.c_str(), &info);
@@ -231,7 +237,13 @@ std::size_t RecordStore<T>::file_size() const {
 
 template <typename T>
 bool RecordStore<T>::is_aligned() const {
-    const std::size_t filesize = file_size();
+    std::lock_guard<std::mutex> lock{_mutex};
+    return is_aligned_unlocked();
+}
+
+template <typename T>
+bool RecordStore<T>::is_aligned_unlocked() const {
+    const std::size_t filesize = file_size_unlocked();
     const std::size_t headersize = header_size();
     if (filesize < headersize) {
         return false;
@@ -241,7 +253,13 @@ bool RecordStore<T>::is_aligned() const {
 
 template <typename T>
 std::size_t RecordStore<T>::record_count() const {
-    const std::size_t filesize = file_size();
+    std::lock_guard<std::mutex> lock{_mutex};
+    return record_count_unlocked();
+}
+
+template <typename T>
+std::size_t RecordStore<T>::record_count_unlocked() const {
+    const std::size_t filesize = file_size_unlocked();
     const std::size_t headersize = header_size();
     if (filesize < headersize) {
         return 0;

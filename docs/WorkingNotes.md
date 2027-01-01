@@ -2116,7 +2116,7 @@ Then start working on the RecordStore class
 - [x] Appending single and multiple records
 - [x] Reading records by index, first and last
 - [x] Boundary conditions and invalid operations
-- [] Incomplete record recovery
+- [x] Incomplete record recovery
 - [] Thread safety
 - [] Heron integration and persistence tests
 
@@ -2238,6 +2238,19 @@ Ah the problem is that it's a templated class:
 - [x] Ensure all required standard library headers are included.
 - [x] Remove any explicit reference to record_store.cpp from your PlatformIO source filters.
 - [x] Run the native tests again.
+
+### recordstore thread safety
+- [] Add mutex and refactor metadata functions
+- [] Refactor header reading and validation
+- [] Protect create() and remove()
+- [] Protect append()
+- [] Protect read(), first() and last()
+- [] Protect recover()
+- [] Run native concurrent tests
+- [] Run ThreadSanitizer
+- [] Test concurrent access on Heron
+
+I'd start with just file_size(), exists(), record_count() and is_aligned(). Have a look at their dependencies and decide which private helpers you actually need.
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
