@@ -69,6 +69,7 @@ private:
     bool is_header_valid_unlocked() const;
     bool create_unlocked();
     bool remove_unlocked();
+    bool append_unlocked(const T* records, std::size_t count);
 };
 
 #include "record_store.tpp"

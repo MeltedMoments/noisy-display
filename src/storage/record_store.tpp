@@ -342,11 +342,19 @@ bool RecordStore<T>::validate_request(
 // --------------------------------------------------
 template <typename T>
 bool RecordStore<T>::append(const T& record) {
-    return append(&record, 1);
+    std::lock_guard<std::mutex> lock{_mutex};
+    return append_unlocked(&record, 1);
 }
+    // return append(&record, 1);
 
 template <typename T>
 bool RecordStore<T>::append(const T* records, std::size_t count) {
+    std::lock_guard<std::mutex> lock{_mutex};
+    return append_unlocked(records, count);
+}
+
+template <typename T>
+bool RecordStore<T>::append_unlocked(const T* records, std::size_t count) {
     if (! validate_request(records, count, true)) {
         return false;
     }
