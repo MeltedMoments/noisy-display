@@ -337,12 +337,16 @@ bool RecordStore<T>::append(const T* records, std::size_t count) {
     }
 
     const std::size_t bytes_to_write = count * sizeof(T);
-    int fd {};
-    if (!open_existing_file(fd, O_WRONLY | O_APPEND)) {
+    auto file = open_existing_file(O_WRONLY | O_APPEND);
+    if (!file.is_valid()) {
         return false;
     }
-    ssize_t bytes_written = ::write(
-        fd,
+    // int fd {};
+    // if (!open_existing_file(fd, O_WRONLY | O_APPEND)) {
+    //     return false;
+    // }
+    const ssize_t bytes_written = ::write(
+        file.get(),
         records,
         bytes_to_write
     );
@@ -355,7 +359,7 @@ bool RecordStore<T>::append(const T* records, std::size_t count) {
             "Error writing records to '%s'",
              _path.c_str()
         );
-    } else if (bytes_written != bytes_to_write) {
+    } else if (static_cast<std::size_t>(bytes_written) != bytes_to_write) {
         log_error(TAG, "Incomplete write, bytes written %zd, should be %zu",
             bytes_written, bytes_to_write
         );
@@ -363,10 +367,51 @@ bool RecordStore<T>::append(const T* records, std::size_t count) {
         written = true;
     }
 
-    const bool closed = close_file(fd);
+    const bool closed = file.close();
 
     return written && closed;
 }
+
+// template <typename T>
+// bool RecordStore<T>::append(const T* records, std::size_t count) {
+//     if (! validate_request(records, count, true)) {
+//         return false;
+//     }
+//     if (count == 0) {
+//         return true;
+//     }
+
+//     const std::size_t bytes_to_write = count * sizeof(T);
+//     int fd {};
+//     if (!open_existing_file(fd, O_WRONLY | O_APPEND)) {
+//         return false;
+//     }
+//     ssize_t bytes_written = ::write(
+//         fd,
+//         records,
+//         bytes_to_write
+//     );
+
+//     // check whether the records were completely written
+//     bool written = false;
+//     if (bytes_written < 0) {
+//         const int error = errno;
+//         log_error_with_errno(TAG, error, 
+//             "Error writing records to '%s'",
+//              _path.c_str()
+//         );
+//     } else if (bytes_written != bytes_to_write) {
+//         log_error(TAG, "Incomplete write, bytes written %zd, should be %zu",
+//             bytes_written, bytes_to_write
+//         );
+//     } else {
+//         written = true;
+//     }
+
+//     const bool closed = close_file(fd);
+
+//     return written && closed;
+// }
 
 // --------------------------------------------------
 // Read records
