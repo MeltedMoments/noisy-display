@@ -41,20 +41,20 @@ bool RecordStore<T>::exists() const {
 //     return closed;
 // }
 
-template <typename T>
-bool RecordStore<T>::open_existing_file(int& fd, int oflag) const {
-    int desc = ::open(_path.c_str(), oflag);
-    if (desc < 0) {
-        const int error = errno;
-        log_error_with_errno(TAG, error, 
-            "Cannot open '%s'",
-             _path.c_str()
-        );
-        return false;
-    }
-    fd = desc;
-    return true;
-}
+// template <typename T>
+// bool RecordStore<T>::open_existing_file(int& fd, int oflag) const {
+//     int desc = ::open(_path.c_str(), oflag);
+//     if (desc < 0) {
+//         const int error = errno;
+//         log_error_with_errno(TAG, error, 
+//             "Cannot open '%s'",
+//              _path.c_str()
+//         );
+//         return false;
+//     }
+//     fd = desc;
+//     return true;
+// }
 
 template <typename T>
 FileDescriptor RecordStore<T>::open_existing_file(int oflag) const {

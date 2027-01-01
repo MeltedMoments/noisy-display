@@ -1,7 +1,9 @@
 // file_descriptor.cpp
 
 #include <unistd.h>
+#include <cerrno>
 #include "file_descriptor.h"
+#include "logging/logger.h"
 
 FileDescriptor::~FileDescriptor() {
     close();
@@ -17,6 +19,10 @@ bool FileDescriptor::close() {
 
     const bool closed = ::close(fd) == 0;
     if (!closed) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Error closing file"
+        );
         return false; 
     }
     return true;

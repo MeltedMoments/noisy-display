@@ -18,6 +18,7 @@ public:
     bool is_valid() const;
     bool close();
 private:
+    static constexpr char TAG[] = "FileDescriptor";    // Logging
     int _fd {-1};
 };
 
