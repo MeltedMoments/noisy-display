@@ -6,6 +6,7 @@
 #include <vector>
 #include <algorithm>
 #include <cstdint>
+#include <cstdio>
 
 #include "record_store_fixture.h"
 #include "storage/record_store.h"
@@ -85,6 +86,24 @@ static bool reading_matches(
     return actual.timestamp == expected.timestamp
         && actual.temperature == expected.temperature
         && actual.humidity == expected.humidity;
+}
+
+static void add_partial_record(
+    const RecordStore<ClimateReading>& store
+) {
+    FILE* file = std::fopen(store.path(), "ab");
+    TEST_ASSERT_NOT_NULL(file);
+
+    const uint8_t partial[] {
+        0xAB, 0xCD, 0xEF, 0x12, 0x34
+    };
+
+    TEST_ASSERT_EQUAL_UINT(
+        sizeof(partial),
+        std::fwrite(partial, 1, sizeof(partial), file)
+    );
+
+    TEST_ASSERT_EQUAL_INT(0, std::fclose(file));
 }
 
 static void assert_all_records_present(
@@ -399,6 +418,202 @@ static void test_concurrent_read_and_append() {
 
     assert_all_records_present(store);
 }
+
+static void test_concurrent_last_and_append() {
+    auto store = make_climate_store();
+    TEST_ASSERT_TRUE(store.create());
+
+    // Seed the file.
+    for (std::size_t i = 0; i < RECORDS_PER_WRITER; ++i) {
+        TEST_ASSERT_TRUE(
+            store.append(make_concurrent_reading(0, i))
+        );
+    }
+
+    std::atomic<std::size_t> ready{0};
+    std::atomic<bool> start{false};
+    std::atomic<std::size_t> failures{0};
+
+    std::thread writer([&]() {
+        wait_for_start(ready, start);
+
+        for (std::size_t i = RECORDS_PER_WRITER;
+             i < TOTAL_RECORDS; ++i) {
+
+            const auto reading = make_concurrent_reading(
+                i / RECORDS_PER_WRITER,
+                i % RECORDS_PER_WRITER
+            );
+
+            if (!store.append(reading)) {
+                ++failures;
+            }
+
+            std::this_thread::yield();
+        }
+    });
+
+    std::vector<std::thread> readers;
+
+    for (std::size_t r = 0; r < NUM_READERS; ++r) {
+        readers.emplace_back([&]() {
+            ClimateReading batch[READ_BATCH_SIZE];
+            uint32_t previous_last = 0;
+
+            wait_for_start(ready, start);
+
+            for (std::size_t i = 0; i < READ_ITERATIONS; ++i) {
+                const auto count =
+                    store.last(batch, READ_BATCH_SIZE);
+
+                if (count != READ_BATCH_SIZE) {
+                    ++failures;
+                    continue;
+                }
+
+                const uint32_t first = batch[0].timestamp;
+                const uint32_t last =
+                    batch[READ_BATCH_SIZE - 1].timestamp;
+
+                if (last < previous_last) {
+                    ++failures;
+                }
+
+                previous_last = last;
+
+                for (std::size_t j = 0; j < READ_BATCH_SIZE; ++j) {
+                    const std::size_t expected_index = first + j;
+
+                    if (expected_index >= TOTAL_RECORDS ||
+                        !reading_matches(batch[j], expected_index)) {
+                        ++failures;
+                    }
+                }
+
+                std::this_thread::yield();
+            }
+        });
+    }
+
+    start_workers(ready, start, NUM_READERS + 1);
+
+    writer.join();
+
+    for (auto& reader : readers) {
+        reader.join();
+    }
+
+    TEST_ASSERT_EQUAL_UINT(0, failures.load());
+    TEST_ASSERT_EQUAL_UINT(TOTAL_RECORDS, store.record_count());
+    TEST_ASSERT_TRUE(store.is_header_valid());
+    TEST_ASSERT_TRUE(store.is_aligned());
+
+    assert_all_records_present(store);
+}
+
+static void test_concurrent_recover_and_append() {
+    auto store = make_climate_store();
+    TEST_ASSERT_TRUE(store.create());
+
+    for (std::size_t i = 0; i < RECORDS_PER_WRITER; ++i) {
+        TEST_ASSERT_TRUE(
+            store.append(make_concurrent_reading(0, i))
+        );
+    }
+
+    add_partial_record(store);
+
+    TEST_ASSERT_TRUE(store.is_header_valid());
+    TEST_ASSERT_FALSE(store.is_aligned());
+    TEST_ASSERT_EQUAL_UINT(
+        RECORDS_PER_WRITER, store.record_count()
+    );
+
+    std::atomic<std::size_t> ready{0};
+    std::atomic<bool> start{false};
+    std::atomic<bool> recovery_done{false};
+    std::atomic<bool> recovery_success{false};
+    std::atomic<std::size_t> failures{0};
+
+    std::thread recoverer([&]() {
+        wait_for_start(ready, start);
+
+        recovery_success.store(store.recover());
+        recovery_done.store(true);
+
+        // Continue recovering while the writer is active.
+        for (std::size_t i = 0; i < READ_ITERATIONS; ++i) {
+            if (!store.recover()) {
+                ++failures;
+            }
+
+            std::this_thread::yield();
+        }
+    });
+
+    std::thread writer([&]() {
+        wait_for_start(ready, start);
+
+        std::size_t index = RECORDS_PER_WRITER;
+
+        const auto first_reading = make_concurrent_reading(
+            index / RECORDS_PER_WRITER,
+            index % RECORDS_PER_WRITER
+        );
+
+        // This may legitimately fail before recovery.
+        if (store.append(first_reading)) {
+            ++index;
+        }
+
+        while (!recovery_done.load()) {
+            std::this_thread::yield();
+        }
+
+        if (!recovery_success.load()) {
+            ++failures;
+            return;
+        }
+
+        // All subsequent appends must succeed.
+        for (; index < TOTAL_RECORDS; ++index) {
+            const auto reading = make_concurrent_reading(
+                index / RECORDS_PER_WRITER,
+                index % RECORDS_PER_WRITER
+            );
+
+            if (!store.append(reading)) {
+                ++failures;
+            }
+
+            std::this_thread::yield();
+        }
+    });
+
+    start_workers(ready, start, 2);
+
+    recoverer.join();
+    writer.join();
+
+    TEST_ASSERT_TRUE(recovery_success.load());
+    TEST_ASSERT_EQUAL_UINT(0, failures.load());
+
+    TEST_ASSERT_TRUE(store.is_header_valid());
+    TEST_ASSERT_TRUE(store.is_aligned());
+
+    TEST_ASSERT_EQUAL_UINT(
+        TOTAL_RECORDS, store.record_count()
+    );
+
+    TEST_ASSERT_EQUAL_UINT(
+        sizeof(RecordFileHeader)
+            + TOTAL_RECORDS * sizeof(ClimateReading),
+        store.file_size()
+    );
+
+    assert_all_records_present(store);
+}
+
 // --------------------------------------------------
 // Test runner
 // --------------------------------------------------
@@ -410,5 +625,9 @@ void run_concurrent_tests() {
 
     // read
     RUN_TEST(test_concurrent_read);
+
+    // read and append
     RUN_TEST(test_concurrent_read_and_append);
+    RUN_TEST(test_concurrent_last_and_append);
+    RUN_TEST(test_concurrent_recover_and_append);
 }
