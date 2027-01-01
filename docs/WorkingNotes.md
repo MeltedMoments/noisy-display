@@ -2262,9 +2262,9 @@ I'd start with just file_size(), exists(), record_count() and is_aligned(). Have
 Will it work on a real device?
 - [x] Compile and run RecordStore on Heron
 - [x] Create a climate record file
-- [] Append and retrieve records
-- [] Verify persistence across restarts
-- [] Recover a deliberately incomplete record
+- [x] Append and retrieve records
+- [x] Verify persistence across restarts
+- [x] Recover a deliberately incomplete record
 - [] Exercise concurrent FreeRTOS tasks
 - [] Integrate into BoardStatus on Swift
 

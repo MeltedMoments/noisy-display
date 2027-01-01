@@ -31,6 +31,27 @@ static RecordStore<ClimateReading> store {
     RECORD_VERSION
 };
 
+static bool simulate_partial_record() {
+    const uint8_t partial[] {
+        0xAB, 0xCD, 0xEF, 0x12, 0x34
+    };
+
+    FileDescriptor fd {
+        ::open(store.path(), O_WRONLY | O_APPEND)
+    };
+
+    if (!fd.is_valid()) {
+        return false;
+    }
+
+    const auto written =
+        ::write(fd.get(), partial, sizeof(partial));
+
+    const bool closed = fd.close();
+
+    return written == sizeof(partial) && closed;
+}
+
 static const char* yes_no(bool value) {
     return value ? "yes" : "no";
 }
@@ -69,16 +90,7 @@ static void display_recent_records() {
     }
 }
 
-void test_record_store() {
-    if (!store.exists()) {
-        if (!store.create()) {
-            Serial.println("Failed to create record store");
-            return;
-        }
-    }
-
-    Serial.println("---- BEFORE append");
-    display_store_info();
+void append_record() {
     const auto index = store.record_count();
     const ClimateReading reading {
         static_cast<uint32_t>(123456 + index * 15),
@@ -93,7 +105,57 @@ void test_record_store() {
     Serial.println("---- AFTER append");
     display_store_info();
     display_recent_records();
+
 }
+
+void test_record_store() {
+    if (!store.exists()) {
+        if (!store.create()) {
+            Serial.println("Failed to create record store");
+            return;
+        }
+    }
+
+    Serial.println("---- BEFORE append");
+    display_store_info();
+
+    append_record();
+}
+
+static void test_record_recovery() {
+    const auto original_size = store.file_size();
+    const auto original_count = store.record_count();
+
+    if (!simulate_partial_record()) {
+        Serial.println("Failed to simulate partial record");
+        return;
+    }
+
+    Serial.println("\nBefore recovery");
+    display_store_info();
+
+    if (!store.recover()) {
+        Serial.println("Recovery failed");
+        return;
+    }
+
+    Serial.println("\nAfter recovery");
+    display_store_info();
+
+     const bool success =
+        store.file_size() == original_size
+        && store.record_count() == original_count
+        && store.is_aligned()
+        && store.is_header_valid();
+
+    Serial.printf("Recovery test: %s\n",
+                  success ? "PASS" : "FAIL");
+
+    display_recent_records();
+
+    append_record();
+}
+
 
 void setup() {
     Serial.begin(115200);
@@ -109,6 +171,7 @@ void setup() {
     }
 
     test_record_store();
+    test_record_recovery();
 
     log_info(TAG, "");
     log_info(TAG, "--- Directory listing ---");
