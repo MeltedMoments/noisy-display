@@ -28,34 +28,6 @@ bool RecordStore<T>::exists() const {
     return result == 0 && S_ISREG(info.st_mode); 
 }
 
-// template <typename T>
-// bool RecordStore<T>::close_file(int fd) const {
-//     const bool closed = ::close(fd) == 0;
-//     if (!closed) {
-//         const int error = errno;
-//         log_error_with_errno(TAG, error, 
-//             "Error closing '%s'",
-//              _path.c_str()
-//         );
-//     }
-//     return closed;
-// }
-
-// template <typename T>
-// bool RecordStore<T>::open_existing_file(int& fd, int oflag) const {
-//     int desc = ::open(_path.c_str(), oflag);
-//     if (desc < 0) {
-//         const int error = errno;
-//         log_error_with_errno(TAG, error, 
-//             "Cannot open '%s'",
-//              _path.c_str()
-//         );
-//         return false;
-//     }
-//     fd = desc;
-//     return true;
-// }
-
 template <typename T>
 FileDescriptor RecordStore<T>::open_existing_file(int oflag) const {
     const int fd = ::open(_path.c_str(), oflag);
@@ -100,35 +72,6 @@ bool RecordStore<T>::create() {
 
     return true;
 }
-
-// template <typename T>
-// bool RecordStore<T>::create() {
-//     // Attempt to open in create mode, fail if it exists
-//     int fd = ::open(
-//         _path.c_str(),
-//         O_WRONLY | O_CREAT | O_EXCL, 
-//         S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH   //0644
-//     );
-//     if (fd < 0) {
-//         const int error = errno;
-//         log_error_with_errno(TAG, error, 
-//             "Cannot create '%s'",
-//              _path.c_str()
-//         );
-//         return false;
-//     }
-
-//     // all okay so far, write the header (it deals with its own errors)
-//     const bool written = write_header(fd);
-//     const bool closed = close_file(fd);
-
-//     if (!written || !closed) {
-//         remove();
-//         return false;
-//     }
-
-//     return true;
-// }
 
 template <typename T>
 bool RecordStore<T>::remove() {
@@ -372,10 +315,7 @@ bool RecordStore<T>::append(const T* records, std::size_t count) {
     if (!file.is_valid()) {
         return false;
     }
-    // int fd {};
-    // if (!open_existing_file(fd, O_WRONLY | O_APPEND)) {
-    //     return false;
-    // }
+
     const ssize_t bytes_written = ::write(
         file.get(),
         records,
@@ -402,47 +342,6 @@ bool RecordStore<T>::append(const T* records, std::size_t count) {
 
     return written && closed;
 }
-
-// template <typename T>
-// bool RecordStore<T>::append(const T* records, std::size_t count) {
-//     if (! validate_request(records, count, true)) {
-//         return false;
-//     }
-//     if (count == 0) {
-//         return true;
-//     }
-
-//     const std::size_t bytes_to_write = count * sizeof(T);
-//     int fd {};
-//     if (!open_existing_file(fd, O_WRONLY | O_APPEND)) {
-//         return false;
-//     }
-//     ssize_t bytes_written = ::write(
-//         fd,
-//         records,
-//         bytes_to_write
-//     );
-
-//     // check whether the records were completely written
-//     bool written = false;
-//     if (bytes_written < 0) {
-//         const int error = errno;
-//         log_error_with_errno(TAG, error, 
-//             "Error writing records to '%s'",
-//              _path.c_str()
-//         );
-//     } else if (bytes_written != bytes_to_write) {
-//         log_error(TAG, "Incomplete write, bytes written %zd, should be %zu",
-//             bytes_written, bytes_to_write
-//         );
-//     } else {
-//         written = true;
-//     }
-
-//     const bool closed = close_file(fd);
-
-//     return written && closed;
-// }
 
 // --------------------------------------------------
 // Read records
