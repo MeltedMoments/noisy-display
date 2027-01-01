@@ -200,23 +200,11 @@ bool RecordStore<T>::write_header(int fd) const {
 template <typename T>
 bool RecordStore<T>::read_header(RecordFileHeader& header) const {
     auto file = open_existing_file(O_RDONLY);
-    // FileDescriptor file{
-    //     ::open(_path.c_str(), O_RDONLY)
-    // };
 
     if (!file.is_valid()) {
-        // const int error = errno;
-        // log_error_with_errno(TAG, error, 
-        //     "Cannot open '%s'",
-        //      _path.c_str()
-        // );
         return false;
     }
-    // int fd {};
-    // if (!open_existing_file(fd, O_RDONLY)) {
-    //     return false;
-    // }
-
+ 
     const bool read = read_header(file.get(), header);
     const bool closed = file.close();
 
