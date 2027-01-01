@@ -22,6 +22,31 @@ static RecordStore<ClimateSample> climate_store {
 
 static bool persistent_storage_ready = false;
 
+static bool restore_history() {
+    if (!persistent_storage_ready) {
+        log_error(TAG, "Persistent climate history unavailable");
+        return false;
+    }
+
+    ClimateSample readings[HISTORY_CAPACITY] {};
+
+    const ssize_t count = climate_store.last(readings, HISTORY_CAPACITY);
+    if (count < 0) {
+        log_error(TAG, "Could not retrieve climate history");
+        return false;
+    }
+
+    history.clear();
+
+    for (std::size_t i = 0; i < count; i++) {
+        history.push(readings[i]);
+    }
+
+    log_info(TAG, "Restored %d climate samples", count);
+    return true;
+}
+
+
 bool setup_climate_history() {
     persistent_storage_ready = climate_store.exists()
         ? climate_store.recover()
@@ -31,9 +56,10 @@ bool setup_climate_history() {
         log_error(TAG, "Persistent climate history unavailable");
         return false;
     }
+
     log_info(TAG, "Persistent climate history ready: %zu records",
         climate_store.record_count());
-    return true;
+    return restore_history();
 }
 
 void clear_climate_history() {
@@ -53,6 +79,11 @@ std::size_t climate_history_capacity() {
 
 void record_climate_sample(const ClimateSample& sample) {
     history.push(sample);
+    if (persistent_storage_ready) {
+        if (!climate_store.append(sample)) {
+            log_error(TAG, "Failed to record climate sample");
+        }
+    }
 }
 
 

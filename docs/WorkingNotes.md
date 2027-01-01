@@ -2269,13 +2269,13 @@ Will it work on a real device?
 - [] Integrate into BoardStatus on Swift
 
 ### boardstatus integration
-- [] Unify ClimateSample and ClimateReading
-- [] Declare the persistent RecordStore
-- [] Implement setup_climate_history()
-- [] Extend record_climate_sample()
-- [] Verify real readings are being persisted on Swift
-- [] Restore CircularBuffer from persistent storage
-- [] Verify graphs across restarts
+- [x] Unify ClimateSample and ClimateReading
+- [x] Declare the persistent RecordStore
+- [x] Implement setup_climate_history()
+- [x] Extend record_climate_sample()
+- [x] Verify real readings are being persisted on Swift
+- [x] Restore CircularBuffer from persistent storage
+- [x] Verify graphs across restarts
 - [] Handle persistent storage failures
 - [] Separate data and web asset partitions
 - [] Implement retention policy

@@ -395,6 +395,7 @@ bool RecordStore<T>::append_unlocked(const T* records, std::size_t count) {
         );
     } else {
         written = true;
+        log_debug(TAG, "Successful write, %zu records", record_count_unlocked());
     }
 
     const bool closed = file.close();
