@@ -2202,7 +2202,7 @@ $ clang++ -std=c++17 -Wall -Wextra -g raii.cpp -o raii && ./raii
 - now to integrate it into RecordStore
 
 - [x] Include FileDescriptor and resolve header/linkage issues
-- [] Convert public read_header()
+- [x] Convert public read_header()
 - [] split record_store into .h/cpp
 - [] Convert read()
 - [] Convert append()
@@ -2228,6 +2228,16 @@ $ clang++ -std=c++17 -Wall -Wextra -g raii.cpp -o raii && ./raii
 - this is a good opportunity to learn and implement RAII
 - I've experimented with raii, have a basic understanding, and am starting to use it in RecordStore
 - really have to deal with the email problem soon, but not today
+
+### split record_store
+Ah the problem is that it's a templated class:
+
+- [x] Rename record_store.cpp to record_store.tpp.
+- [x] Remove any inclusion of record_store.h from the .tpp.
+- [x] Include the .tpp at the bottom of record_store.h.
+- [x] Ensure all required standard library headers are included.
+- [x] Remove any explicit reference to record_store.cpp from your PlatformIO source filters.
+- [x] Run the native tests again.
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
