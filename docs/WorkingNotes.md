@@ -2248,10 +2248,10 @@ The rules are:
 
 - [x] Add mutex and refactor metadata functions
 - [x] Refactor header reading and validation
-- [] Protect create() and remove()
-- [] Protect append()
-- [] Protect read(), first() and last()
-- [] Protect recover()
+- [x] Protect create() and remove()
+- [x] Protect append()
+- [x] Protect read(), first() and last()
+- [x] Protect recover()
 - [] Run native concurrent tests
 - [] Run ThreadSanitizer
 - [] Test concurrent access on Heron
