@@ -3,7 +3,7 @@
 #include <unity.h>
 #include <cstdarg>
 #include <cstring>
-#include "utilities/log_format.h"
+#include "logging/log_format.h"
 
 void setUp() {
 }

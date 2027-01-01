@@ -2252,11 +2252,22 @@ The rules are:
 - [x] Protect append()
 - [x] Protect read(), first() and last()
 - [x] Protect recover()
-- [] Run native concurrent tests
-- [] Run ThreadSanitizer
-- [] Test concurrent access on Heron
+- [x] Run native concurrent tests
+- [x] Run ThreadSanitizer
+- [x] Test concurrent access on Heron
 
 I'd start with just file_size(), exists(), record_count() and is_aligned(). Have a look at their dependencies and decide which private helpers you actually need.
+
+### RecordStore device verification
+Will it work on a real device?
+- [] Compile and run RecordStore on Heron
+- [] Create a climate record file
+- [] Append and retrieve records
+- [] Verify persistence across restarts
+- [] Recover a deliberately incomplete record
+- [] Exercise concurrent FreeRTOS tasks
+- [] Integrate into BoardStatus on Swift
+
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===

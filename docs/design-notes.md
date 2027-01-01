@@ -183,3 +183,27 @@ Notice an important difference from appending: I would allow reading from an una
 | Valid, aligned file                   | `true`  | None                    |
 | Valid header, partial trailing record | `true`  | Remove incomplete bytes |
 | Truncation fails                      | `false` | Report error            |
+
+### Thread safety
+- Multiple threads may safely use the same RecordStore instance.
+
+| Operation                     | Access                  |
+| ----------------------------- | ----------------------- |
+| `path()`                      | Immutable configuration |
+| `record_type()`               | Immutable configuration |
+| `record_version()`            | Immutable configuration |
+| `header_size()`               | Compile-time constant   |
+| `record_size()`               | Compile-time constant   |
+| `exists()`                    | File inspection         |
+| `file_size()`                 | File inspection         |
+| `record_count()`              | File inspection         |
+| `is_aligned()`                | File inspection         |
+| `is_header_valid()`           | File inspection         |
+| `read_header()`               | File reading            |
+| `read()`, `first()`, `last()` | Record reading          |
+| `create()`                    | File modification       |
+| `remove()`                    | File modification       |
+| `append()`                    | File modification       |
+| `recover()`                   | File modification       |
+
+For now, I'd use a single exclusive mutex for all filesystem operations, including reads.

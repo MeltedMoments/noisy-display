@@ -180,7 +180,7 @@ static void assert_batches_contiguous(
     }
 }
 // --------------------------------------------------
-// Concurrent threads
+// Concurrent append
 // --------------------------------------------------
 
 static void test_concurrent_append() {
@@ -277,6 +277,11 @@ static void test_concurrent_batch_append() {
     assert_batches_contiguous(store);
 }
 
+
+// --------------------------------------------------
+// read
+// --------------------------------------------------
+
 static void test_concurrent_read() {
     auto store = make_climate_store();
     TEST_ASSERT_TRUE(store.create());
@@ -329,6 +334,10 @@ static void test_concurrent_read() {
 
     assert_all_records_present(store);
 }
+
+// --------------------------------------------------
+// read and append
+// --------------------------------------------------
 
 static void test_concurrent_read_and_append() {
     auto store = make_climate_store();
@@ -511,6 +520,11 @@ static void test_concurrent_last_and_append() {
     assert_all_records_present(store);
 }
 
+
+// --------------------------------------------------
+// recover and append
+// --------------------------------------------------
+
 static void test_concurrent_recover_and_append() {
     auto store = make_climate_store();
     TEST_ASSERT_TRUE(store.create());
@@ -615,6 +629,95 @@ static void test_concurrent_recover_and_append() {
 }
 
 // --------------------------------------------------
+// create and remove
+// --------------------------------------------------
+static void test_concurrent_create() {
+    auto store = make_climate_store();
+    TEST_ASSERT_FALSE(store.exists());
+
+    std::atomic<std::size_t> ready{0};
+    std::atomic<bool> start{false};
+    std::atomic<std::size_t> successes{0};
+    std::atomic<std::size_t> failures{0};
+
+    std::vector<std::thread> workers;
+
+    for (std::size_t i = 0; i < NUM_WRITERS; ++i) {
+        workers.emplace_back([&]() {
+            wait_for_start(ready, start);
+
+            if (store.create()) {
+                ++successes;
+            } else {
+                ++failures;
+            }
+        });
+    }
+
+    start_workers(ready, start, NUM_WRITERS);
+
+    for (auto& worker : workers) {
+        worker.join();
+    }
+
+    TEST_ASSERT_EQUAL_UINT(1, successes.load());
+    TEST_ASSERT_EQUAL_UINT(NUM_WRITERS - 1, failures.load());
+
+    TEST_ASSERT_TRUE(store.exists());
+    TEST_ASSERT_TRUE(store.is_header_valid());
+    TEST_ASSERT_TRUE(store.is_aligned());
+    TEST_ASSERT_EQUAL_UINT(0, store.record_count());
+    TEST_ASSERT_EQUAL_UINT(
+        sizeof(RecordFileHeader), store.file_size()
+    );
+}
+
+static void test_concurrent_remove() {
+    auto store = make_climate_store();
+    TEST_ASSERT_TRUE(store.create());
+    populate_concurrent_store(store);
+
+    std::atomic<std::size_t> ready{0};
+    std::atomic<bool> start{false};
+    std::atomic<std::size_t> successes{0};
+    std::atomic<std::size_t> failures{0};
+
+    std::vector<std::thread> workers;
+
+    for (std::size_t i = 0; i < NUM_WRITERS; ++i) {
+        workers.emplace_back([&]() {
+            wait_for_start(ready, start);
+
+            if (store.remove()) {
+                ++successes;
+            } else {
+                ++failures;
+            }
+        });
+    }
+
+    start_workers(ready, start, NUM_WRITERS);
+
+    for (auto& worker : workers) {
+        worker.join();
+    }
+
+    TEST_ASSERT_EQUAL_UINT(1, successes.load());
+    TEST_ASSERT_EQUAL_UINT(NUM_WRITERS - 1, failures.load());
+
+    TEST_ASSERT_FALSE(store.exists());
+    TEST_ASSERT_FALSE(store.is_header_valid());
+    TEST_ASSERT_FALSE(store.is_aligned());
+    TEST_ASSERT_EQUAL_UINT(0, store.file_size());
+    TEST_ASSERT_EQUAL_UINT(0, store.record_count());
+
+    // Verify that the store remains usable.
+    TEST_ASSERT_TRUE(store.create());
+    TEST_ASSERT_TRUE(store.is_header_valid());
+    TEST_ASSERT_TRUE(store.append(make_concurrent_reading(0, 0)));
+    TEST_ASSERT_EQUAL_UINT(1, store.record_count());
+}
+// --------------------------------------------------
 // Test runner
 // --------------------------------------------------
 
@@ -630,4 +733,9 @@ void run_concurrent_tests() {
     RUN_TEST(test_concurrent_read_and_append);
     RUN_TEST(test_concurrent_last_and_append);
     RUN_TEST(test_concurrent_recover_and_append);
+    
+    // create and remove
+    RUN_TEST(test_concurrent_create);
+    RUN_TEST(test_concurrent_remove);
+
 }
