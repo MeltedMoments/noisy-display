@@ -121,6 +121,23 @@ bool RecordStore<T>::write_header(int fd) const {
 // public function: opens file, reads header, closes file
 template <typename T>
 bool RecordStore<T>::read_header(RecordFileHeader& header) const {
+    std::lock_guard<std::mutex> lock{_mutex};
+    return read_header_unlocked(header);
+}
+
+    // auto file = open_existing_file(O_RDONLY);
+
+    // if (!file.is_valid()) {
+    //     return false;
+    // }
+ 
+    // const bool read = read_header(file.get(), header);
+    // const bool closed = file.close();
+
+    // return read && closed;
+
+template <typename T>
+bool RecordStore<T>::read_header_unlocked(RecordFileHeader& header) const {
     auto file = open_existing_file(O_RDONLY);
 
     if (!file.is_valid()) {
@@ -160,8 +177,20 @@ bool RecordStore<T>::read_header(int fd, RecordFileHeader& header) const {
 
 template <typename T>
 bool RecordStore<T>::is_header_valid() const {
+    std::lock_guard<std::mutex> lock{_mutex};
+    return is_header_valid_unlocked();
+}
+
+    // RecordFileHeader header {};
+    // if (read_header(header)) {
+    //     return is_header_valid(header);
+    // }
+    // return false;
+
+template <typename T>
+bool RecordStore<T>::is_header_valid_unlocked() const {
     RecordFileHeader header {};
-    if (read_header(header)) {
+    if (read_header_unlocked(header)) {
         return is_header_valid(header);
     }
     return false;

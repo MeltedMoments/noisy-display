@@ -65,6 +65,8 @@ private:
     std::size_t file_size_unlocked() const;
     std::size_t record_count_unlocked() const;
     bool is_aligned_unlocked() const;
+    bool read_header_unlocked(RecordFileHeader& header) const;
+    bool is_header_valid_unlocked() const;
 
 };
 
