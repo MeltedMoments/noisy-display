@@ -23,6 +23,12 @@
 
 template <typename T>
 bool RecordStore<T>::exists() const {
+    std::lock_guard<std::mutex> lock{_mutex};
+    return exists_unlocked();
+}
+
+template <typename T>
+bool RecordStore<T>::exists_unlocked() const {
     struct stat info {};   
     const int result = ::stat(_path.c_str(), &info);
     return result == 0 && S_ISREG(info.st_mode); 
@@ -301,7 +307,7 @@ bool RecordStore<T>::validate_request(
     bool check_alignment
 ) const {
     // Has the file been created?
-    if (! exists()) {
+    if (! exists_unlocked()) {
         return false;
     }
 

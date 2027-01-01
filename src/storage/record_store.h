@@ -67,6 +67,7 @@ private:
     bool is_aligned_unlocked() const;
     bool read_header_unlocked(RecordFileHeader& header) const;
     bool is_header_valid_unlocked() const;
+    bool exists_unlocked() const;
     bool create_unlocked();
     bool remove_unlocked();
     bool append_unlocked(const T* records, std::size_t count);
