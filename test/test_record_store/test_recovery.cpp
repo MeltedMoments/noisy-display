@@ -117,6 +117,27 @@ static void assert_recovery_rejected() {
     TEST_ASSERT_TRUE(before == read_file_bytes());
 }
 
+static void assert_incompatible_header_rejected(
+    const RecordFileHeader& header
+) {
+    create_recovery_test_file(3, 5);
+
+    FILE* file = std::fopen(first_path.c_str(), "r+b");
+    TEST_ASSERT_NOT_NULL(file);
+
+    TEST_ASSERT_EQUAL_UINT(
+        1, std::fwrite(&header, sizeof(header), 1, file)
+    );
+
+    TEST_ASSERT_EQUAL_INT(0, std::fclose(file));
+
+    auto store = make_climate_store();
+
+    TEST_ASSERT_FALSE(store.is_header_valid());
+    TEST_ASSERT_FALSE(store.is_aligned());
+
+    assert_recovery_rejected();
+}
 // --------------------------------------------------
 // Already valid files
 // --------------------------------------------------
@@ -250,6 +271,125 @@ static void test_recover_directory() {
 }
 
 // --------------------------------------------------
+// Incompatible header
+// --------------------------------------------------
+static void test_recover_wrong_magic() {
+    auto header = make_test_header();
+    header.magic[0] = 'X';
+
+    assert_incompatible_header_rejected(header);
+}
+
+
+static void test_recover_wrong_header_version() {
+    auto header = make_test_header();
+    ++header.header_version;
+
+    assert_incompatible_header_rejected(header);
+}
+
+
+static void test_recover_wrong_record_version() {
+    auto header = make_test_header();
+    ++header.record_version;
+
+    assert_incompatible_header_rejected(header);
+}
+
+
+static void test_recover_wrong_record_type() {
+    auto header = make_test_header();
+    ++header.record_type;
+
+    assert_incompatible_header_rejected(header);
+}
+
+
+static void test_recover_wrong_record_size() {
+    auto header = make_test_header();
+    ++header.record_size;
+
+    assert_incompatible_header_rejected(header);
+}
+
+// --------------------------------------------------
+// Append after recovery
+// --------------------------------------------------
+static void test_append_after_recovery() {
+    create_recovery_test_file(2, 5);
+
+    auto store = make_climate_store();
+
+    TEST_ASSERT_FALSE(store.append(readings[2]));
+
+    TEST_ASSERT_TRUE(store.recover());
+
+    TEST_ASSERT_TRUE(store.append(readings[2]));
+
+    TEST_ASSERT_TRUE(store.is_aligned());
+    TEST_ASSERT_EQUAL_UINT(3, store.record_count());
+
+    ClimateReading actual[3] {};
+
+    TEST_ASSERT_EQUAL_INT(3, store.first(actual, 3));
+
+    for (std::size_t i = 0; i < 3; ++i) {
+        TEST_ASSERT_EQUAL_UINT32(
+            readings[i].timestamp,
+            actual[i].timestamp
+        );
+
+        TEST_ASSERT_EQUAL_FLOAT(
+            readings[i].temperature,
+            actual[i].temperature
+        );
+
+        TEST_ASSERT_EQUAL_FLOAT(
+            readings[i].humidity,
+            actual[i].humidity
+        );
+    }
+}
+
+// --------------------------------------------------
+// Header validation before alignment check
+// --------------------------------------------------
+static void test_recover_aligned_invalid_header() {
+    create_recovery_test_file(3);
+
+    auto header = make_test_header();
+    ++header.record_version;
+
+    FILE* file = std::fopen(first_path.c_str(), "r+b");
+    TEST_ASSERT_NOT_NULL(file);
+
+    TEST_ASSERT_EQUAL_UINT(
+        1, std::fwrite(&header, sizeof(header), 1, file)
+    );
+
+    TEST_ASSERT_EQUAL_INT(0, std::fclose(file));
+
+    auto store = make_climate_store();
+
+    TEST_ASSERT_TRUE(store.is_aligned());
+    TEST_ASSERT_FALSE(store.is_header_valid());
+
+    assert_recovery_rejected();
+}
+
+static void test_recover_invalid_header_only() {
+    auto header = make_test_header();
+    header.magic[0] = 'X';
+
+    write_test_bytes(
+        first_path.c_str(),
+        &header,
+        sizeof(header)
+    );
+
+    assert_recovery_rejected();
+}
+// --------------------------------------------------
 // Test runner
 // --------------------------------------------------
 
@@ -273,5 +413,18 @@ void run_recovery_tests() {
     RUN_TEST(test_recover_empty_file);
     RUN_TEST(test_recover_incomplete_header);
     RUN_TEST(test_recover_directory);
+    
+    // incompatible header
+    RUN_TEST(test_recover_wrong_magic);
+    RUN_TEST(test_recover_wrong_header_version);
+    RUN_TEST(test_recover_wrong_record_version);
+    RUN_TEST(test_recover_wrong_record_type);
+    RUN_TEST(test_recover_wrong_record_size);
 
+    // append after recovery
+    RUN_TEST(test_append_after_recovery);
+
+    // Header validation before alignment check
+    RUN_TEST(test_recover_aligned_invalid_header);
+    RUN_TEST(test_recover_invalid_header_only);
 }
