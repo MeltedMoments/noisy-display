@@ -159,20 +159,6 @@ bool RecordStore<T>::read_header(RecordFileHeader& header) const {
     return read && closed;
 }
 
-// // public function: opens file, reads header, closes file
-// template <typename T>
-// bool RecordStore<T>::read_header(RecordFileHeader& header) const {
-//     int fd {};
-//     if (!open_existing_file(fd, O_RDONLY)) {
-//         return false;
-//     }
-
-//     const bool read = read_header(fd, header);
-//     const bool closed = close_file(fd);
-
-//     return read && closed;
-// }
-
 // private overload: read header from already-opened file descriptor
 // caller must pass a newly opened file-descriptor, positioned at the beginning
 template <typename T>
@@ -444,7 +430,7 @@ ssize_t RecordStore<T>::read(
     const off_t offset = header_size() + start_index * record_size();
     const std::size_t bytes_to_read = available * sizeof(T);
 
-    // Finally, attempt to read the records
+    // Attempt to open and seek
     auto file = open_existing_file(O_RDONLY);
     if (!file.is_valid()) {
         return -1;
@@ -455,7 +441,7 @@ ssize_t RecordStore<T>::read(
         return -1;
     }
 
-    // read
+    // Now we can read the records
     const ssize_t bytes_read = ::read(file.get(), records, bytes_to_read); 
     if (bytes_read < 0) {
         const int error = errno;
@@ -476,80 +462,4 @@ ssize_t RecordStore<T>::read(
     }
 
     return bytes_read / record_size();    
-    // return bytes_read < 0 ? -1 : bytes_read / record_size();
 }
-
-
-// template <typename T>
-// ssize_t RecordStore<T>::read(
-//     std::size_t start_index, 
-//     T* records, 
-//     std::size_t count
-// ) const {
-//     if (! validate_request(records, count)) {
-//         return -1;
-//     }
-
-//     // Check the start index against the number of available records
-//     const std::size_t rec_count = record_count();
-//     log_trace(TAG, "records %zu start-index %zu count %zu", rec_count, start_index, count);
-//     if (start_index >= rec_count) {
-//         log_warning(TAG, "Start index %zu greater than the number of records %zu", start_index, rec_count);
-//         return start_index == rec_count ? 0 : -1;
-//     }
-
-//     // Clamp the count, calculate the offset
-//     std::size_t available = std::min(rec_count - start_index, count);
-//     off_t offset = header_size() + start_index * record_size();
-//     const std::size_t bytes_to_read = available * sizeof(T);
-
-//     // Finally, attempt to read the records
-//     int fd {};
-//     if (!open_existing_file(fd, O_RDONLY)) {
-//         return -1;
-//     }
-
-//     // seek
-//     off_t pos = ::lseek(fd, offset, SEEK_SET);
-//     if (pos < 0) {
-//         const int error = errno;
-//         log_error_with_errno(TAG, error, 
-//             "Error seeking '%s' offset %zd",
-//              _path.c_str(),
-//              offset
-//         );
-//         close_file(fd);
-//         return -1;
-//     }
-
-//     if (pos != offset) {
-//         log_error(TAG, 
-//             "Error seeking '%s' offset %zd",
-//              _path.c_str(),
-//              offset
-//         );
-//         close_file(fd);
-//         return -1;
-//     }
-
-//     // read
-//     ssize_t bytes_read = ::read(fd, records, bytes_to_read); 
-//     log_verbose(TAG, "Read: %zd requested: %zu", bytes_read, bytes_to_read);
-//     if (bytes_read < 0) {
-//         const int error = errno;
-//         log_error_with_errno(TAG, error, 
-//             "Cannot read '%s'",
-//              _path.c_str()
-//         );
-//         close_file(fd);
-//         return -1;     
-//     }
-
-//     if (bytes_read != bytes_to_read) {
-//         log_warning(TAG, "Incomplete read, bytes read %zd, should be %zu", 
-//             bytes_read, bytes_to_read);
-//     }
-
-//     const bool closed = close_file(fd);
-//     return bytes_read / record_size();
-// }
