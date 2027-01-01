@@ -386,34 +386,6 @@ bool RecordStore<T>::append(const T* records, std::size_t count) {
 // Read records
 // --------------------------------------------------
 template <typename T>
-bool RecordStore<T>::seek(int fd, off_t offset) const {
-    // seek
-    off_t pos = ::lseek(fd, offset, SEEK_SET);
-    // bool result = false;
-    if (pos < 0) {
-        const int error = errno;
-        log_error_with_errno(TAG, error, 
-            "Error seeking '%s' offset %zd",
-             _path.c_str(),
-             offset
-        );
-        // close_file(fd);
-        // return;
-    } else if (pos != offset) {
-        log_error(TAG, 
-            "Error seeking '%s' offset %zd",
-             _path.c_str(),
-             offset
-        );
-        // close_file(fd);
-        // return false;
-    // } else {
-    //     result = true;
-    }
-    return pos == offset;
-}
-
-template <typename T>
 ssize_t RecordStore<T>::first(T* records, std::size_t count) const {
     return read(0, records, count);
 }
@@ -425,6 +397,26 @@ ssize_t RecordStore<T>::last(T* records, std::size_t count) const {
     return read(start_index, records, count);
 }
 
+template <typename T>
+bool RecordStore<T>::seek(int fd, off_t offset) const {
+    off_t pos = ::lseek(fd, offset, SEEK_SET);
+    if (pos < 0) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Error seeking '%s' offset %" PRIdMAX,
+             _path.c_str(),
+             static_cast<intmax_t>(offset)
+        );
+    } else if (pos != offset) {
+        log_error(TAG, 
+            "Error seeking '%s' requested %" PRIdMAX ", actual %" PRIdMAX,
+             _path.c_str(),
+             static_cast<intmax_t>(offset),
+             static_cast<intmax_t>(pos)
+        );
+    }
+    return pos > 0 && pos == offset;
+}
 
 template <typename T>
 ssize_t RecordStore<T>::read(
@@ -439,14 +431,17 @@ ssize_t RecordStore<T>::read(
     // Check the start index against the number of available records
     const std::size_t rec_count = record_count();
     log_trace(TAG, "records %zu start-index %zu count %zu", rec_count, start_index, count);
-    if (start_index >= rec_count) {
+    if (start_index > rec_count) {
         log_warning(TAG, "Start index %zu greater than the number of records %zu", start_index, rec_count);
-        return start_index == rec_count ? 0 : -1;
+        return -1;
+    }
+    if (start_index == rec_count || count == 0) {
+        return 0;
     }
 
     // Clamp the count, calculate the offset
-    std::size_t available = std::min(rec_count - start_index, count);
-    off_t offset = header_size() + start_index * record_size();
+    const std::size_t available = std::min(rec_count - start_index, count);
+    const off_t offset = header_size() + start_index * record_size();
     const std::size_t bytes_to_read = available * sizeof(T);
 
     // Finally, attempt to read the records
@@ -455,66 +450,36 @@ ssize_t RecordStore<T>::read(
         return -1;
     }
 
-    // int fd {};
-    // if (!open_existing_file(fd, O_RDONLY)) {
-    //     return -1;
-    // }
-
     // seek
-    // off_t pos {}
     if (!seek(file.get(), offset)) {
-        file.close();
         return -1;
     }
-    // if (pos < )
-    //     close_file(fd);
-    //     return -1;
-    // }
-
-    // off_t pos = ::lseek(fd, offset, SEEK_SET);
-    // if (pos < 0) {
-    //     const int error = errno;
-    //     log_error_with_errno(TAG, error, 
-    //         "Error seeking '%s' offset %zd",
-    //          _path.c_str(),
-    //          offset
-    //     );
-    //     close_file(fd);
-    //     return -1;
-    // }
-
-    // if (pos != offset) {
-    //     log_error(TAG, 
-    //         "Error seeking '%s' offset %zd",
-    //          _path.c_str(),
-    //          offset
-    //     );
-    //     close_file(fd);
-    //     return -1;
-    // }
 
     // read
-    ssize_t bytes_read = ::read(file.get(), records, bytes_to_read); 
-    // ssize_t bytes_read = ::read(fd, records, bytes_to_read); 
-    log_verbose(TAG, "Read: %zd requested: %zu", bytes_read, bytes_to_read);
+    const ssize_t bytes_read = ::read(file.get(), records, bytes_to_read); 
     if (bytes_read < 0) {
         const int error = errno;
         log_error_with_errno(TAG, error, 
             "Cannot read '%s'",
              _path.c_str()
         );
-
-        // close_file(fd);
-        // return -1;     
-    } else if (bytes_read != bytes_to_read) {
+    } else if (static_cast<std::size_t>(bytes_read) != bytes_to_read) {
         log_warning(TAG, "Incomplete read, bytes read %zd, should be %zu", 
             bytes_read, bytes_to_read);
+    } else {
+        log_trace(TAG, "Read: %zd requested: %zu", bytes_read, bytes_to_read);
     }
 
-    file.close();
-    // const bool closed = close_file(fd);
-    return bytes_read < 0 ? -1 : bytes_read / record_size();
+    const bool closed = file.close();
+    if (bytes_read < 0 || !closed) {
+        return -1;
+    }
+
+    return bytes_read / record_size();    
+    // return bytes_read < 0 ? -1 : bytes_read / record_size();
 }
+
+
 // template <typename T>
 // ssize_t RecordStore<T>::read(
 //     std::size_t start_index, 
