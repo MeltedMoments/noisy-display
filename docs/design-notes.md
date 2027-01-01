@@ -207,3 +207,16 @@ Notice an important difference from appending: I would allow reading from an una
 | `recover()`                   | File modification       |
 
 For now, I'd use a single exclusive mutex for all filesystem operations, including reads.
+
+### RecordTypes
+
+It's worth reinforcing the distinction between the three fields we've designed into our file header.
+| Field | Owned by  | Changes when  |
+| ------| --------- | ------------- |
+| `header_version` | RecordStore           | The file header format changes              |
+| `record_type`    | Application registry  | A new kind of record is introduced          |
+| `record_version` | Individual record definition | Its binary layout or interpretation changes |
+
+I'd also establish two simple rules:
+- Never reuse a previously allocated record type, even if it is retired.
+- Never reset a record version for an existing record type.

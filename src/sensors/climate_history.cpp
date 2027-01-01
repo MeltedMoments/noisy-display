@@ -3,10 +3,38 @@
 #include <Arduino.h>
 #include "climate_history.h"
 #include "utilities/circular_buffer.h"
+#include "storage/record_store.h"
+#include "records/climate_sample.h"
+#include "logging/logger.h"
 
-constexpr std::size_t HISTORY_CAPACITY = 240;   // 1-hour at 15-sec intervals
+static constexpr char TAG[] = "ClimateHistory";    // Logging
+static constexpr char CLIMATE_HISTORY_PATH[] = "/littlefs/climate_history.bin";
+// Capacity: 1-hour at 15-sec intervals
+static constexpr std::size_t HISTORY_CAPACITY = 240;   
 
 static CircularBuffer<ClimateSample, HISTORY_CAPACITY> history;
+
+static RecordStore<ClimateSample> climate_store {
+    CLIMATE_HISTORY_PATH,
+    static_cast<uint32_t>(RecordType::Climate),
+    CLIMATE_RECORD_VERSION
+};
+
+static bool persistent_storage_ready = false;
+
+bool setup_climate_history() {
+    persistent_storage_ready = climate_store.exists()
+        ? climate_store.recover()
+        : climate_store.create();
+    
+    if (!persistent_storage_ready) {
+        log_error(TAG, "Persistent climate history unavailable");
+        return false;
+    }
+    log_info(TAG, "Persistent climate history ready: %zu records",
+        climate_store.record_count());
+    return true;
+}
 
 void clear_climate_history() {
     history.clear();
@@ -24,10 +52,6 @@ std::size_t climate_history_capacity() {
 
 
 void record_climate_sample(const ClimateSample& sample) {
-    // ClimateSample sample {};
-    // sample.timestamp = climate.last_retrieved;
-    // sample.temperature = climate.temperature;
-    // sample.humidity = climate.humidity;
     history.push(sample);
 }
 
@@ -37,7 +61,7 @@ bool get_climate_sample(std::size_t index, ClimateSample& sample) {
 }
 
 
-// Careful prints everything!
+// Careful prints everything! for debugging only
 void print_climate_history() {
     ClimateSample actual {};
     for (int i=0; i < history.size(); i++) {

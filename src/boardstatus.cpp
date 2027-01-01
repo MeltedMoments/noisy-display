@@ -13,6 +13,8 @@
 #include "clients/openweather.h"
 #include "sensors/climate.h"
 #include "sensors/climate_history.h"
+#include "LittleFS.h"
+// #include "services/littlefs_service.h"
 #include "utilities/heartbeat.h"
 #include "logging/logger.h"
 
@@ -412,6 +414,7 @@ static void init_logging() {
     setup_logging(LogLevel::INFO);
     set_log_level("BoardStatus", LogLevel::VERBOSE);
     set_log_level("Climate",     LogLevel::TRACE);
+    set_log_level("ClimateHistory", LogLevel::TRACE);
     set_log_level("Weather",     LogLevel::VERBOSE);
     set_log_level("WebServer",   LogLevel::VERBOSE);
     // set_log_level("WiFi",        LogLevel::INFO);
@@ -419,24 +422,25 @@ static void init_logging() {
     log_debug(TAG, "Logging initialised");
 }
 
+static void setup_filesystem() {
+    log_info(TAG, "Mounting file system");
+    if (!LittleFS.begin(false)){
+      log_error(TAG, "An Error has occurred while mounting LittleFS");
+      return;
+    }
+}
 
 void setup() {
     Serial.begin(115200);
     init_logging();
     setup_heartbeat();
+    setup_filesystem();
+    setup_climate_history();
     setup_wifi();
     setup_server();
     setup_sensors();
     setup_onboard_led();
 }
-
-
-// static void heartbeat() {
-//     if (update_heartbeat()) {
-//         Serial.println("Heartbeat");
-//     }
-// }
-
 
 static void setup_weather_retrieval() {
     static WeatherTaskConfig weather_config {

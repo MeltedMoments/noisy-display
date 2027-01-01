@@ -2117,8 +2117,8 @@ Then start working on the RecordStore class
 - [x] Reading records by index, first and last
 - [x] Boundary conditions and invalid operations
 - [x] Incomplete record recovery
-- [] Thread safety
-- [] Heron integration and persistence tests
+- [x] Thread safety
+- [x] Heron integration and persistence tests
 
 Think about, future work:
 - [x] Batch writes rather than necessarily writing every sample.
@@ -2209,7 +2209,7 @@ $ clang++ -std=c++17 -Wall -Wextra -g raii.cpp -o raii && ./raii
 - [] Convert create()
 - [x] Remove obsolete descriptor-management helpers, eg open-existing
 - [x] Run full native test suite
-- [] Verify on Heron
+- [x] Verify on Heron
 
 ### eod
 - okay, getting too tired to think properly
@@ -2229,7 +2229,7 @@ $ clang++ -std=c++17 -Wall -Wextra -g raii.cpp -o raii && ./raii
 - I've experimented with raii, have a basic understanding, and am starting to use it in RecordStore
 - really have to deal with the email problem soon, but not today
 
-### split record_store
+### split record_store file
 Ah the problem is that it's a templated class:
 
 - [x] Rename record_store.cpp to record_store.tpp.
@@ -2265,8 +2265,21 @@ Will it work on a real device?
 - [x] Append and retrieve records
 - [x] Verify persistence across restarts
 - [x] Recover a deliberately incomplete record
-- [] Exercise concurrent FreeRTOS tasks
+- [x] Exercise concurrent FreeRTOS tasks
 - [] Integrate into BoardStatus on Swift
+
+### boardstatus integration
+- [] Unify ClimateSample and ClimateReading
+- [] Declare the persistent RecordStore
+- [] Implement setup_climate_history()
+- [] Extend record_climate_sample()
+- [] Verify real readings are being persisted on Swift
+- [] Restore CircularBuffer from persistent storage
+- [] Verify graphs across restarts
+- [] Handle persistent storage failures
+- [] Separate data and web asset partitions
+- [] Implement retention policy
+
 
 
 # ===> I AM HERE MARKER HERE AM I <===
