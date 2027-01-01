@@ -44,6 +44,13 @@ FileDescriptor RecordStore<T>::open_existing_file(int oflag) const {
 
 template <typename T>
 bool RecordStore<T>::create() {
+    std::lock_guard<std::mutex> lock{_mutex};
+    return create_unlocked();
+}
+
+
+template <typename T>
+bool RecordStore<T>::create_unlocked() {
     // Attempt to open in create mode, fail if it exists
     FileDescriptor file{
         open(
@@ -66,7 +73,7 @@ bool RecordStore<T>::create() {
     const bool closed = file.close();
 
     if (!written || !closed) {
-        remove();
+        remove_unlocked();
         return false;
     }
 
@@ -75,6 +82,12 @@ bool RecordStore<T>::create() {
 
 template <typename T>
 bool RecordStore<T>::remove() {
+    std::lock_guard<std::mutex> lock{_mutex};
+    return remove_unlocked();
+}
+
+template <typename T>
+bool RecordStore<T>::remove_unlocked() {
     const int result = ::unlink(_path.c_str());
     if (result < 0) {
         const int error = errno;
@@ -125,16 +138,6 @@ bool RecordStore<T>::read_header(RecordFileHeader& header) const {
     return read_header_unlocked(header);
 }
 
-    // auto file = open_existing_file(O_RDONLY);
-
-    // if (!file.is_valid()) {
-    //     return false;
-    // }
- 
-    // const bool read = read_header(file.get(), header);
-    // const bool closed = file.close();
-
-    // return read && closed;
 
 template <typename T>
 bool RecordStore<T>::read_header_unlocked(RecordFileHeader& header) const {
@@ -180,12 +183,6 @@ bool RecordStore<T>::is_header_valid() const {
     std::lock_guard<std::mutex> lock{_mutex};
     return is_header_valid_unlocked();
 }
-
-    // RecordFileHeader header {};
-    // if (read_header(header)) {
-    //     return is_header_valid(header);
-    // }
-    // return false;
 
 template <typename T>
 bool RecordStore<T>::is_header_valid_unlocked() const {

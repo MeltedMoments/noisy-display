@@ -2240,8 +2240,14 @@ Ah the problem is that it's a templated class:
 - [x] Run the native tests again.
 
 ### recordstore thread safety
-- [] Add mutex and refactor metadata functions
-- [] Refactor header reading and validation
+The rules are:
+- Public filesystem operations acquire the mutex once.
+- Private implementation helpers assume the caller holds the mutex.
+- Internal operations must not call public locking functions while holding the mutex.
+- The mutex remains held for the entire logical operation.
+
+- [x] Add mutex and refactor metadata functions
+- [x] Refactor header reading and validation
 - [] Protect create() and remove()
 - [] Protect append()
 - [] Protect read(), first() and last()
