@@ -49,7 +49,7 @@ private:
     uint32_t _record_type;
     uint16_t _record_version;
 
-    bool close_file(int fd) const;
+    // bool close_file(int fd) const;
     bool open_existing_file(int& fd, int oflag) const;
     FileDescriptor open_existing_file(int oflag) const;
     bool write_header(int fd) const;

@@ -2204,10 +2204,10 @@ $ clang++ -std=c++17 -Wall -Wextra -g raii.cpp -o raii && ./raii
 - [x] Include FileDescriptor and resolve header/linkage issues
 - [x] Convert public read_header()
 - [x] split record_store into .h/tpp
-- [] Convert read()
-- [] Convert append()
+- [x] Convert read()
+- [x] Convert append()
 - [] Convert create()
-- [] Remove obsolete descriptor-management helpers
+- [] Remove obsolete descriptor-management helpers, eg open-existing
 - [] Run full native test suite
 - [] Verify on Heron
 
