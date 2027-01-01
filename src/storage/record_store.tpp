@@ -438,3 +438,47 @@ ssize_t RecordStore<T>::read(
 
     return bytes_read / record_size();    
 }
+
+// --------------------------------------------------
+// Recovery
+// --------------------------------------------------
+template <typename T>
+bool RecordStore<T>::recover() {
+    // is it a valid file, with the correct size?
+    const size_t filesize = file_size();
+    log_trace(TAG, "file %zu header %zu", filesize, header_size()); 
+    if (filesize == 0 || filesize < header_size()) {
+        return false;
+    }
+    // is it already aligned?
+    const std::size_t datasize = filesize - header_size();
+    const std::size_t records = datasize / record_size();
+    const std::size_t remainder = datasize % record_size();
+    log_trace(TAG, "data %zu recs %zu remainder %zu", 
+                datasize, records, remainder);    
+    if (remainder == 0) {
+        return true;        // aligned, nothing to do
+    }
+    // valid header?
+    if (!is_header_valid()) {
+        return false;
+    }
+
+    // Truncate it
+    const size_t to_size = header_size() + records * record_size();
+    const ssize_t result = ::truncate(_path.c_str(), to_size);
+    if (result < 0) {
+        const int error = errno;
+        log_error_with_errno(TAG, error, 
+            "Truncate failed '%s', requested size %zu",
+             _path.c_str(),
+             to_size
+        );
+        return false;
+    }
+
+    log_info(TAG, "Successfully repaired %s to %zu bytes",
+        _path.c_str(), to_size
+    );
+    return true;
+}

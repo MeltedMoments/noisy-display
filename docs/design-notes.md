@@ -169,3 +169,17 @@ Notice an important difference from appending: I would allow reading from an una
 | `close()`    | Closes the descriptor and relinquishes ownership           |
 | Destructor   | Closes the descriptor if still owned                       |
 | Copying      | Prohibited by the compiler                                 |
+
+### file recovery (RecordStore)
+
+| File condition                        | Return  | Action                  |
+| ------------------------------------- | ------- | ----------------------- |
+| Missing file                          | `false` | None                    |
+| Directory                             | `false` | None                    |
+| Empty file                            | `false` | None                    |
+| Incomplete header                     | `false` | None                    |
+| Invalid or incompatible header        | `false` | None                    |
+| Valid header, no records              | `true`  | None                    |
+| Valid, aligned file                   | `true`  | None                    |
+| Valid header, partial trailing record | `true`  | Remove incomplete bytes |
+| Truncation fails                      | `false` | Report error            |

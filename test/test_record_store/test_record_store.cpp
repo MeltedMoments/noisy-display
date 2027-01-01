@@ -7,6 +7,8 @@ void run_header_tests();
 void run_metadata_tests();
 void run_append_tests();
 void run_read_tests();
+void run_recovery_tests();
+
 
 // --------------------------------------------------
 // Test runner
@@ -21,6 +23,7 @@ int main() {
     run_metadata_tests();
     run_append_tests();
     run_read_tests();
+    run_recovery_tests();
 
     return UNITY_END();
 }

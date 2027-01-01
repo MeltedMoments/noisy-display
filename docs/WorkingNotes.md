@@ -2114,8 +2114,8 @@ Then start working on the RecordStore class
     - [x] header validation
 - [x] File size, record count and alignment
 - [x] Appending single and multiple records
-- [] Reading records by index, first and last
-- [] Boundary conditions and invalid operations
+- [x] Reading records by index, first and last
+- [x] Boundary conditions and invalid operations
 - [] Incomplete record recovery
 - [] Thread safety
 - [] Heron integration and persistence tests
@@ -2181,8 +2181,8 @@ Experiment with deliberately interrupted writes and restarts.
 
 ### next time
 - sort out nullptr and count=0
-- [] complete boundary tests
-- [] invalid destination
+- [x] complete boundary tests
+- [x] invalid destination
 
 ## 20261231
 - yeah, I think I was just super tired, nullptr/count=0 is simple enough
@@ -2207,8 +2207,8 @@ $ clang++ -std=c++17 -Wall -Wextra -g raii.cpp -o raii && ./raii
 - [x] Convert read()
 - [x] Convert append()
 - [] Convert create()
-- [] Remove obsolete descriptor-management helpers, eg open-existing
-- [] Run full native test suite
+- [x] Remove obsolete descriptor-management helpers, eg open-existing
+- [x] Run full native test suite
 - [] Verify on Heron
 
 ### eod
