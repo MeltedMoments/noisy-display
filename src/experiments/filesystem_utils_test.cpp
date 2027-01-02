@@ -12,7 +12,7 @@ void setup() {
     Serial.begin(115200);
     setup_heartbeat();
     setup_logging(LogLevel::DEBUG);
-    set_log_level("Heartbeat", LogLevel::DEBUG);
+    set_log_level("Heartbeat", LogLevel::NONE);
     delay(5000);
 
     log_info(TAG, "Hello, mounting file system");
@@ -28,6 +28,8 @@ void setup() {
     log_debug(TAG, "Used bytes:  %zu", info.used_bytes);
     log_debug(TAG, "Free bytes:  %zu", info.free_bytes);
 
+    list_dir("/littlefs/");
+    list_dir("/littlefs/js");
     // log_info(TAG, "");
     // log_info(TAG, "--- Directory listing ---");
     // list_files();

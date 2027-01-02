@@ -15,3 +15,4 @@ struct FileSystemInfo {
 
 // assumes a mounted filesystem
 void file_system_info(FileSystemInfo& info);
+bool list_dir(const char* dir_name);
