@@ -13,14 +13,14 @@ static_assert(
 );
 
 enum class LogLevel : uint8_t {
-    NONE = 0,
-    ERROR,
-    WARNING,
-    INFO,
-    DEBUG,
-    VERBOSE, 
-    TRACE,
-    NUM_LOG_LEVELS          // Not a level, but indicates last enum
+    NONE            = 0,
+    ERROR           = 1,
+    WARNING         = 2,
+    INFO            = 3,
+    DEBUG           = 4,
+    VERBOSE         = 5, 
+    TRACE           = 6,
+    NUM_LOG_LEVELS  = 7         // Not a level, but indicates last enum
 };
 
 constexpr LogLevel COMPILE_LOG_LEVEL = 

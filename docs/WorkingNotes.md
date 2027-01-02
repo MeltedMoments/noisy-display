@@ -2280,7 +2280,57 @@ Will it work on a real device?
 - [] Separate data and web asset partitions
 - [] Implement retention policy
 
+### eod
+- phew, what a day
+- finished implementing the recordstore, it's (prob) thread-safe
+- it's been refactored to use the RAII FileDescriptor, so no more headaches about forgetting to close the file
+- and it's been integrated into boardstatu, and appears to be working
 
+### next time
+- need to test edge cases 
+- prob need an easy way of deleting the file (filesystem api?)
+- retention
+- "last 2 hours" doesn't work 
+
+#### Restoration and integration
+- [] First startup with no persistent file
+- [] Restart with fewer than 240 samples
+- [] Restart with exactly 240 samples
+- [] Restart with more than 240 samples
+- [] Check restored graphs and subsequent sampling
+- [] Check stack usage during restoration
+- [] Verify RAM-only operation if storage fails
+
+#### Storage limits and reliability
+- [] Investigate LittleFS total, used and free space
+- [] Measure actual append latency on Swift
+- [] Decide on a maximum storage allowance
+- [] Investigate behaviour when the filesystem is full
+- [] Define a policy for failed or partial appends
+- [] Separate persistent data from web assets
+
+#### Retention and rotation
+- [] Decide on the desired retention period
+- [] Compare file rotation strategies
+- [] Implement bounded persistent storage
+- [] Test rotation and recovery across restarts
+
+## 20270102
+- mini diversion: implement some useful file utilities accessible via an API call
+
+- [] Filesystem capacity and usage utilities
+- [] Directory listing utilities
+- [] Storage info and list API endpoints
+- [] Safe development-only file deletion
+
+- [] Generate climate history test fixtures
+- [] Complete restoration verification
+- [] Test filesystem limits and storage failures
+- [] Separate web assets and persistent data
+- [] Implement retention and file rotation
+- [] Historical data retrieval and aggregation
+- [] Historical graphs
+- [] Storage administration UI
 
 # ===> I AM HERE MARKER HERE AM I <===
 # ===> I AM HERE MARKER HERE AM I <===
