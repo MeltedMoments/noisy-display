@@ -1,6 +1,8 @@
 // filesystem_utils.h
+#pragma once
 
 #include <cstdint>
+#include <vector>
 // #include "LittleFS.h"
 // #include "logging/logger.h"
 
@@ -13,6 +15,19 @@ struct FileSystemInfo {
     uint32_t free_bytes;
 };
 
+enum class FileType {
+    Regular,
+    Directory,
+    Other
+};
+
+struct FileInfo {
+    std::string name;
+    uint32_t size;  
+    FileType type;  
+};
+
 // assumes a mounted filesystem
 void file_system_info(FileSystemInfo& info);
-bool list_dir(const char* dir_name);
+// bool list_dir(const char* dir_name);
+bool list_dir(const char* dir_name, std::vector<FileInfo>& files);

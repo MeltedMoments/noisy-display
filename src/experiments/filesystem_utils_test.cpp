@@ -1,6 +1,7 @@
 // filesystem_utils_test.cpp
 
 #include <Arduino.h>
+#include <vector>
 #include <LittleFS.h>
 #include "utilities/heartbeat.h"
 #include "logging/logger.h"
@@ -28,8 +29,15 @@ void setup() {
     log_debug(TAG, "Used bytes:  %zu", info.used_bytes);
     log_debug(TAG, "Free bytes:  %zu", info.free_bytes);
 
-    list_dir("/littlefs/");
-    list_dir("/littlefs/js");
+    // list_dir("/littlefs/");
+    std::vector<FileInfo> files {};
+    if (list_dir("/littlefs", files)) {
+        log_debug(TAG, "There are %zu entries", files.size());
+        for (const auto file : files) {
+            log_debug(TAG, "Name: %s size: %zu type: %d",  
+                file.name.c_str(), file.size, file.type);
+        }
+    }
     // log_info(TAG, "");
     // log_info(TAG, "--- Directory listing ---");
     // list_files();
